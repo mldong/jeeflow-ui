@@ -7,17 +7,21 @@
 :root {
   --jf-primary: #1677ff;
   --jf-primary-soft: #e8f1ff;
+  --jf-primary-soft-border: #bae0ff;
   --jf-success: #52c41a;
   --jf-danger: #ff4d4f;
   --jf-warn: #faad14;
   --jf-text: #1f2937;
   --jf-text-2: #4b5563;
   --jf-muted: #9ca3af;
+  /* 与 --jf-muted 是两枚不同色值的 token（此处对齐 JfDrawer 原内联兜底 #999），不是重复定义，勿合并 */
+  --jf-text-muted: #999;
   --jf-bg: #fff;
   --jf-content-bg: #f5f7fa;
   --jf-header-bg: #fff;
   --jf-sider-bg: #fff;
   --jf-hover: #f5f7fa;
+  --jf-mask-bg: rgba(0, 0, 0, .35);
   --jf-border: #e8eaed;
 }
 
