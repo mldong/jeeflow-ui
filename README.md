@@ -40,6 +40,50 @@ const todos = await api.processTask.todoList({ pageNum: 1, pageSize: 10 })
 await api.processTask.execute(taskId, SubmitType.AGREE, { tf_approvalComment: '同意' })
 ```
 
+上面的 `<JeeflowUiProvider>` 只是组件形态。非组件宿主拿的是同一套能力：本仓两个样板（`apps/demo/src/main.js:44,75`、`apps/embed/src/main.js:82,134`）走的是 `createJeeflowUi(cfg)` ＋ 手动 `app.provide(JeeflowUiKey, ctx)`，Provider 内部无非也是 `createJeeflowUi(props.config)` 再挂一个 `watch`——所以下一节的稳定壳 / `update()` / `readonly config` 语义两条路一致，不是 Provider 独享。
+
+### 换配置与 `can()` 语义
+
+- `:config` 被换成**另一个对象**时即时生效：api / can / adapters / config 重新绑定新 `baseUrl` / `getToken` / `getOperator` / `hasPermission` / `permissionMode` / `adapters`，而**宿主注册的业务表单不会丢**——注册表实例在 Provider 生命周期内唯一。
+- **组件里解构出来的引用同样跟随新配置**：`ctx.api` / `ctx.adapters` / `ctx.config` 是身份稳定壳（只换指向、不换对象），所以 setup 里的 `const { api, config, can } = useJeeflowUi()` 在 update 之后取到的就是新配置的值——`ApproveDrawer` 的转办正是靠这条拿到新 `getOperator`（`drawers/ApproveDrawer.vue:266` 解构、`:638` 用 `config.getOperator()` 作 `fromActor`）。注意壳**不等于**宿主传入的那份对象（`ctx.config !== props.config`），别拿它做 `===` 判等或原地写回。三份壳的机制并不相同：`api` / `config` 是 `Proxy`（转发到"当前那份"门面 / 配置），`adapters` 是**就地改内容**的普通对象（`update()` 先清空自有键再 `Object.assign`），所以 `ctx.adapters.listUsers` 这类**顶层方法**引用也会跟随。
+- **两枚壳都是只读面：读转发、写硬拒**。`api` / `config` 两枚 `Proxy`（`provider.ts` 的 `createStableApi` / `createStableConfig`）读侧全量转发到"当前那份"门面 / 配置：`get`（receiver 显式传内层对象）、`has`、`ownKeys`、`getOwnPropertyDescriptor`（只把描述符的 `configurable` 报成 `true`），`in` / `Object.keys` / spread 一律看得到。写侧 **`set` / `deleteProperty` / `defineProperty` / `preventExtensions` 四枚陷阱在两枚壳上都当场抛 `TypeError`**，`api` 壳的报错文案直接指回注入缝（`api 只读：赋值 "flow" 无效。注入请走 config 的 fetchImpl / onRequest`）。于是 `api.flow = fn`、`delete api.processTask`、`Object.defineProperty(api, k, {...})`，以及把 `Object.freeze` / `Object.seal` / `Object.preventExtensions` 作用到任一枚壳上，现在全是硬错——不存在"先假成功、换配置再蒸发"那条静默路。唯一放行的是 Vue `markRaw()` 写的那枚 `__v_skip`（`configurable: true`）：两枚壳都接受并**转发到内层对象**，不碰壳自己那个空 target。拒完不留后遗症，`in` / `Object.keys` / spread / `update()` 照常（逐枚判据钉在 `src/__tests__/api-shell.spec.ts`）。要在请求层注入（测试替身 / 加 header / 改 body）走 `JeeflowApiConfig` 的 `fetchImpl` 与 `onRequest`，不要 patch 门面。
+- **四条真限制**（稳定壳帮不到的地方）：
+  - **别缓存嵌套引用**。壳只转发 `api.xxx` / `config.xxx` 这一层读取：`const pd = api.processDefine`、`const todo = api.processTask.todoList` 抓到的是**当时那份门面实例里的对象**，而 `ctx.update()` / 换 `:config` 会 `createJeeflowApi` 重建门面，缓存里那个仍绑旧 `baseUrl` / `getOperator`（实测：update 前抓的 `api.processTask.todoList` 在 update 后调用仍打到 `/base-a/wf/processTask/todoList`，从壳上重读一次才走 `/base-b/...`；`api.processDefine` 与缓存那份已非同一对象）。要跟随新配置，就每次写全 `api.processTask.todoList(...)`，或换完配置重新取一次引用。
+  - **经壳调用 `config` 里的方法，`this` 是壳而不是宿主对象**。取值器不受影响（`get` 陷阱把 receiver 显式传成当前配置对象，实测宿主 class 上的 `derived` 里 `this === 宿主对象`）；简写方法经壳调用时 `this` 落成壳（实测 `cfg.isShell()` 返回 `true`），只是靠"壳再转发一次字段读取"侥幸能用。**类实例配置因此不支持**：私有字段当场抛 `TypeError: Cannot read private member #tok from an object whose class did not declare it`，原型方法也不出现在 `Object.keys(ctx.config)`（壳转发的是自有键）。宿主那份 `config` 请写成普通对象 + 闭包函数，别传 class 实例。
+  - **`markRaw()` 的标记活不过 `update()`**。放行的 `__v_skip` 是转发写进**内层那份对象**的（实测 `hostCfg.__v_skip === true`），不是打在壳上；换成新 `:config` 后内层指向新对象，标记自然不在（实测 update 后 `Object.getOwnPropertyNames(ctx.config).includes("__v_skip") === false`）。靠它挡 Vue 响应式包装的宿主，换完配置要重新 `markRaw(ctx.config)` 一次。
+  - **调试器里两枚壳都显示成 `{}`**。Proxy 的 target 是一枚空对象，Node/V8 的 `util.inspect`（`console.log` 走的就是它）只读 target，于是 `util.inspect(ctx.api)` 与 `util.inspect(ctx.config)` 都打印成 `{}`；只有显式开 `showProxy` 才看得到 `Proxy [{}, { get, has, ownKeys, ... }]`。枚举与调用其实全通（实测同一刻 `Object.keys(ctx.api).length === 6`、`Object.keys(ctx.api.processTask).length === 13`）。别在断点或日志里凭一个 `{}` 判定壳是空的——要看形状用 `Object.keys(ctx.api)` / `JSON.stringify(ctx.api)`。
+- `ctx.config` **只读**：类型上是 `readonly`，且这是**行为变更**——`ctx.config = x`（`config` 现在是 getter-only 访问器属性）、`ctx.config.baseUrl = x`、`delete ctx.config.baseUrl`、`Object.defineProperty(ctx.config, ...)`、`Object.freeze(ctx.config)`（Proxy 的 `set` / `deleteProperty` / `defineProperty` / `preventExtensions` 四枚陷阱）**当场抛 `TypeError`**（ESM 恒严格模式）。1.0.x 上 `config` 只是返回对象上的普通数据属性，赋值不报错、也**不会重建门面**（`api` / `adapters` 建上下文时算一次，旧版没有 `update()`），改完看起来成功其实仍在旧配置上——故现在改成硬抛。换配置只有两条**等价**入口——整体替换 `:config` 对象，或调 `ctx.update(nextCfg)`；`Provider` 收到新对象时做的就是后者（`provider.ts` 中 `JeeflowUiProvider` 的 `watch(() => props.config, ..., { flush: 'sync' })`）。
+- ⚠️ **`:config` 必须是稳定引用**（`ref` / `reactive` / setup 里的一份常量对象）。Provider 侧是 `watch(() => props.config, ..., { flush: 'sync' })` ＋ `update()` 开头的 `next === current` 短路——判据只有对象身份。模板里写行内字面量 `:config="{ baseUrl: ..., adapters: {...} }"`，父组件**每次重渲染都会产出一个新对象**，于是每次都重建门面（`createJeeflowApi` + `adapters` 清空重写），这是实打实的性能坑。
+- 原地改 `config` 的字段：`baseUrl` / `getOperator` / `getToken` / `hasPermission` 按次求值即生效（函数式 baseUrl 的 SPA 热切后端就靠这条，见 `apps/demo/src/main.js`）。只改 `adapters` 里的函数或换 `fetchImpl` 不在此列——它们是建上下文/建门面时取一次的，请整体换 `:config` 对象（或调 `ctx.update()`）。
+- 非组件宿主（`app.provide(JeeflowUiKey, createJeeflowUi(cfg))`，见 `apps/demo` / `apps/embed`）走的是同一个 `createJeeflowUi`，**上面那节只读壳与真限制对他们同样成立**（不是"只有 Provider 才只读"）；如需换配置，调 `ctx.update(nextCfg)`（注册表内容保留），或把自建 registry 作第二个参数传进去在多份上下文间共享：`createJeeflowUi(cfg, registry)`。
+- `can(codes)`：注入 `hasPermission` 时只认宿主返回值（多码 OR 由宿主实现，包内不改写码集）。**未注入时默认一律放行（fail-open）**——这是 1.0.x 以来的既有默认，不改。需要"没接权限就当没权限"的宿主显式声明：
+
+```ts
+:config="{ baseUrl: '/api', getOperator: ..., hasPermission: (codes) => userCodes.some(c => codes.includes(c)), permissionMode: 'closed' }"
+```
+
+`permissionMode: 'open' | 'closed'`（缺省 `'open'`）只在**未注入 `hasPermission`** 时接管缺省值；注入了就以宿主判定为准。该开关声明在 `JeeflowApiConfig` 上，`createJeeflowApi(...).can` 与 `useJeeflowUi().can` 走同一份判定函数（`resolvePermission`），两条路语义一致——直接吃 `createJeeflowApi` 的老宿主一旦设了 `permissionMode: 'closed'`，其 `can` 也会转为 fail-closed。
+
+### 权限码清单（选 `permissionMode: 'closed'` 前必读）
+
+包内查询的是 **三段码 `wf:{模块}:{方法}`**，**不是**门面的 action URL：同一个入口，action 写作 `processTask/execute`、码写作 `wf:processTask:execute`（`api.ts` 里 `JeeflowApiConfig.hasPermission` 的注释就是这条，别按 URL 拼码）。当前组件实际会问这 **9 枚**，现读口径＝组件源文件里 `can([...])` 的码集（`grep -rhoP --include=*.vue --include=*.ts --exclude-dir=__tests__ "wf:[a-zA-Z]+:[a-zA-Z]+" packages/ui-kit/src | sort -u`——限定 `.vue`/`.ts` 且排除 `__tests__`，否则测试里顺手写到的码也算进码集；本小节与源码同代由 `src/__tests__/packaging.spec.ts` 的门禁断言钉住，改组件的码集必须同步这张表）：
+
+| 权限码 | 控制的入口 |
+|--------|-----------|
+| `wf:processDefine:remove` | 流程定义「删除」 |
+| `wf:processDefine:upAndDown` | 流程定义「启用/停用」 |
+| `wf:processDesign:save` | 设计稿「新建流程」「导入 JSON」 |
+| `wf:processDesign:deploy` | 设计稿「发布」 |
+| `wf:processDesign:remove` | 设计稿「删除」 |
+| `wf:processInstance:withdraw` | 我的申请 / 实例详情「撤回」 |
+| `wf:processInstance:createCCInstance` | 抄送列表 / 实例详情「抄送」 |
+| `wf:processSurrogate:save` | 委托代理「新增委托」 |
+| `wf:processTask:execute` | 审批抽屉「协办」入口——**唯一被权限码拦的按钮**；同意/驳回办理（`api.processTask.execute`）不做 `can()` 判定 |
+
+**组件内不做 `can()` 判定的入口**（现读 `.vue` 里 `can([...])` 之外的那几处调用点，本轮实测）：转办（`drawers/ApproveDrawer.vue:637`）、撤回动态会签（`:596`）、已办撤回（`pages/DonePage.vue:92`）、以及同意/驳回等所有 `processTask/execute` 办理入口（`ApproveDrawer.vue:565`）——这些的显隐由流程定义配置与引擎侧裁决决定，宿主的码集里有没有它们都不影响按钮出现。
+
+`JfLayout.vue` 侧边菜单的 `perms` 由**宿主自己定义**（包内只负责 `can(m.perms)` 过滤，不约定格式，见 `layout/JfLayout.vue:83`）。宿主权限体系里没有上面这些码就选 `'closed'` 的话，结果是**所有按钮消失**——尤其**照门面 URL 猜码形**（把 `wf:processTask/execute` 之类写进自己的码集）时，判定会全数落空；要么按三段码补齐码集，要么保持缺省 `'open'`。
+
 ### 宿主 adapters
 
 ui-kit **不调用**宿主 REST（无 `/sys/user/select`）。选人 / 字典 / 上传由宿主注入；缺哪个，对应控件降级（角色那一路见下表 `listRoles` 行）。
@@ -52,7 +96,7 @@ ui-kit **不调用**宿主 REST（无 `/sys/user/select`）。选人 / 字典 / 
 | `getDict(code)` | SchemaForm `ApiDict` | 空下拉 |
 | `upload(file)` | 发起附件 / SchemaForm `Upload` | 只存文件名 |
 
-接线现状（grep 实测）：`getDict` → `JfSchemaForm.vue:220-228`，`upload` → `JfSchemaForm.vue:204-206` + `JfInitiateExtras.vue:126-128`，`listUsers` / `getUsersByIds` → `JfUserPicker.vue:120-142`，均为真实消费。`listRoles` 只在 `adapters.ts:59` 有类型声明（`JeeflowRoleRow` 亦仅服务于它），全包零调用点——注入它目前不产生任何效果；按角色指派要等设计器能力定档后再接（不在本文承诺范围）。另 `listUsers` 的「设计器指派」这一路，包内组件最高只传到 `scene="assignee"` 的类型定义，实际由宿主自挂 `JfUserPicker scene="assignee"` 才会走到。
+接线现状（现读 `packages/ui-kit/src/ui/` 三个组件）：`upload` → `JfSchemaForm.vue:207-215`（调用 `:209`）＋ `JfInitiateExtras.vue:127-135`（调用 `:129`），`getDict` → `JfSchemaForm.vue:222-236` 那个 `watch(columns, ...)`（读 `adapters.getDict` 在 `:223`、调用在 `:231`），`listUsers` / `getUsersByIds` → `JfUserPicker.vue:120-142`，均为真实消费。`listRoles` 只在 `adapters.ts` 的 `JeeflowHostAdapters` 上有类型声明（`JeeflowRoleRow` 亦仅服务于它），全包零调用点——注入它目前不产生任何效果；按角色指派要等设计器能力定档后再接（不在本文承诺范围）。另 `listUsers` 的「设计器指派」这一路，包内组件最高只传到 `scene="assignee"` 的类型定义，实际由宿主自挂 `JfUserPicker scene="assignee"` 才会走到。
 
 选人优先级：`scene=candidate` 且有 `taskId` → 门面 `processTask/candidatePage`；否则 `adapters.listUsers`。流程 JSON 的 `selectUserApi` 只作为 `ctx.apiHint`，ui-kit 不直接 fetch。
 
@@ -60,21 +104,25 @@ ui-kit **不调用**宿主 REST（无 `/sys/user/select`）。选人 / 字典 / 
 
 ### 宿主主题变量
 
-组件全量走 `--jf-*` CSS 变量换肤。**变量全集现读 `packages/ui-kit/src/style.css` 的 `:root` 块**（本文不逐条抄录，避免与源码脱节），宿主在自己样式里重定义即可，注意引入顺序需晚于 `dist/style.css`。
+组件全量走 `--jf-*` CSS 变量换肤。**变量全集现读 `packages/ui-kit/src/style.css` 的两个声明块**（`:root` 那 14 枚在 `:7-22`，`:where(:root)` 那 3 枚在 `:27-32`；本文不逐条抄录，避免与源码脱节），宿主在自己样式里重定义即可。重定义能不能压过来，判据顺序是**先分层、再特异度、最后引入顺序**，所以分三种情况：
+
+- 落在 `:where(:root)` 的 3 枚（`--jf-primary-soft-border` / `--jf-text-muted` / `--jf-mask-bg`）：`:where()` 把特异度压成 0，**宿主未分层**的 `:root`（或更高特异度）重定义都压得过，**与引入先后无关**。
+- 落在 `:root` 的 14 枚原有 token：特异度照常是 0-1-0，宿主同样未分层、选择器又同为 `:root` 时才轮到引入顺序说话（后者胜）——重定义这些**仍需宿主样式晚于 `dist/style.css` 引入**（或自带更高特异度选择器，如 `html:root` / `#app`）。
+- ⚠️ 但**宿主把 `--jf-*` 写在 `@layer …` 里，上面两条一律失效**：层叠排序里层级在前、特异度在后，未分层的普通声明整体优先于任何分层声明，而本包 `dist/style.css` 通篇不声明 `@layer`——于是宿主 `@layer` 里的重定义**无论引入顺序、无论特异度多高都压不过包内默认值**。这不是假想坑：**Tailwind v4 以及 vben5 那条线（v4 派生）的构建默认就把用户样式整套放进 `@layer`**，这类宿主接本包时踩的正是这一条；要压过就得把重定义写在 layer 之外。
 
 以下几枚此前**只读不声明**（靠调用点内联兜底生效），本轮起的处置：
 
 | 变量 | 唯一/各调用点内联兜底 | 处置 |
 |------|----------------------|------|
-| `--jf-mask-bg` | `rgba(0, 0, 0, .35)`（`ui/JfDrawer.vue:80`） | 已补 `:root` 声明，值与兜底逐字相同 → 渲染零变化 |
-| `--jf-text-muted` | `#999`（`ui/JfDrawer.vue:96`） | 已补 `:root` 声明，同上；与既有的 `--jf-muted: #9ca3af` 是两枚不同色值的变量，非重复 |
-| `--jf-primary-soft-border` | `#bae0ff`（`style.css:102`） | 已补 `:root` 声明，同上 |
-| `--jf-hover-bg` | **三处兜底互不一致**：`#f5f7fa`（`ui/JfUserPicker.vue:199`）/ `#f5f5f5`（`ui/JfDrawer.vue:98`）/ `#fafbfc`（`style.css:109`、`drawers/InstanceDetailDrawer.vue:354`） | **不声明**——补任何单一值都会把其中两处以上的观感改掉，需 owner 先定基准再收敛 |
+| `--jf-mask-bg` | `rgba(0, 0, 0, .35)`（`ui/JfDrawer.vue:80`） | 已补 `:where(:root)` 声明（`style.css:31`），值与兜底逐字相同 → 渲染零变化 |
+| `--jf-text-muted` | `#999`（`ui/JfDrawer.vue:96`） | 已补 `:where(:root)` 声明（`style.css:30`），同上；与既有的 `--jf-muted: #9ca3af` 是两枚不同色值的变量，非重复 |
+| `--jf-primary-soft-border` | `#bae0ff`（`style.css:108`） | 已补 `:where(:root)` 声明（`style.css:28`），同上 |
+| `--jf-hover-bg` | **四处调用点、三种互不一致的取值**：`#f5f7fa`（`ui/JfUserPicker.vue:199`）/ `#f5f5f5`（`ui/JfDrawer.vue:98`）/ `#fafbfc`（`style.css:115`、`drawers/InstanceDetailDrawer.vue:356`） | **不声明**——补任何单一值都会让其余至少两处调用点的观感改变，需 owner 先定基准再收敛 |
 | `--jf-text-3` | `#9ca3af`（`apps/demo/src/App.vue:196`） | **不声明**——唯一消费点在 demo 壳里，不在发布包内，宿主拿不到 |
 
 另：包内还有 `--jf-chip-bg` / `--jf-done-soft` / `--jf-warn-soft` 三枚同样只读不声明的变量（各一处调用点、兜底单一），本轮未动。
 
-ui-kit **当前没有 i18n 机制**：组件文案全部硬编码中文，无语言包、无 locale 注入点（demo 站 URL 上的 `?lang=` 是**后端栈**切换，与界面语言无关，见 `apps/demo/src/App.vue:83-86` 的 `LANG_MAP`）。
+ui-kit **当前没有 i18n 机制**：组件文案全部硬编码中文，无语言包、无 locale 注入点（demo 站 URL 上的 `?lang=` 是**后端栈**切换，与界面语言无关，见 `apps/demo/src/App.vue:84` 的 `LANG_MAP` 声明、`:86` 的首次使用）。
 
 ## 开发
 
@@ -82,6 +130,10 @@ ui-kit **当前没有 i18n 机制**：组件文案全部硬编码中文，无语
 pnpm install
 pnpm dev          # 启动演示站（默认 :5173；端口占用时自动递增）
 pnpm build        # 构建全部（ui-kit 库模式 + demo）
+pnpm test         # kit 门禁（vitest + happy-dom，跑 packages/ui-kit/src/__tests__）
+
+# 单仓门禁（发布前）
+cd packages/ui-kit && npx vitest run && npx vue-tsc --noEmit -p tsconfig.json && npm pack --dry-run
 
 # embed iframe 壳（异栈系统接入样板）
 cd apps/embed && pnpm dev      # 默认 :5176；public/host.html 为宿主示例页
@@ -98,10 +150,20 @@ cd apps/embed && pnpm dev      # 默认 :5176；public/host.html 为宿主示例
 
 ## 集成（宿主怎么接）
 
+> ⚠️ **升级须知：两枚壳从"可写"改成"只读"**。下面是相对已发布旧版的行为差异（版本号不写死在文档里，现读口径见本节末）；共同点是**以前静默无效或假成功，现在当场报错**：
+>
+> | 写法 | 旧版 | 现在 |
+> |------|------|------|
+> | `Object.freeze(ctx.api)` / `Object.seal` / `Object.preventExtensions`（`ctx.config` 同理） | 非可扩展性直接落在门面 / 配置对象上，成功返回 | 抛 `TypeError`——冻结会把壳的枚举焊死在快照上；要冻住东西冻宿主自己那份对象 |
+> | `ctx.config = x` | 只是返回对象上的普通数据属性，赋值不报错、也**不重建门面**（假成功） | 抛 `TypeError`（`config` 已是 getter-only 访问器，类型上也标了 `readonly`） |
+> | `ctx.config` 与宿主传入那份 `:config` 的关系 | 同一对象 | **不再等价**（`ctx.config !== props.config`）：它是转发壳，别拿它做 `===` 判等或原地写回 |
+> | patch 门面：`api.flow = fn` / `api.processTask = 桩` / `delete api.xxx` / `Object.defineProperty(api, k, ...)` | 改在门面实例上，当场生效 | 抛 `TypeError`；注入改走 `JeeflowApiConfig` 的 `fetchImpl` / `onRequest`（两枚壳唯一仍放行的属性定义是 `markRaw()` 写的 `__v_skip`） |
+
 能力边界、Vue 整页/拆组件、iframe、adapters：**以文档站为准**（也可按此对照源码）。
 
 - 文档：[指南 13 · jeeflow-ui 流程中心](https://jeeflow-doc.mldong.com/guides/13-jeeflow-ui)
 - 源码样板：`apps/demo`（同栈）、`apps/embed`（iframe）
+- **未在本仓验证**：仓内可核对的宿主路径只有上面两条。外部 **RuoYi 3.9.2 集成**的接线方式（用 `JeeflowUiProvider` 还是 `createJeeflowUi`、是否依赖已废弃的顶层 `listUsers`）本仓**未验证**，不做任何承诺；跨 `readonly config` 这次行为变更升级的宿主，请照自己的实际用法复核。
 
 `@mldong/jeeflow-ui` **已发布到 npm**（1.x 线，源码在本仓 `packages/ui-kit`）。**当前版本号不写死在文档里**——以 npm registry 为唯一真相，现读：
 
