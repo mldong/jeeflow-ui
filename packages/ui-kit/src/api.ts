@@ -1,9 +1,15 @@
 /**
  * 统一门面 API 层（@mldong/jeeflow-ui）
  *
- * 封装规范 06 的 40 个 action。**框架无关**：不依赖 Vue/axios——
+ * 封装规范 06 的统一门面。**框架无关**：不依赖 Vue/axios——
  * 通过依赖注入接入任意宿主（baseUrl / token / 当前用户 / 权限码）。
  * Vue 宿主用 JeeflowUiProvider（provider.ts）注入；非 Vue 宿主可自行持有 api 实例。
+ *
+ * 计数口径（勿混用）：门面 `api` 现定义 48 个方法、对应 47 个不同 action URL
+ * （`processDesign/listByTypeAsArray` 复用 `listByType` 的 action，不另发请求）；
+ * 其中 40 个已被本包组件消费，余下 8 个是留给宿主的出口（deploy / redeploy /
+ * getLastByName / processInstance.startAndExecute / bizData / task.surrogate /
+ * task.latest / listByTypeAsArray）。旧文档里的「40 个 action」是**已消费数**，不是门面数。
  */
 
 import type {
@@ -95,7 +101,7 @@ export function createJeeflowApi(cfg: JeeflowApiConfig) {
     /** 底层调用（自定义 action 扩展用） */
     flow,
 
-    // ═══ 流程定义（7 action）═══
+    // ═══ 流程定义（8 action）═══
     processDefine: {
       page: (q: PageQuery = {}) =>
         flow<PageResult<DefineRow>>('processDefine/page', q),
@@ -124,7 +130,7 @@ export function createJeeflowApi(cfg: JeeflowApiConfig) {
         flow<DefineRow>('processDefine/getLastByName', { processDefineName: name }),
     },
 
-    // ═══ 流程实例（11 action）═══
+    // ═══ 流程实例（14 action）═══
     processInstance: {
       page: (q: PageQuery = {}) =>
         flow<PageResult<InstanceRow>>('processInstance/page', q),
