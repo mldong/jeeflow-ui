@@ -23,6 +23,22 @@ import type { JeeflowHostAdapters, JeeflowUserRow } from './adapters'
 
 // ── 配置 ──────────────────────────────────────────────────────────────────
 
+/**
+ * 未注入 hasPermission 时 can() 的缺省策略。
+ *  - `'open'`（默认，历史行为）：一律放行。已发布宿主要的是这个，勿改默认。
+ *  - `'closed'`：一律拒绝——宿主明确要"没接权限＝没权限"时显式选择。
+ * 注入了 hasPermission 时两种模式都只认宿主返回值（多码 OR 由宿主实现）。
+ */
+export type JeeflowPermissionMode = 'open' | 'closed'
+
+/** 唯一的缺省判定：门面层与上下文层的 can 都走它，语义不许各写一份而漂开 */
+export function resolvePermission(
+  cfg: { hasPermission?: (codes: string[]) => boolean; permissionMode?: JeeflowPermissionMode },
+  codes: string[],
+): boolean {
+  return cfg.hasPermission ? cfg.hasPermission(codes) : cfg.permissionMode !== 'closed'
+}
+
 export interface JeeflowApiConfig {
   /** 后端根地址，如 http://localhost:8100（门面路由为 {baseUrl}/wf/{action}）；
    *  可传函数——每次请求时求值，支持宿主 SPA 内热切换后端 */
@@ -31,10 +47,18 @@ export interface JeeflowApiConfig {
   getOperator: () => string
   /** 登录态提供器（可选）：注入 Authorization: Bearer <token> */
   getToken?: () => string | null
-  /** 权限码判断器（可选）：宿主按 wf:{action} 权限码控制按钮显隐 */
+  /** 权限码判断器（可选）：宿主按 `wf:{module}:{method}` 三段码控制按钮显隐。
+   *  包内实际查询的码集见 README「权限码清单」——注意它**不等于**门面的 action URL
+   *  （action 是 `processTask/execute`，权限码是 `wf:processTask:execute`）。 */
   hasPermission?: (codes: string[]) => boolean
   /**
-   * 宿主能力注入（选人 / 角色 / 字典 / 上传）。
+   * 未注入 hasPermission 时 can() 的缺省（见 JeeflowPermissionMode，默认 `'open'`）。
+   * 声明在门面配置上：`createJeeflowApi(...).can` 与 `createJeeflowUi(...).can` 同判据，
+   * 宿主把自己那份对象标成 JeeflowApiConfig 时也不会撞多余属性检查。
+   */
+  permissionMode?: JeeflowPermissionMode
+  /**
+   * 宿主能力注入（选人 / 字典 / 上传；角色 listRoles 已声明未接线，见 adapters.ts）。
    * ui-kit 不调用宿主 REST；缺哪个 adapter，对应控件降级。
    */
   adapters?: JeeflowHostAdapters
@@ -91,10 +115,10 @@ export function createJeeflowApi(cfg: JeeflowApiConfig) {
     return r.data
   }
 
-  /** 权限码判断（供组件控制按钮显隐；未注入 hasPermission 时默认放行） */
+  /** 权限码判断（供组件控制按钮显隐）。缺省与 provider 侧同一份 resolvePermission：
+   *  未注入 hasPermission 时按 permissionMode，默认放行 */
   function can(codes: string[]): boolean {
-    if (!cfg.hasPermission) return true
-    return cfg.hasPermission(codes)
+    return resolvePermission(cfg, codes)
   }
 
   const api = {

@@ -1,9 +1,9 @@
 <template>
   <div class="jf-approval">
-    <div v-if="!records.length" class="jf-empty">暂无审批记录</div>
+    <div v-if="!records.length" class="jf-empty" data-testid="jf-approval-empty">暂无审批记录</div>
     <template v-else>
-      <ul class="jf-timeline">
-        <li v-for="(r, i) in records" :key="i" class="jf-timeline__item">
+      <ul class="jf-timeline" data-testid="jf-approval-timeline">
+        <li v-for="(r, i) in records" :key="i" class="jf-timeline__item" :data-testid="`jf-approval-item-${i}`">
           <span class="jf-timeline__dot" :class="`jf-timeline__dot--${taskStateBadgeType(r.taskState)}`"></span>
           <div class="jf-timeline__content">
             <div class="jf-timeline__head">
@@ -11,7 +11,7 @@
               <span class="jf-muted">{{ fmtTime(r.finishTime, true) }}</span>
             </div>
             <div class="jf-timeline__meta">
-              <span>{{ operatorOf(r) }}</span>
+              <span :data-testid="`jf-approval-item-operator-${i}`">{{ operatorOf(r) }}</span>
               <JfBadge :type="actionBadge(r)">{{ actionLabel(r) }}</JfBadge>
               <span v-if="commentOf(r) !== '-'" class="jf-muted">{{ commentOf(r) }}</span>
             </div>
@@ -37,9 +37,9 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(r, i) in records" :key="'t'+i">
+          <tr v-for="(r, i) in records" :key="'t'+i" :data-testid="`jf-approval-table-row-${i}`">
             <td><strong>{{ r.displayName || r.taskName }}</strong></td>
-            <td>{{ operatorOf(r) }}</td>
+            <td :data-testid="`jf-approval-table-operator-${i}`">{{ operatorOf(r) }}</td>
             <td><JfBadge :type="actionBadge(r)">{{ actionLabel(r) }}</JfBadge></td>
             <td class="jf-muted">{{ commentOf(r) }}</td>
             <td class="jf-muted">{{ fmtTime(r.finishTime, true) }}</td>

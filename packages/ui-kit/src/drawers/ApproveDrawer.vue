@@ -2,7 +2,7 @@
   <JfDrawer :visible="visible" :title="title" :width="width" fill @update:visible="emit('update:visible', $event)">
     <div v-if="loading" class="jf-loading">加载中...</div>
     <template v-else-if="task">
-      <JfTabs v-model="activeKey" :tabs="tabs">
+      <JfTabs v-model="activeKey" :tabs="tabs" data-testid="jf-approve-root">
         <!-- 详情 -->
         <div v-show="activeKey === 'detail'">
           <!-- 申请信息：命中宿主注册的申请表单优先（与详情抽屉对称），办理表单与之同组件时不重复渲染 -->
@@ -26,7 +26,7 @@
               field-prefix="f_"
               empty-hint="该流程未配置表单字段，无可回显内容"
             />
-            <div v-else class="jf-muted jf-form-hint">{{ bizHint }}</div>
+            <div v-else class="jf-muted jf-form-hint" data-testid="jf-approve-hint-biz">{{ bizHint }}</div>
           </template>
 
           <component
@@ -35,7 +35,7 @@
             v-model="formData"
             v-bind="taskFormAttrs"
           />
-          <div v-else-if="taskFormUnregistered" class="jf-muted jf-form-hint">
+          <div v-else-if="taskFormUnregistered" class="jf-muted jf-form-hint" data-testid="jf-approve-hint-form-unregistered">
             未注册办理表单「{{ taskFormKey }}」，宿主 registerForm 后即可填写
           </div>
 
@@ -54,7 +54,7 @@
                 v-model:attachment="attachment"
               />
               <div class="jf-approve-actions">
-                <button class="jf-btn jf-btn--primary" :disabled="submitting" @click="doReApply">重新提交</button>
+                <button class="jf-btn jf-btn--primary" :disabled="submitting" data-testid="jf-approve-btn-reapply" @click="doReApply">重新提交</button>
               </div>
             </template>
             <template v-else>
@@ -83,18 +83,18 @@
                 v-model:next-operators="nextOperators"
               />
               <div class="jf-approve-actions">
-                <button v-if="hasBtn('AGREE')" class="jf-btn jf-btn--primary" :disabled="submitting || countersignWaiting || aidantWaiting" @click="doExecute(SubmitType.AGREE)">同意</button>
-                <button v-if="hasBtn('REJECT')" class="jf-btn jf-btn--danger" :disabled="submitting || countersignWaiting || aidantWaiting" @click="doExecute(SubmitType.REJECT)">拒绝</button>
-                <button v-if="hasBtn('ROLLBACK')" class="jf-btn jf-btn--ghost" :disabled="submitting || countersignWaiting || aidantWaiting" @click="doExecute(SubmitType.ROLLBACK)">退回上一步</button>
-                <button v-if="hasBtn('ROLLBACK_TO_OPERATOR')" class="jf-btn jf-btn--ghost" :disabled="submitting || countersignWaiting || aidantWaiting" @click="doExecute(SubmitType.ROLLBACK_TO_OPERATOR)">退回发起人</button>
-                <button v-if="hasBtn('COUNTERSIGN_DISAGREE')" class="jf-btn jf-btn--danger" :disabled="submitting || countersignWaiting || aidantWaiting" @click="doCountersignDisagree">会签拒绝</button>
-                <button v-if="hasBtn('JUMP')" class="jf-btn jf-btn--ghost" :disabled="submitting || countersignWaiting || aidantWaiting" @click="openJump">跳转</button>
-                <button class="jf-btn jf-btn--ghost" :disabled="submitting" @click="transferVisible = true">转办</button>
+                <button v-if="hasBtn('AGREE')" class="jf-btn jf-btn--primary" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-agree" @click="doExecute(SubmitType.AGREE)">同意</button>
+                <button v-if="hasBtn('REJECT')" class="jf-btn jf-btn--danger" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-reject" @click="doExecute(SubmitType.REJECT)">拒绝</button>
+                <button v-if="hasBtn('ROLLBACK')" class="jf-btn jf-btn--ghost" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-rollback" @click="doExecute(SubmitType.ROLLBACK)">退回上一步</button>
+                <button v-if="hasBtn('ROLLBACK_TO_OPERATOR')" class="jf-btn jf-btn--ghost" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-rollback-operator" @click="doExecute(SubmitType.ROLLBACK_TO_OPERATOR)">退回发起人</button>
+                <button v-if="hasBtn('COUNTERSIGN_DISAGREE')" class="jf-btn jf-btn--danger" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-countersign-disagree" @click="doCountersignDisagree">会签拒绝</button>
+                <button v-if="hasBtn('JUMP')" class="jf-btn jf-btn--ghost" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-jump" @click="openJump">跳转</button>
+                <button class="jf-btn jf-btn--ghost" :disabled="submitting" data-testid="jf-approve-btn-transfer" @click="transferVisible = true">转办</button>
                 <!-- 协办（issues/253）：独立入口，不寄生在办理动作里。权限码复用 execute（规范 06 §2.6 B 案 OR） -->
-                <button v-if="can(['wf:processTask:execute'])" class="jf-btn jf-btn--ghost" :disabled="submitting" @click="aidantVisible = true">协办</button>
-                <button v-if="hasBtn('ADD_CANDIDATE')" class="jf-btn jf-btn--ghost" :disabled="submitting" @click="addCandidateVisible = true">加签</button>
+                <button v-if="can(['wf:processTask:execute'])" class="jf-btn jf-btn--ghost" :disabled="submitting" data-testid="jf-approve-btn-aidant" @click="aidantVisible = true">协办</button>
+                <button v-if="hasBtn('ADD_CANDIDATE')" class="jf-btn jf-btn--ghost" :disabled="submitting" data-testid="jf-approve-btn-add-candidate" @click="addCandidateVisible = true">加签</button>
                 <!-- 征询中（无论收齐与否）都给出唯一恢复出口；未收齐时它是这儿唯一能点的 -->
-                <button v-if="countersignActive" class="jf-btn jf-btn--danger" :disabled="submitting" @click="doRevokeCountersign">撤回动态会签</button>
+                <button v-if="countersignActive" class="jf-btn jf-btn--danger" :disabled="submitting" data-testid="jf-approve-btn-countersign-revoke" @click="doRevokeCountersign">撤回动态会签</button>
               </div>
             </template>
           </template>
@@ -115,7 +115,7 @@
               height="100%"
             />
           </div>
-          <div v-else class="jf-empty">暂无流程图</div>
+          <div v-else class="jf-empty" data-testid="jf-approve-empty-flow">暂无流程图</div>
         </div>
 
         <!-- 审批记录 -->
@@ -124,16 +124,16 @@
         </div>
       </JfTabs>
     </template>
-    <div v-else class="jf-empty">任务不存在</div>
+    <div v-else class="jf-empty" data-testid="jf-approve-empty-task">任务不存在</div>
 
     <JfDrawer v-model:visible="jumpVisible" title="跳转到节点" width="420px">
       <div v-if="jumpLoading" class="jf-loading">加载中...</div>
       <div v-else-if="jumpNodes.length" class="jf-list">
-        <button v-for="n in jumpNodes" :key="n.value" class="jf-list-item" @click="doJump(n.value)">
+        <button v-for="n in jumpNodes" :key="n.value" class="jf-list-item" :data-testid="`jf-approve-jump-item-${n.value}`" @click="doJump(n.value)">
           {{ n.label }}
         </button>
       </div>
-      <div v-else class="jf-empty">无可跳转节点</div>
+      <div v-else class="jf-empty" data-testid="jf-approve-empty-jump">无可跳转节点</div>
     </JfDrawer>
 
     <JfDrawer
@@ -152,8 +152,8 @@
         />
       </div>
       <div class="jf-drawer-actions">
-        <button class="jf-btn jf-btn--ghost" @click="addCandidateVisible = false">取消</button>
-        <button class="jf-btn jf-btn--primary" :disabled="actorSaving || !actorIds.length" @click="doActors">确定</button>
+        <button class="jf-btn jf-btn--ghost" data-testid="jf-approve-btn-actor-cancel" @click="addCandidateVisible = false">取消</button>
+        <button class="jf-btn jf-btn--primary" :disabled="actorSaving || !actorIds.length" data-testid="jf-approve-btn-actor-confirm" @click="doActors">确定</button>
       </div>
     </JfDrawer>
 
@@ -181,8 +181,8 @@
         <textarea v-model="transferReason" class="jf-input" rows="3" placeholder="请输入转办原因"></textarea>
       </div>
       <div class="jf-drawer-actions">
-        <button class="jf-btn jf-btn--ghost" @click="transferVisible = false">取消</button>
-        <button class="jf-btn jf-btn--primary" :disabled="transferSaving || transferTo.length !== 1" @click="doTransfer">确定</button>
+        <button class="jf-btn jf-btn--ghost" data-testid="jf-approve-btn-transfer-cancel" @click="transferVisible = false">取消</button>
+        <button class="jf-btn jf-btn--primary" :disabled="transferSaving || transferTo.length !== 1" data-testid="jf-approve-btn-transfer-confirm" @click="doTransfer">确定</button>
       </div>
     </JfDrawer>
 
@@ -220,8 +220,8 @@
         </div>
       </div>
       <div class="jf-drawer-actions">
-        <button class="jf-btn jf-btn--ghost" @click="aidantVisible = false">取消</button>
-        <button class="jf-btn jf-btn--primary" :disabled="aidantSaving || !aidantActors.length" @click="doAidant">确定</button>
+        <button class="jf-btn jf-btn--ghost" data-testid="jf-approve-btn-aidant-cancel" @click="aidantVisible = false">取消</button>
+        <button class="jf-btn jf-btn--primary" :disabled="aidantSaving || !aidantActors.length" data-testid="jf-approve-btn-aidant-confirm" @click="doAidant">确定</button>
       </div>
     </JfDrawer>
   </JfDrawer>

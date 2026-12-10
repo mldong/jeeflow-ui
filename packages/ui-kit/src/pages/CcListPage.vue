@@ -1,21 +1,21 @@
 <template>
-  <div class="jf-page">
+  <div class="jf-page" data-testid="jf-cc-root">
     <h2 class="jf-page-title">
       <JfIcon name="cc" :size="18" /> 我的抄送
       <!-- 关键字搜索（m_LIKE 匹配流程名） -->
       <input
         v-model="keyword"
-        class="jf-input jf-page-search"
+        data-testid="jf-cc-search" class="jf-input jf-page-search"
         placeholder="搜索流程名..."
         @keyup.enter="goSearch"
       />
     </h2>
     <div v-if="loading" class="jf-loading">加载中...</div>
     <template v-else>
-      <table v-if="rows.length" class="jf-table">
+      <table v-if="rows.length" class="jf-table" data-testid="jf-cc-table">
         <thead><tr><th>流程</th><th>标题</th><th>实例状态</th><th>阅读状态</th><th>发起人</th><th>时间</th><th>操作</th></tr></thead>
         <tbody>
-          <tr v-for="i in rows" :key="i.id">
+          <tr v-for="i in rows" :key="i.id" :data-testid="`jf-cc-row-${i.id}`">
             <td>{{ i.displayName || i.processDefineDisplayName }}</td>
             <td>{{ rowTitle(i) }}</td>
             <td><JfBadge :type="stateBadgeType(i.state)">{{ stateLabel(i.state) }}</JfBadge></td>
@@ -28,10 +28,11 @@
             <td class="jf-muted">{{ fmtTime(i.createTime, true) }}</td>
             <td>
               <div class="jf-btn-row">
-                <button class="jf-btn jf-btn--ghost jf-btn--sm" @click="openDetail(i.id)">详情</button>
+                <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-cc-row-detail-${i.id}`" @click="openDetail(i.id)">详情</button>
                 <button
                   v-if="can(['wf:processInstance:createCCInstance'])"
                   class="jf-btn jf-btn--ghost jf-btn--sm"
+                  :data-testid="`jf-cc-row-cc-${i.id}`"
                   @click="openCc(i.id)"
                 >抄送他人</button>
               </div>
@@ -39,12 +40,12 @@
           </tr>
         </tbody>
       </table>
-      <div v-else class="jf-empty">暂无抄送</div>
+      <div v-else class="jf-empty" data-testid="jf-cc-empty">暂无抄送</div>
 
-      <div v-if="recordCount > pageSize" class="jf-pagination">
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" @click="go(pageNum - 1)">上一页</button>
+      <div v-if="recordCount > pageSize" class="jf-pagination" data-testid="jf-cc-pagination">
+        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-cc-page-prev" @click="go(pageNum - 1)">上一页</button>
         <span class="jf-muted">{{ pageNum }}/{{ totalPage }}（共 {{ recordCount }} 条）</span>
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" @click="go(pageNum + 1)">下一页</button>
+        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-cc-page-next" @click="go(pageNum + 1)">下一页</button>
       </div>
     </template>
 
@@ -57,8 +58,8 @@
         <JfUserPicker v-model="ccIds" scene="cc" placeholder="搜索姓名/工号" />
       </div>
       <div class="jf-drawer-actions">
-        <button class="jf-btn jf-btn--ghost" @click="ccVisible = false">取消</button>
-        <button class="jf-btn jf-btn--primary" :disabled="ccSaving || !ccIds.length" @click="doCc">确定</button>
+        <button class="jf-btn jf-btn--ghost" data-testid="jf-cc-btn-cancel" @click="ccVisible = false">取消</button>
+        <button class="jf-btn jf-btn--primary" :disabled="ccSaving || !ccIds.length" data-testid="jf-cc-btn-confirm" @click="doCc">确定</button>
       </div>
     </JfDrawer>
   </div>

@@ -2,7 +2,7 @@
   <JfDrawer :visible="visible" :title="title" :width="width" fill @update:visible="emit('update:visible', $event)">
     <div v-if="loading" class="jf-loading">加载中...</div>
     <div v-else-if="data" class="jf-detail-body">
-      <JfTabs v-model="activeKey" :tabs="tabs">
+      <JfTabs v-model="activeKey" :tabs="tabs" data-testid="jf-detail-root">
         <div v-show="activeKey === 'detail'">
           <div class="jf-detail-meta">
             <span>流程标题: <strong>{{ instanceTitle }}</strong></span>
@@ -12,7 +12,7 @@
             <span v-if="assigneeText">当前处理人: <strong>{{ assigneeText }}</strong></span>
           </div>
 
-          <div v-if="progressNodes.length" class="jf-progress-panel">
+          <div v-if="progressNodes.length" class="jf-progress-panel" data-testid="jf-detail-progress-panel">
             <div v-for="p in progressNodes" :key="p.node" class="jf-progress-block">
               <div class="jf-progress-title">
                 {{ p.displayName }}
@@ -50,25 +50,26 @@
             field-prefix="f_"
             empty-hint="该流程未配置表单字段，无可回显内容"
           />
-          <div v-else class="jf-muted jf-form-hint">{{ bizHint }}</div>
+          <div v-else class="jf-muted jf-form-hint" data-testid="jf-detail-hint-biz">{{ bizHint }}</div>
 
-          <div class="jf-detail-actions">
+          <div class="jf-detail-actions" data-testid="jf-detail-actions">
             <button
               v-if="can(['wf:processInstance:withdraw']) && data.state === 10 && activeTaskList.length"
               class="jf-btn jf-btn--ghost"
               :disabled="acting"
+              data-testid="jf-detail-btn-withdraw"
               @click="withdraw"
             >撤回</button>
             <button
               v-if="can(['wf:processInstance:createCCInstance'])"
               class="jf-btn jf-btn--ghost"
-              @click="ccVisible = true"
+              data-testid="jf-detail-btn-cc" @click="ccVisible = true"
             >抄送</button>
           </div>
 
           <!-- 申请待办：并行分支可能退回出多条，每条各自一个返回目标、各自提交（提交选中的那条任务 id） -->
-          <div v-if="applyTasks.length" class="jf-reapply-panel">
-            <div v-for="t in applyTasks" :key="t.id" class="jf-reapply-row">
+          <div v-if="applyTasks.length" class="jf-reapply-panel" data-testid="jf-detail-reapply-panel">
+            <div v-for="t in applyTasks" :key="t.id" class="jf-reapply-row" :data-testid="`jf-detail-reapply-row-${t.id}`">
               <div class="jf-reapply-row-info">
                 <span class="jf-reapply-row-node">{{ t.displayName || t.taskName }}</span>
                 <span v-if="targetOf(t)" class="jf-reapply-row-target">
@@ -78,7 +79,8 @@
               <button
                 class="jf-btn jf-btn--primary"
                 :disabled="acting"
-                @click="reSubmit(t)"
+                :data-testid="`jf-detail-btn-resubmit-${t.id}`"
+              @click="reSubmit(t)"
               >重新提交</button>
             </div>
           </div>
@@ -93,7 +95,7 @@
               height="100%"
             />
           </div>
-          <div v-else class="jf-empty">暂无流程图</div>
+          <div v-else class="jf-empty" data-testid="jf-detail-empty-flow">暂无流程图</div>
         </div>
 
         <div v-show="activeKey === 'record'">
@@ -101,7 +103,7 @@
         </div>
       </JfTabs>
     </div>
-    <div v-else class="jf-empty">实例不存在</div>
+    <div v-else class="jf-empty" data-testid="jf-detail-empty-instance">实例不存在</div>
 
     <JfDrawer v-model:visible="ccVisible" title="手动抄送" width="480px">
       <div class="jf-form-item">
@@ -109,8 +111,8 @@
         <JfUserPicker v-model="ccIds" scene="cc" placeholder="搜索姓名/工号" />
       </div>
       <div class="jf-drawer-actions">
-        <button class="jf-btn jf-btn--ghost" @click="ccVisible = false">取消</button>
-        <button class="jf-btn jf-btn--primary" :disabled="ccSaving || !ccIds.length" @click="doCc">确定</button>
+        <button class="jf-btn jf-btn--ghost" data-testid="jf-detail-btn-cc-cancel" @click="ccVisible = false">取消</button>
+        <button class="jf-btn jf-btn--primary" :disabled="ccSaving || !ccIds.length" data-testid="jf-detail-btn-cc-confirm" @click="doCc">确定</button>
       </div>
     </JfDrawer>
   </JfDrawer>

@@ -1,6 +1,6 @@
 <template>
-  <div v-if="flags.any || addSignAllowed" class="jf-extras">
-    <div v-if="flags.selectUser && !hideOperator && !addSignChecked" class="jf-form-item">
+  <div v-if="flags.any || addSignAllowed" class="jf-extras" data-testid="jf-extras-root">
+    <div v-if="flags.selectUser && !hideOperator && !addSignChecked" class="jf-form-item" data-testid="jf-extras-next-operator">
       <label class="jf-form-label">指定下一节点处理人</label>
       <JfUserPicker
         :model-value="nextOperators"
@@ -12,7 +12,7 @@
       />
     </div>
     <!-- 后加签（可重复）：节点 properties.allowAddSign 为真才出现，是「同意」的附属效果，不是新按钮 -->
-    <div v-if="addSignAllowed && !hideOperator" class="jf-form-item">
+    <div v-if="addSignAllowed && !hideOperator" class="jf-form-item" data-testid="jf-extras-add-sign">
       <label class="jf-form-label jf-checkbox">
         <input
           type="checkbox"
@@ -32,7 +32,7 @@
         @update:model-value="emit('update:addSignOperators', $event)"
       />
     </div>
-    <div v-if="flags.cc" class="jf-form-item">
+    <div v-if="flags.cc" class="jf-form-item" data-testid="jf-extras-cc">
       <label class="jf-form-label">抄送给</label>
       <JfUserPicker
         :model-value="ccActors"
@@ -43,7 +43,7 @@
         @update:model-value="emit('update:ccActors', $event)"
       />
     </div>
-    <div v-if="flags.reason" class="jf-form-item">
+    <div v-if="flags.reason" class="jf-form-item" data-testid="jf-extras-reason">
       <label class="jf-form-label">申请理由</label>
       <textarea
         class="jf-input"
@@ -54,15 +54,16 @@
         @input="emit('update:applyReason', ($event.target as HTMLTextAreaElement).value)"
       />
     </div>
-    <div v-if="flags.attachment" class="jf-form-item">
+    <div v-if="flags.attachment" class="jf-form-item" data-testid="jf-extras-attachment">
       <label class="jf-form-label">附件</label>
       <input
         v-if="!disabled"
+        data-testid="jf-extras-attachment-input"
         class="jf-input"
         type="file"
         @change="onFile"
       />
-      <div v-if="attachment" class="jf-muted" style="margin-top:4px">{{ attachment }}</div>
+      <div v-if="attachment" class="jf-muted" style="margin-top:4px" data-testid="jf-extras-attachment-value">{{ attachment }}</div>
     </div>
   </div>
 </template>

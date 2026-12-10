@@ -1,27 +1,27 @@
 <template>
-  <div class="jf-page jf-page--full" :class="{ 'jf-page--designing': designing }">
+  <div class="jf-page jf-page--full" data-testid="jf-design-root" :class="{ 'jf-page--designing': designing }">
     <h2 class="jf-page-title">
       <JfIcon name="design" :size="18" /> 流程设计
       <input
         v-model="keyword"
-        class="jf-input jf-page-search"
+        data-testid="jf-design-search" class="jf-input jf-page-search"
         placeholder="搜索编码/显示名..."
         @keyup.enter="goSearch"
       />
-      <button v-if="can(['wf:processDesign:save'])" class="jf-btn jf-btn--primary jf-btn--sm" @click="createNew">＋ 新建流程</button>
-      <button v-if="can(['wf:processDesign:save'])" class="jf-btn jf-btn--ghost jf-btn--sm" title="导入 LogicFlow JSON（演示稿：/showcase-leave.json）" @click="triggerImport">导入 JSON</button>
+      <button v-if="can(['wf:processDesign:save'])" class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-design-btn-new" @click="createNew">＋ 新建流程</button>
+      <button v-if="can(['wf:processDesign:save'])" class="jf-btn jf-btn--ghost jf-btn--sm" title="导入 LogicFlow JSON（演示稿：/showcase-leave.json）" data-testid="jf-design-btn-import" @click="triggerImport">导入 JSON</button>
       <input ref="importInput" type="file" accept="application/json" style="display:none" @change="importJson" />
     </h2>
 
     <!-- 设计列表 -->
     <template v-if="!designing">
       <div v-if="loading" class="jf-loading">加载中...</div>
-      <div v-else-if="errorMsg" class="jf-empty">{{ errorMsg }}</div>
+      <div v-else-if="errorMsg" class="jf-empty" data-testid="jf-design-error">{{ errorMsg }}</div>
       <template v-else>
-        <table v-if="rows.length" class="jf-table">
+        <table v-if="rows.length" class="jf-table" data-testid="jf-design-table">
           <thead><tr><th>编码</th><th>显示名</th><th>类型</th><th>部署</th><th>更新时间</th><th>操作</th></tr></thead>
           <tbody>
-            <tr v-for="d in rows" :key="d.id">
+            <tr v-for="d in rows" :key="d.id" :data-testid="`jf-design-row-${d.id}`">
               <td class="jf-muted">{{ d.name }}</td>
               <td><strong>{{ d.displayName }}</strong></td>
               <td class="jf-muted">{{ d.type }}</td>
@@ -29,16 +29,18 @@
               <td class="jf-muted">{{ fmtTime(d.updateTime || d.createTime, true) }}</td>
               <td>
                 <div class="jf-btn-row">
-                  <button class="jf-btn jf-btn--ghost jf-btn--sm" @click="edit(d)">编辑</button>
+                  <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-design-row-edit-${d.id}`" @click="edit(d)">编辑</button>
                   <!-- 已部署 → 重新发布（redeploy，对齐 E2E S8）；未部署 → 首发 -->
                   <button
                     v-if="can(['wf:processDesign:deploy'])"
                     class="jf-btn jf-btn--primary jf-btn--sm"
+                    :data-testid="`jf-design-row-deploy-${d.id}`"
                     @click="deploy(d)"
                   >{{ d.isDeployed === 1 ? '重新发布' : '发布' }}</button>
                   <button
                     v-if="can(['wf:processDesign:remove'])"
                     class="jf-btn jf-btn--danger jf-btn--sm"
+                    :data-testid="`jf-design-row-remove-${d.id}`"
                     @click="remove(d)"
                   >删除</button>
                 </div>
@@ -46,12 +48,12 @@
             </tr>
           </tbody>
         </table>
-        <div v-else class="jf-empty">暂无流程设计</div>
+        <div v-else class="jf-empty" data-testid="jf-design-empty">暂无流程设计</div>
 
-        <div v-if="recordCount > pageSize" class="jf-pagination">
-          <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" @click="go(pageNum - 1)">上一页</button>
+        <div v-if="recordCount > pageSize" class="jf-pagination" data-testid="jf-design-pagination">
+          <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-design-page-prev" @click="go(pageNum - 1)">上一页</button>
           <span class="jf-muted">{{ pageNum }}/{{ totalPage }}（共 {{ recordCount }} 条）</span>
-          <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" @click="go(pageNum + 1)">下一页</button>
+          <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-design-page-next" @click="go(pageNum + 1)">下一页</button>
         </div>
       </template>
     </template>
@@ -63,9 +65,9 @@
         <input v-model="designDisplayName" class="jf-input" placeholder="显示名（如 请假审批）" style="width:200px" />
         <span class="jf-muted" style="font-size:13px">{{ design?.isDeployed === 1 ? '（已发布，改动后需重新发布）' : '（未发布）' }}</span>
         <div style="flex:1"></div>
-        <button class="jf-btn jf-btn--ghost" @click="designing = false; reload()">返回列表</button>
-        <button class="jf-btn jf-btn--ghost" :disabled="saving" @click="saveDraft">保存草稿</button>
-        <button class="jf-btn jf-btn--primary" :disabled="saving" @click="saveAndDeploy">保存并发布</button>
+        <button class="jf-btn jf-btn--ghost" data-testid="jf-design-btn-back" @click="designing = false; reload()">返回列表</button>
+        <button class="jf-btn jf-btn--ghost" :disabled="saving" data-testid="jf-design-btn-save-draft" @click="saveDraft">保存草稿</button>
+        <button class="jf-btn jf-btn--primary" :disabled="saving" data-testid="jf-design-btn-save-deploy" @click="saveAndDeploy">保存并发布</button>
       </div>
       <div class="jf-designer-body">
         <FlowDesigner

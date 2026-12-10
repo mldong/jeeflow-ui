@@ -8,7 +8,8 @@
     "dev": "pnpm --filter @jeeflow/demo dev",
     "build": "pnpm -r build",
     "build:kit": "pnpm --filter @mldong/jeeflow-ui build",
-    "build:demo": "pnpm --filter @jeeflow/demo build"
+    "build:demo": "pnpm --filter @jeeflow/demo build",
+    "test": "pnpm --filter @mldong/jeeflow-ui test"
   },
   "license": "Apache-2.0"
 }

@@ -1,10 +1,10 @@
 <template>
-  <div class="jf-page jf-workbench">
+  <div class="jf-page jf-workbench" data-testid="jf-workbench-root">
     <h2 class="jf-page-title"><JfIcon name="home" :size="18" /> 工作台</h2>
 
     <!-- 统计卡片（四端门面口径：分页 recordCount，无额外端点依赖） -->
     <div class="wb-cards">
-      <div v-for="c in cards" :key="c.key" class="wb-card" @click="emit('goto', c.key)">
+      <div v-for="c in cards" :key="c.key" :data-testid="`jf-workbench-card-${c.key}`" class="wb-card" @click="emit('goto', c.key)">
         <div class="wb-card__num">{{ c.count == null ? '-' : c.count }}</div>
         <div class="wb-card__label">{{ c.label }}</div>
       </div>
@@ -12,7 +12,7 @@
 
     <!-- 全局概览（issues/103 stats 三 action，全局口径） -->
     <h3 class="jf-section-title">全局概览 <span class="jf-muted wb-stats-src">stats/overview · trend · group</span></h3>
-    <div v-if="statsErr" class="jf-empty">全局统计暂不可用：{{ statsErr }}</div>
+    <div v-if="statsErr" class="jf-empty" data-testid="jf-workbench-stats-error">全局统计暂不可用：{{ statsErr }}</div>
     <template v-else-if="ov">
       <div class="wb-cards wb-cards--stats">
         <div class="wb-card wb-card--plain"><div class="wb-card__num">{{ ov.total }}</div><div class="wb-card__label">实例总数</div></div>
@@ -40,7 +40,7 @@
               <div class="wb-trend__label">{{ t.bucket.slice(5) }}</div>
             </div>
           </div>
-          <div v-else class="jf-empty">暂无趋势数据</div>
+          <div v-else class="jf-empty" data-testid="jf-workbench-trend-empty">暂无趋势数据</div>
         </div>
 
         <!-- 流程 Top 5（含平均时长） -->
@@ -55,7 +55,7 @@
               </tr>
             </tbody>
           </table>
-          <div v-else class="jf-empty">暂无实例数据</div>
+          <div v-else class="jf-empty" data-testid="jf-workbench-topdefines-empty">暂无实例数据</div>
         </div>
 
         <!-- 状态分布（label 走状态字典映射） -->
@@ -68,7 +68,7 @@
               <span class="wb-dist__num">{{ g.count }}</span>
             </div>
           </div>
-          <div v-else class="jf-empty">暂无实例数据</div>
+          <div v-else class="jf-empty" data-testid="jf-workbench-statedist-empty">暂无实例数据</div>
         </div>
       </div>
     </template>
@@ -76,31 +76,31 @@
     <!-- 最近待办 -->
     <h3 class="jf-section-title">
       最近待办
-      <button v-if="todoTotal > recentRows.length" class="jf-btn jf-btn--ghost jf-btn--sm" @click="emit('goto', 'todo')">
+      <button v-if="todoTotal > recentRows.length" class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-workbench-btn-view-all" @click="emit('goto', 'todo')">
         查看全部 {{ todoTotal }} 条 →
       </button>
     </h3>
     <div v-if="loading" class="jf-loading">加载中...</div>
     <template v-else>
-      <table v-if="recentRows.length" class="jf-table">
+      <table v-if="recentRows.length" class="jf-table" data-testid="jf-workbench-recent-table">
         <thead>
           <tr><th>流程</th><th>任务</th><th>时间</th><th>操作</th></tr>
         </thead>
         <tbody>
-          <tr v-for="t in recentRows" :key="t.id">
+          <tr v-for="t in recentRows" :key="t.id" :data-testid="`jf-workbench-row-${t.id}`">
             <td>{{ t.processDefineDisplayName || '-' }}</td>
             <td><strong>{{ t.displayName }}</strong></td>
             <td class="jf-muted">{{ fmtTime(t.createTime, true) }}</td>
             <td>
               <div class="jf-btn-row">
-                <button class="jf-btn jf-btn--primary jf-btn--sm" @click="openApprove(t.id)">办理</button>
-                <button class="jf-btn jf-btn--ghost jf-btn--sm" @click="openDetail(t.processInstanceId)">详情</button>
+                <button class="jf-btn jf-btn--primary jf-btn--sm" :data-testid="`jf-workbench-row-execute-${t.id}`" @click="openApprove(t.id)">办理</button>
+                <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-workbench-row-detail-${t.id}`" @click="openDetail(t.processInstanceId)">详情</button>
               </div>
             </td>
           </tr>
         </tbody>
       </table>
-      <div v-else class="jf-empty">暂无待办，喝口茶吧 <JfIcon name="coffee" :size="14" /></div>
+      <div v-else class="jf-empty" data-testid="jf-workbench-recent-empty">暂无待办，喝口茶吧 <JfIcon name="coffee" :size="14" /></div>
     </template>
 
     <!-- 办理/详情抽屉 -->

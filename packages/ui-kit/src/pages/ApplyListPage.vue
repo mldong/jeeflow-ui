@@ -1,5 +1,5 @@
 <template>
-  <div class="jf-page">
+  <div class="jf-page" data-testid="jf-apply-root">
     <h2 class="jf-page-title"><JfIcon name="apply" :size="18" /> 发起申请</h2>
     <!-- listByType 分组卡片 -->
     <div v-if="loading" class="jf-loading">加载中...</div>
@@ -7,7 +7,7 @@
       <div v-for="(items, type) in groups" :key="type" class="jf-card-group">
         <h3 class="jf-group-title">{{ typeTitle(type) }}</h3>
         <div class="jf-card-grid">
-          <div v-for="it in items" :key="it.processDesignId" class="jf-card" @click="openStart(it)">
+          <div v-for="it in items" :key="it.processDesignId" :data-testid="`jf-apply-card-${it.processDesignId}`" class="jf-card" @click="openStart(it)">
             <div class="jf-card-icon"><JfIcon :name="it.icon || 'doc'" :size="26" /></div>
             <div class="jf-card-name">{{ it.displayName || it.name }}</div>
             <div class="jf-card-remark">{{ it.remark || it.name }}</div>
@@ -17,9 +17,9 @@
             </div>
           </div>
         </div>
-        <div v-if="!items.length" class="jf-empty">该类型暂无流程</div>
+        <div v-if="!items.length" class="jf-empty" data-testid="jf-apply-group-empty">该类型暂无流程</div>
       </div>
-      <div v-if="!Object.keys(groups).length" class="jf-empty">暂无可用流程</div>
+      <div v-if="!Object.keys(groups).length" class="jf-empty" data-testid="jf-apply-empty">暂无可用流程</div>
     </template>
 
     <!-- 发起抽屉 -->

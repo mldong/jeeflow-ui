@@ -9,20 +9,23 @@
  *   getToken: () => store.token,
  *   getOperator: () => store.userId,
  *   hasPermission: (codes) => ...,
+ *   permissionMode: 'open',
  *   adapters: { listUsers, getDict, upload },
  * }">
  *   <App />
  * </JeeflowUiProvider>
  * ```
  *
- * 提供：api（40 action）/ can / adapters / registerForm。
+ * 提供：api（48 方法 / 47 action，口径见 api.ts 头注）/ can / adapters / registerForm。
+ * config 与 api 都是只读的稳定壳引用：换配置请整体替换 :config 对象或调 update()，两侧写入当场抛 TypeError。
+ * 要在请求层注入（测试替身 / header / body），走 JeeflowApiConfig 的 fetchImpl / onRequest，不要 patch 门面。
  * 未使用 Vue 的宿主可直接用 createJeeflowApi（api.ts）。
  */
 
-import { defineComponent, inject, provide } from 'vue'
+import { defineComponent, inject, provide, watch } from 'vue'
 import type { PropType } from 'vue'
-import { createJeeflowApi } from './api'
-import type { JeeflowApiConfig, JeeflowApi, JeeflowCan } from './api'
+import { createJeeflowApi, resolvePermission } from './api'
+import type { JeeflowApiConfig, JeeflowApi, JeeflowCan, JeeflowPermissionMode } from './api'
 import { JeeflowUiKey, resolveAdapters } from './adapters'
 import type { JeeflowHostAdapters } from './adapters'
 import { createFormRegistry } from './form-registry'
@@ -30,25 +33,161 @@ import type { FormRegistry } from './form-registry'
 
 export { JeeflowUiKey }
 
+/**
+ * 未注入 hasPermission 时 can() 的缺省策略——定义在 api.ts（门面配置即可声明），此处转出
+ * 以保持 1.0.x 已有的 `import { JeeflowPermissionMode } from '@mldong/jeeflow-ui'` 路径不断。
+ */
+export type { JeeflowPermissionMode }
+
+/** Provider / createJeeflowUi 收的配置＝门面配置（含 permissionMode）；保留独立名字供宿主标注 */
+export interface JeeflowUiProviderConfig extends JeeflowApiConfig {}
+
 export interface JeeflowUiContext {
   api: JeeflowApi
   can: JeeflowCan
   registerForm: FormRegistry['register']
   getForm: FormRegistry['get']
-  config: JeeflowApiConfig
+  /** 当前生效的配置（身份稳定壳，解构后仍跟随 update）。只读：换配置走 update() / 换 :config 对象 */
+  readonly config: JeeflowUiProviderConfig
   /** 已解析（含顶层 listUsers 回退） */
   adapters: JeeflowHostAdapters
+  /** 换配置就地刷新门面（注册表内容保留）；Provider 在 :config 被换成另一对象时调用 */
+  update: (config: JeeflowUiProviderConfig) => void
 }
 
-export function createJeeflowUi(config: JeeflowApiConfig): JeeflowUiContext {
-  const { api, can } = createJeeflowApi(config)
-  const registry = createFormRegistry()
+/** markRaw() 的豁免标记（@vue/shared 的 def：configurable:true / enumerable:false）——两枚壳都放行并转发 */
+function isRawMark(p: string | symbol, desc: Pick<PropertyDescriptor, 'configurable'>): boolean {
+  return p === '__v_skip' && desc.configurable === true
+}
+
+/**
+ * config 身份稳定壳：转发到"当前那份"配置。
+ * 与 createStableApi 同理——组件 setup 里 `const { config } = useJeeflowUi()` 抓到的是引用，
+ * update 后只换内部指向不会让已挂载组件手里的旧引用更新（ApproveDrawer 的转办就靠它取
+ * getOperator）。get 的 receiver 显式传当前配置对象，只对**取值器**有意义：它保证宿主配置里的
+ * `get baseUrl(){}` 以宿主对象为 this 求值。经壳调用配置里的**方法**时 this 是壳（Proxy 拿不到
+ * 调用点那个 base reference 之外的东西），简写方法只是靠字段转发侥幸可用，类实例配置里的私有
+ * 字段（#tok）当场抛 `Cannot read private member`——不支持类实例配置，Proxy 语义修不了这一点。
+ * 描述符一律只报成可配置：给带 get 的描述符再补一枚 writable 是非法描述符，会让宿主配置一有取值器
+ * 就把 Object.keys / spread / JSON.stringify / getOwnPropertyDescriptor 全部炸穿——报 writable
+ * 保护不了 spread，它是唯一会打断 spread 的那一笔。
+ * 写入、删除、属性定义由 set / deleteProperty / defineProperty 当场抛 TypeError——
+ * 少一枚 defineProperty 陷阱，`Object.defineProperty(ctx.config, k, {configurable:false})` 就会
+ * 静默落进空壳 target，之后 ownKeys / `in` 撞代理不变量，整个壳长期报废（且不随 update 自愈）。
+ * preventExtensions 同样硬拒：冻结一旦落在 target 上，代理不变量要求 ownKeys 恰等于 target 快照，
+ * 换配置后必然炸；要冻住配置，冻结宿主自己那份对象。
+ * defineProperty 唯一放行的是 Vue markRaw() 写的 "__v_skip"（configurable:true）：那是非破坏性的
+ * 响应式豁免标记，硬拒会让宿主连 markRaw(ctx.config) 都做不到；放行的是转发到内层配置，
+ * 不碰壳的 target，故枚举不变量不受影响。
+ */
+function createStableConfig(getConfig: () => JeeflowUiProviderConfig): JeeflowUiProviderConfig {
+  const target = {} as JeeflowUiProviderConfig
+  const reject = (op: string, p: string | symbol) => {
+    throw new TypeError(`ctx.config 只读：${op} "${String(p)}" 无效，换配置请整体替换 :config 或调 update()`)
+  }
+  return new Proxy(target, {
+    get: (_t, p) => Reflect.get(getConfig(), p, getConfig()),
+    has: (_t, p) => p in getConfig(),
+    ownKeys: () => Reflect.ownKeys(getConfig()),
+    getOwnPropertyDescriptor: (_t, p) => {
+      const d = Reflect.getOwnPropertyDescriptor(getConfig(), p)
+      if (d) d.configurable = true
+      return d
+    },
+    set: (_t, p) => reject('赋值', p),
+    deleteProperty: (_t, p) => reject('删除', p),
+    defineProperty: (_t, p, desc) => {
+      if (isRawMark(p, desc)) return Reflect.defineProperty(getConfig(), p, desc)
+      return reject('定义', p)
+    },
+    preventExtensions: () => reject('冻结', 'ctx.config'),
+  })
+}
+
+/**
+ * api 身份稳定壳：转发到"当前那份"门面实例。
+ * 本包所有组件都在 setup 里 `const { api } = useJeeflowUi()`——重建 config 时若换掉
+ * api 对象，已挂载组件会永远握着旧 config 绑定的那个，门面重建等于白做。
+ * 读侧（get / has / ownKeys / getOwnPropertyDescriptor）全量转发，receiver 显式传门面本身；
+ * 写侧（set / deleteProperty / defineProperty）与 config 壳同口径**当场硬拒**：转发写会造出一条
+ * 静默丢数据的路——`api.processTask = 桩` 一路看着生效，直到 update() 重建门面才无声蒸发，
+ * 比拒绝更难查。本包认可的注入缝是 JeeflowApiConfig 的 fetchImpl / onRequest（api.ts 里就按
+ * 测试注入缝文档化），不是 monkey-patch 门面对象。
+ * 描述符一律报成可配置（且只报这一项，理由见 createStableConfig 的非法描述符坑）：壳的 target 是
+ * 空壳，报非可配置会撞 proxy 不变量让 ownKeys 当场抛穿。
+ * 非可配置的 defineProperty 直接硬拒（且不落半边状态）——镜像进 target 就把不变量焊死在 target 上，
+ * update 换门面后那个幽灵键再也摘不掉，整个壳的枚举随之长期报废；宿主想 freeze 门面 patch 请冻结自己那份。
+ * preventExtensions / Object.freeze / Object.seal 同样硬拒（V8 按 ownKeys 前先跑 preventExtensions，
+ * 所以冻结撞的是这枚陷阱）：转发给内层门面不可能两全——壳的描述符一律报 configurable:true，
+ * 门面被冻后这本身就是不变量违规；把壳的 target 冻掉则 ownKeys 必须恰等于 target 快照，换门面即报废。
+ * defineProperty 与 config 壳同样放行 markRaw 的 "__v_skip"（见 isRawMark）。
+ */
+function createStableApi(getApi: () => JeeflowApi): JeeflowApi {
+  const reject = (op: string, p: string | symbol) => {
+    throw new TypeError(
+      `api 只读：${op} "${String(p)}" 无效。注入请走 config 的 fetchImpl / onRequest（见 JeeflowApiConfig），`
+      + 'patch 门面对象会在 update() 重建门面后无声丢失，故当场拒绝',
+    )
+  }
+  return new Proxy({} as JeeflowApi, {
+    get: (_t, p) => Reflect.get(getApi(), p, getApi()),
+    has: (_t, p) => p in getApi(),
+    ownKeys: () => Reflect.ownKeys(getApi()),
+    getOwnPropertyDescriptor: (_t, p) => {
+      const d = Reflect.getOwnPropertyDescriptor(getApi(), p)
+      if (d) d.configurable = true
+      return d
+    },
+    set: (_t, p) => reject('赋值', p),
+    deleteProperty: (_t, p) => reject('删除', p),
+    defineProperty: (_t, p, desc) => {
+      if (isRawMark(p, desc)) return Reflect.defineProperty(getApi(), p, desc)
+      if (desc.configurable === false) {
+        throw new TypeError(`api 稳定壳不接受 configurable:false 的属性定义（"${String(p)}"）：会绑死壳的枚举，请改宿主自己那份对象`)
+      }
+      return reject('定义', p)
+    },
+    preventExtensions: () => {
+      throw new TypeError('api 稳定壳不接受 preventExtensions / Object.freeze：冻结会把壳的枚举焊死在门面快照上，update() 后即报废；要冻住 patch 请冻结宿主自己那份对象')
+    },
+  })
+}
+
+/**
+ * registry 可由外部传入并在多次 update 间复用——这是"换 config 不丢宿主业务表单"的前提。
+ * 不传则自建（非组件宿主的既有单例用法不变）。
+ */
+export function createJeeflowUi(
+  config: JeeflowUiProviderConfig,
+  registry: FormRegistry = createFormRegistry(),
+): JeeflowUiContext {
+  let current = config
+  // fetchImpl 在 createJeeflowApi 内是建实例时取一次的，故 config 换对象必须重建门面
+  let inner = createJeeflowApi(current)
+  const api = createStableApi(() => inner.api)
+  // config 同 api / adapters 的理由：它也是解构出来的引用，只换指向不换身份
+  const stableConfig = createStableConfig(() => current)
+  // 同 api 的理由：adapters 也是解构出来的引用，只换内容不换身份
+  const adapters: JeeflowHostAdapters = resolveAdapters(current)
+
+  function update(next: JeeflowUiProviderConfig) {
+    if (!next || next === current) return
+    current = next
+    inner = createJeeflowApi(current)
+    const resolved = resolveAdapters(current)
+    for (const key of Object.keys(adapters)) delete adapters[key as keyof JeeflowHostAdapters]
+    Object.assign(adapters, resolved)
+  }
+
   return {
-    api, can,
+    api,
+    // 与门面层 can 共用 resolvePermission，两条路语义不可能再漂开
+    can: (codes: string[]) => resolvePermission(current, codes),
     registerForm: registry.register.bind(registry),
     getForm: registry.get.bind(registry),
-    config,
-    adapters: resolveAdapters(config),
+    adapters,
+    update,
+    get config() { return stableConfig },
   }
 }
 
@@ -63,11 +202,13 @@ export function useJeeflowUi(): JeeflowUiContext {
 export const JeeflowUiProvider = defineComponent({
   name: 'JeeflowUiProvider',
   props: {
-    config: { type: Object as PropType<JeeflowApiConfig>, required: true },
+    config: { type: Object as PropType<JeeflowUiProviderConfig>, required: true },
   },
   setup(props, { slots }) {
-    // config 中函数/对象引用变化时重建上下文（reactive 包裹保证响应式）
+    // 注册表随 Provider 实例唯一：换 config 只重建 api/adapters，宿主注册的业务表单不丢
     const ctx = createJeeflowUi(props.config)
+    // :config 被整体换成另一对象时同步刷新；原地改字段（如函数式 baseUrl 的返回值）由门面按次求值，无需重建
+    watch(() => props.config, (next) => { if (next) ctx.update(next) }, { flush: 'sync' })
     provide(JeeflowUiKey, ctx)
     return () => slots.default?.()
   },

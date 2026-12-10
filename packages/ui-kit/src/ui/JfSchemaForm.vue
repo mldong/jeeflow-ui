@@ -1,11 +1,12 @@
 <template>
   <div class="jf-schema-form">
-    <div v-if="!visibleColumns.length" class="jf-muted" style="padding:8px 0">
+    <div v-if="!visibleColumns.length" class="jf-muted" data-testid="jf-schemaform-empty-hint" style="padding:8px 0">
       {{ emptyHint }}
     </div>
     <div
       v-for="col in visibleColumns"
       :key="col.fieldName"
+      :data-testid="`jf-schemaform-field-${col.fieldName}`"
       class="jf-form-item"
       :style="spanStyle(col)"
     >
@@ -24,6 +25,7 @@
       />
       <select
         v-else-if="isSelect(col.component)"
+        :data-testid="`jf-schemaform-select-${col.fieldName}`"
         class="jf-input"
         :disabled="effectiveReadonly(col)"
         :value="String(getVal(col) ?? '')"
@@ -35,11 +37,12 @@
       <template v-else-if="isUpload(col.component)">
         <input
           v-if="!effectiveReadonly(col)"
+          :data-testid="`jf-schemaform-upload-input-${col.fieldName}`"
           class="jf-input"
           type="file"
           @change="onUpload(col, $event)"
         />
-        <div v-if="getVal(col)" class="jf-muted" style="margin-top:4px">{{ String(getVal(col)) }}</div>
+        <div v-if="getVal(col)" class="jf-muted" style="margin-top:4px" :data-testid="`jf-schemaform-upload-value-${col.fieldName}`">{{ String(getVal(col)) }}</div>
       </template>
       <input
         v-else
@@ -50,7 +53,7 @@
         :value="getVal(col) ?? ''"
         @input="onInput(col, $event)"
       />
-      <div v-if="errors[col.fieldName]" class="jf-form-error">{{ errors[col.fieldName] }}</div>
+      <div v-if="errors[col.fieldName]" class="jf-form-error" :data-testid="`jf-schemaform-error-${col.fieldName}`">{{ errors[col.fieldName] }}</div>
     </div>
   </div>
 </template>

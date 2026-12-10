@@ -1,0 +1,5 @@
+{
+  // 只给 build 的 d.ts 产出用：src/__tests__ 是门禁，不是公开面，绝不能进 dist（files:["dist"] 会整包发出去）
+  "extends": "./tsconfig.json",
+  "exclude": ["src/__tests__"]
+}

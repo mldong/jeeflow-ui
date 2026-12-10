@@ -1,6 +1,6 @@
 <template>
-  <div class="jf-flow-viewer" ref="container">
-    <div v-if="!ready" class="jf-viewer-loading">加载设计器...</div>
+  <div class="jf-flow-viewer" data-testid="jf-flowviewer-root" ref="container">
+    <div v-if="!ready" class="jf-viewer-loading" data-testid="jf-flowviewer-loading">加载设计器...</div>
     <FlowDesigner
       v-if="ready && localGraphData"
       :value="localGraphData"
@@ -9,9 +9,9 @@
       :high-light="highLight ?? undefined"
       :theme="theme"
     />
-    <div v-else-if="ready && !localGraphData" class="jf-viewer-empty">无流程图数据</div>
+    <div v-else-if="ready && !localGraphData" class="jf-viewer-empty" data-testid="jf-flowviewer-empty">无流程图数据</div>
     <!-- 高亮图例 -->
-    <div v-if="hasHighLight" class="jf-viewer-legend">
+    <div v-if="hasHighLight" class="jf-viewer-legend" data-testid="jf-flowviewer-legend">
       <span class="lg"><i class="lg-dot lg-active"></i>进行中</span>
       <span class="lg"><i class="lg-dot lg-history"></i>已完成</span>
       <span class="lg"><i class="lg-dot lg-idle"></i>未激活</span>

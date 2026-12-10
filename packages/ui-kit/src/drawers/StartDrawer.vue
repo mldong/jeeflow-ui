@@ -2,7 +2,7 @@
   <JfDrawer :visible="visible" :title="drawerTitle" :width="width" fill @update:visible="emit('update:visible', $event)">
     <div v-if="loading" class="jf-loading">加载中...</div>
     <template v-else>
-      <JfTabs v-model="activeKey" :tabs="tabs">
+      <JfTabs v-model="activeKey" :tabs="tabs" data-testid="jf-start-root">
         <div v-show="activeKey === 'form'">
           <component
             :is="formComponent"
@@ -19,9 +19,9 @@
             v-model:apply-reason="applyReason"
             v-model:attachment="attachment"
           />
-          <div class="jf-drawer-actions">
-            <button class="jf-btn jf-btn--ghost" @click="emit('update:visible', false)">取消</button>
-            <button class="jf-btn jf-btn--primary" :disabled="starting" @click="doStart">
+          <div class="jf-drawer-actions" data-testid="jf-start-actions">
+            <button class="jf-btn jf-btn--ghost" data-testid="jf-start-btn-cancel" @click="emit('update:visible', false)">取消</button>
+            <button class="jf-btn jf-btn--primary" :disabled="starting" data-testid="jf-start-btn-start" @click="doStart">
               {{ starting ? '发起中...' : '发起' }}
             </button>
           </div>
@@ -30,7 +30,7 @@
           <div v-if="graph" class="jf-pane-flow">
             <JfFlowViewer :graph-data="graph" height="100%" />
           </div>
-          <div v-else class="jf-empty">暂无流程图</div>
+          <div v-else class="jf-empty" data-testid="jf-start-empty-flow">暂无流程图</div>
         </div>
       </JfTabs>
     </template>

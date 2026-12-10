@@ -1,20 +1,20 @@
 <template>
-  <div class="jf-page">
+  <div class="jf-page" data-testid="jf-define-root">
     <h2 class="jf-page-title">
       <JfIcon name="define" :size="18" /> 流程定义
       <input
         v-model="keyword"
-        class="jf-input jf-page-search"
+        data-testid="jf-define-search" class="jf-input jf-page-search"
         placeholder="搜索编码/显示名..."
         @keyup.enter="goSearch"
       />
     </h2>
     <div v-if="loading" class="jf-loading">加载中...</div>
     <template v-else>
-      <table v-if="rows.length" class="jf-table">
+      <table v-if="rows.length" class="jf-table" data-testid="jf-define-table">
         <thead><tr><th>编码</th><th>显示名</th><th>类型</th><th>版本</th><th>状态</th><th>更新时间</th><th>操作</th></tr></thead>
         <tbody>
-          <tr v-for="d in rows" :key="d.id">
+          <tr v-for="d in rows" :key="d.id" :data-testid="`jf-define-row-${d.id}`">
             <td class="jf-muted">{{ d.name }}</td>
             <td><strong>{{ d.displayName }}</strong></td>
             <td class="jf-muted">{{ d.type }}</td>
@@ -23,15 +23,17 @@
             <td class="jf-muted">{{ fmtTime(d.updateTime || d.createTime, true) }}</td>
             <td>
               <div class="jf-btn-row">
-                <button class="jf-btn jf-btn--ghost jf-btn--sm" @click="openDetail(d)">详情</button>
+                <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-define-row-detail-${d.id}`" @click="openDetail(d)">详情</button>
                 <button
                   v-if="can(['wf:processDefine:upAndDown'])"
                   class="jf-btn jf-btn--ghost jf-btn--sm"
+                  :data-testid="`jf-define-row-toggle-${d.id}`"
                   @click="toggle(d)"
                 >{{ d.state === 1 ? '停用' : '启用' }}</button>
                 <button
                   v-if="can(['wf:processDefine:remove'])"
                   class="jf-btn jf-btn--danger jf-btn--sm"
+                  :data-testid="`jf-define-row-remove-${d.id}`"
                   @click="remove(d)"
                 >删除</button>
               </div>
@@ -39,12 +41,12 @@
           </tr>
         </tbody>
       </table>
-      <div v-else class="jf-empty">暂无流程定义（先在设计页发布）</div>
+      <div v-else class="jf-empty" data-testid="jf-define-empty">暂无流程定义（先在设计页发布）</div>
 
-      <div v-if="recordCount > pageSize" class="jf-pagination">
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" @click="go(pageNum - 1)">上一页</button>
+      <div v-if="recordCount > pageSize" class="jf-pagination" data-testid="jf-define-pagination">
+        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-define-page-prev" @click="go(pageNum - 1)">上一页</button>
         <span class="jf-muted">{{ pageNum }}/{{ totalPage }}（共 {{ recordCount }} 条）</span>
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" @click="go(pageNum + 1)">下一页</button>
+        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-define-page-next" @click="go(pageNum + 1)">下一页</button>
       </div>
     </template>
 
@@ -66,7 +68,7 @@
         <div v-if="detail.jsonObject" class="jf-detail-graph">
           <JfFlowViewer :graph-data="detail.jsonObject" />
         </div>
-        <div v-else class="jf-empty">该定义无流程图（content 缺失）</div>
+        <div v-else class="jf-empty" data-testid="jf-define-detail-empty-flow">该定义无流程图（content 缺失）</div>
       </div>
     </JfDrawer>
   </div>

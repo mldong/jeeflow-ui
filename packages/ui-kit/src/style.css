@@ -1,28 +1,34 @@
 /**
  * @mldong/jeeflow-ui 全局样式（主题 tokens + 通用类）
- * 宿主引入一次：import '@mldong/jeeflow-ui/dist/jeeflow-ui.css'
+ * 宿主引入一次：import '@mldong/jeeflow-ui/dist/style.css'
  */
 
 /* 主题 tokens（钉钉风浅色办公风）——宿主可重定义覆盖（白标/主题色） */
 :root {
   --jf-primary: #1677ff;
   --jf-primary-soft: #e8f1ff;
-  --jf-primary-soft-border: #bae0ff;
   --jf-success: #52c41a;
   --jf-danger: #ff4d4f;
   --jf-warn: #faad14;
   --jf-text: #1f2937;
   --jf-text-2: #4b5563;
   --jf-muted: #9ca3af;
-  /* 与 --jf-muted 是两枚不同色值的 token（此处对齐 JfDrawer 原内联兜底 #999），不是重复定义，勿合并 */
-  --jf-text-muted: #999;
   --jf-bg: #fff;
   --jf-content-bg: #f5f7fa;
   --jf-header-bg: #fff;
   --jf-sider-bg: #fff;
   --jf-hover: #f5f7fa;
-  --jf-mask-bg: rgba(0, 0, 0, .35);
   --jf-border: #e8eaed;
+}
+
+/* 866b918 补的三枚 token 走 :where(:root)（零特异度）：宿主自己 :root 的重定义无论引入先后
+   都压得过本包默认值，与"只靠调用点 var() 内联兜底"时代的层叠结果一致——重定义 --jf-* 是
+   README 写明的白标机制，不能被引入顺序左右。上面 :root 那 14 枚的层叠行为是既有设计，不动 */
+:where(:root) {
+  --jf-primary-soft-border: #bae0ff;
+  /* 与 --jf-muted 是两枚不同色值的 token（此处对齐 JfDrawer 原内联兜底 #999），不是重复定义，勿合并 */
+  --jf-text-muted: #999;
+  --jf-mask-bg: rgba(0, 0, 0, .35);
 }
 
 .jf-page { padding: 20px 24px; }

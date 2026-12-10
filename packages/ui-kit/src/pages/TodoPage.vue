@@ -1,44 +1,44 @@
 <template>
-  <div class="jf-page">
+  <div class="jf-page" data-testid="jf-todo-root">
     <h2 class="jf-page-title">
       <JfIcon name="todo" :size="18" /> 我的待办
       <input
         v-model="keyword"
-        class="jf-input jf-page-search"
+        data-testid="jf-todo-search" class="jf-input jf-page-search"
         placeholder="搜索流程名..."
         @keyup.enter="goSearch"
       />
     </h2>
     <div v-if="loading" class="jf-loading">加载中...</div>
     <template v-else>
-      <table v-if="rows.length" class="jf-table">
+      <table v-if="rows.length" class="jf-table" data-testid="jf-todo-table">
         <thead>
           <tr><th>流程</th><th>任务</th><th>标题</th><th>发起人</th><th>表单</th><th>时间</th><th>操作</th></tr>
         </thead>
         <tbody>
-          <tr v-for="t in rows" :key="t.id" :class="{ 'jf-row-flash': highlight === t.id }">
+          <tr v-for="t in rows" :key="t.id" :data-testid="`jf-todo-row-${t.id}`" :class="{ 'jf-row-flash': highlight === t.id }">
             <td>{{ t.processDefineDisplayName || '-' }}</td>
             <td><strong>{{ t.displayName }}</strong></td>
             <td>{{ rowTitle(t) }}</td>
             <td class="jf-muted">{{ rowInitiator(t) }}</td>
-            <td class="jf-muted">{{ formLabel(t.formKey) }}</td>
+            <td class="jf-muted" :data-testid="`jf-todo-cell-form-${t.id}`">{{ formLabel(t.formKey) }}</td>
             <td class="jf-muted">{{ fmtTime(t.createTime, true) }}</td>
             <td>
               <div class="jf-btn-row">
-                <button class="jf-btn jf-btn--primary jf-btn--sm" @click="openApprove(t.id)">办理</button>
-                <button class="jf-btn jf-btn--ghost jf-btn--sm" @click="openDetail(t.processInstanceId)">详情</button>
+                <button class="jf-btn jf-btn--primary jf-btn--sm" :data-testid="`jf-todo-row-execute-${t.id}`" @click="openApprove(t.id)">办理</button>
+                <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-todo-row-detail-${t.id}`" @click="openDetail(t.processInstanceId)">详情</button>
               </div>
             </td>
           </tr>
         </tbody>
       </table>
-      <div v-else class="jf-empty">暂无待办</div>
+      <div v-else class="jf-empty" data-testid="jf-todo-empty">暂无待办</div>
 
       <!-- 分页 -->
-      <div v-if="recordCount > pageSize" class="jf-pagination">
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" @click="go(pageNum - 1)">上一页</button>
+      <div v-if="recordCount > pageSize" class="jf-pagination" data-testid="jf-todo-pagination">
+        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-todo-page-prev" @click="go(pageNum - 1)">上一页</button>
         <span class="jf-muted">{{ pageNum }}/{{ totalPage }}（共 {{ recordCount }} 条）</span>
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" @click="go(pageNum + 1)">下一页</button>
+        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-todo-page-next" @click="go(pageNum + 1)">下一页</button>
       </div>
     </template>
 

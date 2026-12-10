@@ -9,7 +9,7 @@
       <input
         ref="inputEl"
         v-model="keyword"
-        class="jup-input"
+        data-testid="jf-userpicker-input" class="jup-input"
         :placeholder="modelValue.length ? '' : placeholder"
         :disabled="disabled"
         @focus="onFocus"
@@ -20,8 +20,8 @@
     <!-- 搜索结果下拉 -->
     <div v-if="focused" class="jup-pop" @mousedown.prevent>
       <div v-if="searching" class="jup-tip">搜索中...</div>
-      <div v-else-if="errorMsg" class="jup-tip">{{ errorMsg }}</div>
-      <div v-else-if="!results.length" class="jup-tip">无匹配用户</div>
+      <div v-else-if="errorMsg" class="jup-tip" data-testid="jf-userpicker-error-tip">{{ errorMsg }}</div>
+      <div v-else-if="!results.length" class="jup-tip" data-testid="jf-userpicker-empty-tip">无匹配用户</div>
       <template v-else>
         <div
           v-for="u in results"

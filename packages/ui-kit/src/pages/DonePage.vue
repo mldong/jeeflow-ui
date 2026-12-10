@@ -1,20 +1,20 @@
 <template>
-  <div class="jf-page">
+  <div class="jf-page" data-testid="jf-done-root">
     <h2 class="jf-page-title">
       <JfIcon name="done" :size="18" /> 我的已办
       <input
         v-model="keyword"
-        class="jf-input jf-page-search"
+        data-testid="jf-done-search" class="jf-input jf-page-search"
         placeholder="搜索流程名..."
         @keyup.enter="goSearch"
       />
     </h2>
     <div v-if="loading" class="jf-loading">加载中...</div>
     <template v-else>
-      <table v-if="rows.length" class="jf-table">
+      <table v-if="rows.length" class="jf-table" data-testid="jf-done-table">
         <thead><tr><th>流程</th><th>任务</th><th>标题</th><th>发起人</th><th>状态</th><th>完成时间</th><th>操作</th></tr></thead>
         <tbody>
-          <tr v-for="t in rows" :key="t.id">
+          <tr v-for="t in rows" :key="t.id" :data-testid="`jf-done-row-${t.id}`">
             <td>{{ t.processDefineDisplayName || '-' }}</td>
             <td><strong>{{ t.displayName }}</strong></td>
             <td>{{ rowTitle(t) }}</td>
@@ -23,20 +23,20 @@
             <td class="jf-muted">{{ fmtTime(t.finishTime || t.createTime, true) }}</td>
             <td>
               <div class="jf-btn-row">
-                <button class="jf-btn jf-btn--ghost jf-btn--sm" @click="openTask(t.id)">我的办理</button>
-                <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="recalling === t.id" @click="doRecall(t.id)">撤回</button>
-                <button class="jf-btn jf-btn--ghost jf-btn--sm" @click="openDetail(t.processInstanceId)">详情</button>
+                <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-done-row-task-${t.id}`" @click="openTask(t.id)">我的办理</button>
+                <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="recalling === t.id" :data-testid="`jf-done-row-recall-${t.id}`" @click="doRecall(t.id)">撤回</button>
+                <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-done-row-detail-${t.id}`" @click="openDetail(t.processInstanceId)">详情</button>
               </div>
             </td>
           </tr>
         </tbody>
       </table>
-      <div v-else class="jf-empty">暂无已办</div>
+      <div v-else class="jf-empty" data-testid="jf-done-empty">暂无已办</div>
 
-      <div v-if="recordCount > pageSize" class="jf-pagination">
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" @click="go(pageNum - 1)">上一页</button>
+      <div v-if="recordCount > pageSize" class="jf-pagination" data-testid="jf-done-pagination">
+        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-done-page-prev" @click="go(pageNum - 1)">上一页</button>
         <span class="jf-muted">{{ pageNum }}/{{ totalPage }}（共 {{ recordCount }} 条）</span>
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" @click="go(pageNum + 1)">下一页</button>
+        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-done-page-next" @click="go(pageNum + 1)">下一页</button>
       </div>
     </template>
 

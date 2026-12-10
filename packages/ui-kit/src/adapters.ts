@@ -1,8 +1,10 @@
 /**
  * 宿主适配器（@mldong/jeeflow-ui）
  *
- * 流程中心不绑宿主 REST（无 /sys/user/select）。选人 / 角色 / 字典 / 上传
+ * 流程中心不绑宿主 REST（无 /sys/user/select）。选人 / 字典 / 上传
  * 一律由宿主注入函数；缺哪个 adapter，对应控件降级或隐藏。
+ * 角色（listRoles）目前是**已声明未接线**：本包无调用点，注入与否都不影响渲染——
+ * 设计器侧角色指派归后续轮，别把它当可用能力。
  *
  * 选人优先级（JfUserPicker）：
  *  1. scene=candidate 且有 taskId → 门面 processTask/candidatePage
@@ -55,7 +57,7 @@ export interface JeeflowHostAdapters {
   listUsers?: (keyword: string, ctx: JeeflowListUsersContext) => Promise<JeeflowUserRow[]>
   /** 已选 id → 姓名（chips 回显；不传则显示 userId） */
   getUsersByIds?: (ids: string[]) => Promise<JeeflowUserRow[]>
-  /** 设计器按角色指派；不传则角色指派隐藏 */
+  /** 设计器按角色指派——**已声明未接线**（本包零调用点）；传与不传当前都无差异，勿依赖 */
   listRoles?: (keyword: string) => Promise<JeeflowRoleRow[]>
   /** SchemaForm ApiDict / 设计器字典；不传则 ApiDict 退化为空下拉 */
   getDict?: (code: string) => Promise<JeeflowDictItem[]>
@@ -63,7 +65,7 @@ export interface JeeflowHostAdapters {
   upload?: (file: File) => Promise<string>
 }
 
-/** 合并 adapters 与已废弃的顶层 listUsers */
+/** 合并 adapters 与已废弃的顶层 listUsers（宿主仍可只传顶层 listUsers，不报硬错） */
 export function resolveAdapters(config: {
   adapters?: JeeflowHostAdapters
   listUsers?: (keyword: string) => Promise<JeeflowUserRow[]>
@@ -72,6 +74,7 @@ export function resolveAdapters(config: {
   const legacy = config.listUsers
   return {
     ...a,
+    // 显式 adapters.listUsers 优先；顶层 listUsers 只作回退（签名单参，ctx 不传）
     listUsers: a.listUsers
       || (legacy ? (kw, _ctx) => legacy(kw) : undefined),
   }

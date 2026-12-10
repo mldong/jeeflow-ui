@@ -6,7 +6,7 @@
     "type": "git",
     "url": "git+https://github.com/mldong/jeeflow-ui.git"
   },
-  "description": "jeeflow 流程中心组件包——基于统一门面（40 action）的通用流程 UI，可集成到任意业务系统",
+  "description": "jeeflow 流程中心组件包——基于统一门面（47 action / 48 方法）的通用流程 UI，可集成到任意业务系统",
   "type": "module",
   "main": "./dist/jeeflow-ui.umd.cjs",
   "module": "./dist/jeeflow-ui.js",
@@ -20,20 +20,27 @@
     "./dist/style.css": "./dist/style.css"
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
   ],
   "scripts": {
-    "build": "vite build && vue-tsc --declaration --emitDeclarationOnly --outDir dist"
+    "build": "vite build && vue-tsc --declaration --emitDeclarationOnly --outDir dist -p tsconfig.build.json",
+    "test": "vitest run"
   },
   "peerDependencies": {
-    "vue": "^3.4.0",
-    "mldong-flow-designer-dingtalk": "^3.2.8"
+    "mldong-flow-designer-dingtalk": "^3.2.8",
+    "vue": "^3.4.0"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.0.5",
+    "@vue/test-utils": "^2.6.0",
+    "happy-dom": "^21.0.4",
     "mldong-flow-designer-dingtalk": "^3.2.8",
     "typescript": "^5.5.0",
     "vite": "^5.3.1",
+    "vitest": "^3.2.7",
     "vue": "^3.4.30",
     "vue-tsc": "^2.0.0"
   },

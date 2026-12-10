@@ -1,11 +1,11 @@
 <template>
   <Teleport to="body">
-    <div v-if="show" class="jf-drawer-root" :class="{ 'jf-drawer-root--open': opening }" @click.self="handleMaskClick">
-      <div class="jf-drawer" :class="{ 'jf-drawer--open': opening }" :style="{ width }">
+    <div v-if="show" data-testid="jf-drawer-mask" class="jf-drawer-root" :class="{ 'jf-drawer-root--open': opening }" @click.self="handleMaskClick">
+      <div class="jf-drawer" data-testid="jf-drawer-panel" :class="{ 'jf-drawer--open': opening }" :style="{ width }">
         <div class="jf-drawer__header">
           <span class="jf-drawer__title">{{ title }}</span>
           <slot name="header-extra" />
-          <button class="jf-drawer__close" @click="handleClose">&times;</button>
+          <button data-testid="jf-drawer-close" class="jf-drawer__close" @click="handleClose">&times;</button>
         </div>
         <div class="jf-drawer__body" :class="{ 'jf-drawer__body--fill': fill }">
           <slot />

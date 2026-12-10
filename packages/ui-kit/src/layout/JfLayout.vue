@@ -1,8 +1,8 @@
 <template>
-  <div class="jf-layout">
+  <div class="jf-layout" data-testid="jf-layout-root">
     <!-- 顶部 -->
-    <header class="jf-layout__header">
-      <div class="jf-layout__brand" @click="select(menus[0]?.key)">
+    <header class="jf-layout__header" data-testid="jf-layout-header">
+      <div class="jf-layout__brand" data-testid="jf-layout-brand" @click="select(menus[0]?.key)">
         <span class="jf-layout__logo">
           <JfIcon v-if="!logo" name="define" :size="22" />
           <template v-else>{{ logo }}</template>
@@ -17,12 +17,13 @@
     <div class="jf-layout__body">
       <!-- 左侧菜单 -->
       <aside class="jf-layout__sider">
-        <nav class="jf-menu">
+        <nav class="jf-menu" data-testid="jf-layout-menu">
           <div
             v-for="m in visibleMenus"
             :key="m.key"
             class="jf-menu__item"
             :class="{ 'jf-menu__item--active': m.key === selectedKey }"
+            :data-testid="`jf-layout-menuitem-${m.key}`"
             @click="select(m.key)"
           >
             <span class="jf-menu__icon"><JfIcon :name="m.icon || 'doc'" :size="17" /></span>
@@ -32,7 +33,7 @@
       </aside>
 
       <!-- 内容区 -->
-      <main class="jf-layout__content">
+      <main class="jf-layout__content" data-testid="jf-layout-content">
         <slot :current="current" />
       </main>
     </div>
