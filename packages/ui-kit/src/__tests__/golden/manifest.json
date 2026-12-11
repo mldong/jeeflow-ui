@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "c50a3813af1dce63daf0d2478719e8c90dae00d7",
+  "sourceCommit": "843b7abc42ce0dbf4cc14d2caa5f03690d6c0fe1",
   "sealedBy": "i18n Wave 0 pre-baseline；Wave1 迁移后仅重签 vueTree；2026-12-11 页头开关＋列表字段对齐 vben5-wf 后重录 4 枚（todo/done/mine/cc）",
   "harness": "createJeeflowUi(cfg) + app.provide(JeeflowUiKey, ctx); cfg carries NO i18n key; stubs.teleport=true",
   "vueCount": 22,
