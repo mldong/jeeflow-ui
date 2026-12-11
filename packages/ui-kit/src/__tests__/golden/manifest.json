@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "3f76b7925a4ec4c6868d5e129c8456fecdbe3e00",
+  "sourceCommit": "17026a2373c3ee2944caa6d0a03837a05717f3fd",
   "sealedBy": "12-11 晚按主流 OA（飞书/钉钉审批中心）形态重构：页头/内联搜索/卡片行/相对时间/发起卡/办理抽屉头部；金样增补 JfAvatar、JfApprovalRow",
   "harness": "createJeeflowUi(cfg) + app.provide(JeeflowUiKey, ctx); cfg carries NO i18n key; stubs.teleport=true",
   "vueCount": 24,
