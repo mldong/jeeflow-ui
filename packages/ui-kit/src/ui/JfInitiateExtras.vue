@@ -1,13 +1,13 @@
 <template>
   <div v-if="flags.any || addSignAllowed" class="jf-extras" data-testid="jf-extras-root">
     <div v-if="flags.selectUser && !hideOperator && !addSignChecked" class="jf-form-item" data-testid="jf-extras-next-operator">
-      <label class="jf-form-label">指定下一节点处理人</label>
+      <label class="jf-form-label">{{ tr('jf.initiateExtras.nextOperatorLabel') }}</label>
       <JfUserPicker
         :model-value="nextOperators"
         :task-id="taskId"
         scene="nextOperator"
         :disabled="disabled"
-        placeholder="搜索并选择处理人"
+        :placeholder="tr('jf.initiateExtras.nextOperatorPlaceholder')"
         @update:model-value="emit('update:nextOperators', $event)"
       />
     </div>
@@ -20,7 +20,7 @@
           :checked="addSignChecked"
           @change="emit('update:addSignChecked', ($event.target as HTMLInputElement).checked)"
         />
-        加签给下一位
+        {{ tr('jf.initiateExtras.addSignLabel') + ' ' }}
       </label>
       <JfUserPicker
         v-if="addSignChecked"
@@ -28,34 +28,34 @@
         :task-id="taskId"
         scene="nextOperator"
         :disabled="disabled"
-        placeholder="搜索并选择加签人（可多选）"
+        :placeholder="tr('jf.initiateExtras.addSignPlaceholder')"
         @update:model-value="emit('update:addSignOperators', $event)"
       />
     </div>
     <div v-if="flags.cc" class="jf-form-item" data-testid="jf-extras-cc">
-      <label class="jf-form-label">抄送给</label>
+      <label class="jf-form-label">{{ tr('jf.initiateExtras.ccLabel') }}</label>
       <JfUserPicker
         :model-value="ccActors"
         :task-id="taskId"
         scene="cc"
         :disabled="disabled"
-        placeholder="搜索并选择抄送人"
+        :placeholder="tr('jf.initiateExtras.ccPlaceholder')"
         @update:model-value="emit('update:ccActors', $event)"
       />
     </div>
     <div v-if="flags.reason" class="jf-form-item" data-testid="jf-extras-reason">
-      <label class="jf-form-label">申请理由</label>
+      <label class="jf-form-label">{{ tr('jf.initiateExtras.reasonLabel') }}</label>
       <textarea
         class="jf-input"
         rows="3"
         :disabled="disabled"
         :value="applyReason"
-        placeholder="请输入申请理由"
+        :placeholder="tr('jf.initiateExtras.reasonPlaceholder')"
         @input="emit('update:applyReason', ($event.target as HTMLTextAreaElement).value)"
       />
     </div>
     <div v-if="flags.attachment" class="jf-form-item" data-testid="jf-extras-attachment">
-      <label class="jf-form-label">附件</label>
+      <label class="jf-form-label">{{ tr('jf.initiateExtras.attachmentLabel') }}</label>
       <input
         v-if="!disabled"
         data-testid="jf-extras-attachment-input"
@@ -72,7 +72,7 @@
 import { computed } from 'vue'
 import JfUserPicker from './JfUserPicker.vue'
 import { initiateExtraFlags } from '../helpers'
-import { useJeeflowUi } from '../provider'
+import { useJeeflowUi, useJfTranslate } from '../provider'
 
 defineOptions({ name: 'JfInitiateExtras' })
 
@@ -117,6 +117,9 @@ const emit = defineEmits<{
 
 const flags = computed(() => initiateExtraFlags(props.graph))
 const { adapters } = useJeeflowUi()
+const tr = useJfTranslate()
+// 加签勾选文案那处插值尾随的 ' ' 不是笔误：源码换行折出的那枚空格在金样里是字节的一部分，
+// 而插值单独成段时它会被模板编译器当尾随空白整段丢掉。
 
 async function onFile(e: Event) {
   const file = (e.target as HTMLInputElement).files?.[0]

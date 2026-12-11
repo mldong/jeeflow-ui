@@ -1,74 +1,74 @@
 <template>
   <div class="jf-page" data-testid="jf-define-root">
     <h2 class="jf-page-title">
-      <JfIcon name="define" :size="18" /> 流程定义
+      <JfIcon name="define" :size="18" /> {{ tr('jf.define.title') }}
       <input
         v-model="keyword"
         data-testid="jf-define-search" class="jf-input jf-page-search"
-        placeholder="搜索编码/显示名..."
+        :placeholder="tr('jf.define.searchPlaceholder')"
         @keyup.enter="goSearch"
       />
     </h2>
-    <div v-if="loading" class="jf-loading">加载中...</div>
+    <div v-if="loading" class="jf-loading">{{ tr('jf.define.loading') }}</div>
     <template v-else>
       <table v-if="rows.length" class="jf-table" data-testid="jf-define-table">
-        <thead><tr><th>编码</th><th>显示名</th><th>类型</th><th>版本</th><th>状态</th><th>更新时间</th><th>操作</th></tr></thead>
+        <thead><tr><th>{{ tr('jf.define.colName') }}</th><th>{{ tr('jf.define.colDisplayName') }}</th><th>{{ tr('jf.define.colType') }}</th><th>{{ tr('jf.define.colVersion') }}</th><th>{{ tr('jf.define.colState') }}</th><th>{{ tr('jf.define.colUpdateTime') }}</th><th>{{ tr('jf.define.colActions') }}</th></tr></thead>
         <tbody>
           <tr v-for="d in rows" :key="d.id" :data-testid="`jf-define-row-${d.id}`">
             <td class="jf-muted">{{ d.name }}</td>
             <td><strong>{{ d.displayName }}</strong></td>
             <td class="jf-muted">{{ d.type }}</td>
             <td class="jf-muted">v{{ d.version }}</td>
-            <td><JfBadge :type="d.state === 1 ? 'done' : 'info'">{{ d.state === 1 ? '启用' : '停用' }}</JfBadge></td>
+            <td><JfBadge :type="d.state === 1 ? 'done' : 'info'">{{ d.state === 1 ? tr('jf.define.stateEnabled') : tr('jf.define.stateDisabled') }}</JfBadge></td>
             <td class="jf-muted">{{ fmtTime(d.updateTime || d.createTime, true) }}</td>
             <td>
               <div class="jf-btn-row">
-                <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-define-row-detail-${d.id}`" @click="openDetail(d)">详情</button>
+                <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-define-row-detail-${d.id}`" @click="openDetail(d)">{{ tr('jf.define.btnDetail') }}</button>
                 <button
                   v-if="can(['wf:processDefine:upAndDown'])"
                   class="jf-btn jf-btn--ghost jf-btn--sm"
                   :data-testid="`jf-define-row-toggle-${d.id}`"
                   @click="toggle(d)"
-                >{{ d.state === 1 ? '停用' : '启用' }}</button>
+                >{{ d.state === 1 ? tr('jf.define.stateDisabled') : tr('jf.define.stateEnabled') }}</button>
                 <button
                   v-if="can(['wf:processDefine:remove'])"
                   class="jf-btn jf-btn--danger jf-btn--sm"
                   :data-testid="`jf-define-row-remove-${d.id}`"
                   @click="remove(d)"
-                >删除</button>
+                >{{ tr('jf.define.btnRemove') }}</button>
               </div>
             </td>
           </tr>
         </tbody>
       </table>
-      <div v-else class="jf-empty" data-testid="jf-define-empty">暂无流程定义（先在设计页发布）</div>
+      <div v-else class="jf-empty" data-testid="jf-define-empty">{{ tr('jf.define.empty') }}</div>
 
       <div v-if="recordCount > pageSize" class="jf-pagination" data-testid="jf-define-pagination">
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-define-page-prev" @click="go(pageNum - 1)">上一页</button>
-        <span class="jf-muted">{{ pageNum }}/{{ totalPage }}（共 {{ recordCount }} 条）</span>
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-define-page-next" @click="go(pageNum + 1)">下一页</button>
+        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-define-page-prev" @click="go(pageNum - 1)">{{ tr('jf.define.pagePrev') }}</button>
+        <span class="jf-muted">{{ tr('jf.define.pageInfo', { pageNum, totalPage, recordCount }) }}</span>
+        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-define-page-next" @click="go(pageNum + 1)">{{ tr('jf.define.pageNext') }}</button>
       </div>
     </template>
 
     <!-- 定义详情：基本信息 + 流程图弹性铺满 -->
-    <JfDrawer v-model:visible="detailVisible" :title="detail?.displayName || '流程详情'" width="820px" fill>
+    <JfDrawer v-model:visible="detailVisible" :title="detail?.displayName || tr('jf.define.detailTitle')" width="820px" fill>
       <div v-if="detail" class="jf-detail-body">
         <div class="jf-define-meta">
-          <div class="jf-define-meta-item"><span class="jf-muted">编码</span><strong>{{ detail.name }}</strong></div>
-          <div class="jf-define-meta-item"><span class="jf-muted">显示名</span><strong>{{ detail.displayName }}</strong></div>
-          <div class="jf-define-meta-item"><span class="jf-muted">类型</span><span>{{ detail.type || '-' }}</span></div>
-          <div class="jf-define-meta-item"><span class="jf-muted">版本</span><span>v{{ detail.version }}</span></div>
+          <div class="jf-define-meta-item"><span class="jf-muted">{{ tr('jf.define.colName') }}</span><strong>{{ detail.name }}</strong></div>
+          <div class="jf-define-meta-item"><span class="jf-muted">{{ tr('jf.define.colDisplayName') }}</span><strong>{{ detail.displayName }}</strong></div>
+          <div class="jf-define-meta-item"><span class="jf-muted">{{ tr('jf.define.colType') }}</span><span>{{ detail.type || '-' }}</span></div>
+          <div class="jf-define-meta-item"><span class="jf-muted">{{ tr('jf.define.colVersion') }}</span><span>v{{ detail.version }}</span></div>
           <div class="jf-define-meta-item">
-            <span class="jf-muted">状态</span>
-            <JfBadge :type="detail.state === 1 ? 'done' : 'info'">{{ detail.state === 1 ? '启用' : '停用' }}</JfBadge>
+            <span class="jf-muted">{{ tr('jf.define.colState') }}</span>
+            <JfBadge :type="detail.state === 1 ? 'done' : 'info'">{{ detail.state === 1 ? tr('jf.define.stateEnabled') : tr('jf.define.stateDisabled') }}</JfBadge>
           </div>
-          <div class="jf-define-meta-item"><span class="jf-muted">创建</span><span>{{ fmtTime(detail.createTime, true) }}{{ detail.createUser ? `（${detail.createUser}）` : '' }}</span></div>
-          <div class="jf-define-meta-item"><span class="jf-muted">更新</span><span>{{ fmtTime(detail.updateTime || detail.createTime, true) }}</span></div>
+          <div class="jf-define-meta-item"><span class="jf-muted">{{ tr('jf.define.metaCreate') }}</span><span>{{ fmtTime(detail.createTime, true) }}{{ detail.createUser ? tr('jf.define.createUserSuffix', { name: detail.createUser }) : '' }}</span></div>
+          <div class="jf-define-meta-item"><span class="jf-muted">{{ tr('jf.define.metaUpdate') }}</span><span>{{ fmtTime(detail.updateTime || detail.createTime, true) }}</span></div>
         </div>
         <div v-if="detail.jsonObject" class="jf-detail-graph">
           <JfFlowViewer :graph-data="detail.jsonObject" />
         </div>
-        <div v-else class="jf-empty" data-testid="jf-define-detail-empty-flow">该定义无流程图（content 缺失）</div>
+        <div v-else class="jf-empty" data-testid="jf-define-detail-empty-flow">{{ tr('jf.define.detailEmptyFlow') }}</div>
       </div>
     </JfDrawer>
   </div>
@@ -80,7 +80,7 @@ import JfBadge from '../ui/JfBadge.vue'
 import JfDrawer from '../ui/JfDrawer.vue'
 import JfFlowViewer from '../ui/JfFlowViewer.vue'
 import JfIcon from '../ui/JfIcon.vue'
-import { useJeeflowUi } from '../provider'
+import { useJeeflowUi, useJfTranslate } from '../provider'
 import { fmtTime } from '../helpers'
 import { toast } from '../toast'
 import type { DefineRow, DefineDetail } from '../types'
@@ -88,6 +88,7 @@ import type { DefineRow, DefineDetail } from '../types'
 defineOptions({ name: 'JfProcessDefinePage' })
 
 const { api, can } = useJeeflowUi()
+const tr = useJfTranslate()
 
 const loading = ref(false)
 const rows = ref<DefineRow[]>([])
@@ -111,7 +112,7 @@ async function reload() {
     recordCount.value = r.recordCount
     totalPage.value = r.totalPage
   } catch (e) {
-    toast.error(`加载失败：${(e as Error).message}`)
+    toast.error(tr('jf.define.loadFailed', { message: (e as Error).message }))
   } finally {
     loading.value = false
   }
@@ -132,28 +133,28 @@ async function openDetail(d: DefineRow) {
     detail.value = await api.processDefine.detail(d.id)
     detailVisible.value = true
   } catch (e) {
-    toast.error(`打开详情失败：${(e as Error).message}`)
+    toast.error(tr('jf.define.openDetailFailed', { message: (e as Error).message }))
   }
 }
 
 async function toggle(d: DefineRow) {
   try {
     await api.processDefine.upAndDown(d.id, d.state === 1 ? 0 : 1)
-    toast.success(d.state === 1 ? '已停用' : '已启用')
+    toast.success(d.state === 1 ? tr('jf.define.toastDisabled') : tr('jf.define.toastEnabled'))
     reload()
   } catch (e) {
-    toast.error(`操作失败：${(e as Error).message}`)
+    toast.error(tr('jf.define.operateFailed', { message: (e as Error).message }))
   }
 }
 
 async function remove(d: DefineRow) {
-  if (!window.confirm(`确认删除流程定义「${d.displayName}」？`)) return
+  if (!window.confirm(tr('jf.define.confirmRemove', { name: d.displayName }))) return
   try {
     await api.processDefine.remove(d.id)
-    toast.success('已删除')
+    toast.success(tr('jf.define.toastRemoved'))
     reload()
   } catch (e) {
-    toast.error(`删除失败：${(e as Error).message}`)
+    toast.error(tr('jf.define.removeFailed', { message: (e as Error).message }))
   }
 }
 

@@ -2,20 +2,20 @@
   "shard": "t5-drawers-ui",
   "batch": "T5",
   "slatedForZero": true,
-  "note": "三抽屉 + JfLayout + ui/* 基件：本分片终局为 0；当前已零中文的四件（JfBadge/JfDrawer/JfIcon/JfTabs）一并锁 0 防回灌",
+  "note": "三抽屉 + JfLayout + ui/* 基件：终局 0；两处经 owner 纪律保留的 residual——JfLayout 品牌名 1（Q-7），JfFlowViewer 图例 3（改插值会翻静态 vnode 属性顺序、破三件金样字节基线，待是否重录金样拍板）",
   "budget": {
-    "drawers/ApproveDrawer.vue": 70,
-    "drawers/InstanceDetailDrawer.vue": 36,
-    "drawers/StartDrawer.vue": 11,
+    "drawers/ApproveDrawer.vue": 0,
+    "drawers/InstanceDetailDrawer.vue": 0,
+    "drawers/StartDrawer.vue": 0,
     "layout/JfLayout.vue": 1,
-    "ui/JfApprovalRecord.vue": 7,
+    "ui/JfApprovalRecord.vue": 0,
     "ui/JfBadge.vue": 0,
     "ui/JfDrawer.vue": 0,
-    "ui/JfFlowViewer.vue": 5,
+    "ui/JfFlowViewer.vue": 3,
     "ui/JfIcon.vue": 0,
-    "ui/JfInitiateExtras.vue": 9,
-    "ui/JfSchemaForm.vue": 3,
+    "ui/JfInitiateExtras.vue": 0,
+    "ui/JfSchemaForm.vue": 0,
     "ui/JfTabs.vue": 0,
-    "ui/JfUserPicker.vue": 5
+    "ui/JfUserPicker.vue": 0
   }
 }

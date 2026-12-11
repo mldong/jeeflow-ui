@@ -1,22 +1,22 @@
 <template>
   <JfDrawer :visible="visible" :title="title" :width="width" fill @update:visible="emit('update:visible', $event)">
-    <div v-if="loading" class="jf-loading">加载中...</div>
+    <div v-if="loading" class="jf-loading">{{ tr('jf.instance.loading') }}</div>
     <div v-else-if="data" class="jf-detail-body">
       <JfTabs v-model="activeKey" :tabs="tabs" data-testid="jf-detail-root">
         <div v-show="activeKey === 'detail'">
           <div class="jf-detail-meta">
-            <span>流程标题: <strong>{{ instanceTitle }}</strong></span>
-            <span>发起人: <strong>{{ initiatorName }}</strong></span>
-            <span v-if="data.businessNo">流水号: <strong>{{ data.businessNo }}</strong></span>
-            <span>时间: <strong>{{ fmtTime(data.createTime) }}</strong></span>
-            <span v-if="assigneeText">当前处理人: <strong>{{ assigneeText }}</strong></span>
+            <span>{{ tr('jf.instance.meta.title') }}<strong>{{ instanceTitle }}</strong></span>
+            <span>{{ tr('jf.instance.meta.initiator') }}<strong>{{ initiatorName }}</strong></span>
+            <span v-if="data.businessNo">{{ tr('jf.instance.meta.serial') }}<strong>{{ data.businessNo }}</strong></span>
+            <span>{{ tr('jf.instance.meta.time') }}<strong>{{ fmtTime(data.createTime) }}</strong></span>
+            <span v-if="assigneeText">{{ tr('jf.instance.meta.assignee') }}<strong>{{ assigneeText }}</strong></span>
           </div>
 
           <div v-if="progressNodes.length" class="jf-progress-panel" data-testid="jf-detail-progress-panel">
             <div v-for="p in progressNodes" :key="p.node" class="jf-progress-block">
               <div class="jf-progress-title">
                 {{ p.displayName }}
-                <span v-if="p.type" class="jf-muted">（{{ p.type === 'SEQUENTIAL' ? '串行' : p.type === 'PARALLEL' ? '并行' : p.type }}会签）</span>
+                <span v-if="p.type" class="jf-muted">{{ tr('jf.instance.progress.countersign', { type: p.type === 'SEQUENTIAL' ? tr('jf.instance.type.sequential') : p.type === 'PARALLEL' ? tr('jf.instance.type.parallel') : p.type }) }}</span>
               </div>
               <div class="jf-progress-members">
                 <span
@@ -31,7 +31,7 @@
             </div>
           </div>
 
-          <h3 class="jf-section-title">申请信息</h3>
+          <h3 class="jf-section-title">{{ tr('jf.instance.section.apply') }}</h3>
           <component
             v-if="bizSource === 'registered' && !bizDataEmpty"
             :is="registeredForm"
@@ -48,7 +48,7 @@
             :permissions="permMap"
             :readonly="!reSubmitable"
             field-prefix="f_"
-            empty-hint="该流程未配置表单字段，无可回显内容"
+            :empty-hint="tr('jf.instance.formEmpty')"
           />
           <div v-else class="jf-muted jf-form-hint" data-testid="jf-detail-hint-biz">{{ bizHint }}</div>
 
@@ -59,12 +59,12 @@
               :disabled="acting"
               data-testid="jf-detail-btn-withdraw"
               @click="withdraw"
-            >撤回</button>
+            >{{ tr('jf.instance.btn.withdraw') }}</button>
             <button
               v-if="can(['wf:processInstance:createCCInstance'])"
               class="jf-btn jf-btn--ghost"
               data-testid="jf-detail-btn-cc" @click="ccVisible = true"
-            >抄送</button>
+            >{{ tr('jf.instance.btn.cc') }}</button>
           </div>
 
           <!-- 申请待办：并行分支可能退回出多条，每条各自一个返回目标、各自提交（提交选中的那条任务 id） -->
@@ -73,7 +73,7 @@
               <div class="jf-reapply-row-info">
                 <span class="jf-reapply-row-node">{{ t.displayName || t.taskName }}</span>
                 <span v-if="targetOf(t)" class="jf-reapply-row-target">
-                  重新提交后返回：{{ targetOf(t)!.displayName }}
+                  {{ tr('jf.instance.reapply.target', { name: targetOf(t)!.displayName }) }}
                 </span>
               </div>
               <button
@@ -81,7 +81,7 @@
                 :disabled="acting"
                 :data-testid="`jf-detail-btn-resubmit-${t.id}`"
               @click="reSubmit(t)"
-              >重新提交</button>
+              >{{ tr('jf.instance.btn.resubmit') }}</button>
             </div>
           </div>
         </div>
@@ -95,7 +95,7 @@
               height="100%"
             />
           </div>
-          <div v-else class="jf-empty" data-testid="jf-detail-empty-flow">暂无流程图</div>
+          <div v-else class="jf-empty" data-testid="jf-detail-empty-flow">{{ tr('jf.instance.empty.flow') }}</div>
         </div>
 
         <div v-show="activeKey === 'record'">
@@ -103,16 +103,16 @@
         </div>
       </JfTabs>
     </div>
-    <div v-else class="jf-empty" data-testid="jf-detail-empty-instance">实例不存在</div>
+    <div v-else class="jf-empty" data-testid="jf-detail-empty-instance">{{ tr('jf.instance.empty.instance') }}</div>
 
-    <JfDrawer v-model:visible="ccVisible" title="手动抄送" width="480px">
+    <JfDrawer v-model:visible="ccVisible" :title="tr('jf.instance.cc.title')" width="480px">
       <div class="jf-form-item">
-        <label class="jf-form-label">抄送人</label>
-        <JfUserPicker v-model="ccIds" scene="cc" placeholder="搜索姓名/工号" />
+        <label class="jf-form-label">{{ tr('jf.instance.cc.label') }}</label>
+        <JfUserPicker v-model="ccIds" scene="cc" :placeholder="tr('jf.instance.cc.placeholder')" />
       </div>
       <div class="jf-drawer-actions">
-        <button class="jf-btn jf-btn--ghost" data-testid="jf-detail-btn-cc-cancel" @click="ccVisible = false">取消</button>
-        <button class="jf-btn jf-btn--primary" :disabled="ccSaving || !ccIds.length" data-testid="jf-detail-btn-cc-confirm" @click="doCc">确定</button>
+        <button class="jf-btn jf-btn--ghost" data-testid="jf-detail-btn-cc-cancel" @click="ccVisible = false">{{ tr('jf.instance.cc.cancel') }}</button>
+        <button class="jf-btn jf-btn--primary" :disabled="ccSaving || !ccIds.length" data-testid="jf-detail-btn-cc-confirm" @click="doCc">{{ tr('jf.instance.cc.confirm') }}</button>
       </div>
     </JfDrawer>
   </JfDrawer>
@@ -126,7 +126,7 @@ import JfFlowViewer from '../ui/JfFlowViewer.vue'
 import JfUserPicker from '../ui/JfUserPicker.vue'
 import JfApprovalRecord from '../ui/JfApprovalRecord.vue'
 import { SchemaForm } from '../form-registry'
-import { useJeeflowUi } from '../provider'
+import { useJeeflowUi, useJfTranslate } from '../provider'
 import {
   fmtTime, stateLabel, parseSchema, buildPermissionMap, firstTaskNode,
   schemaFieldLabels, extractBizFormData, firstTaskFormKey, isBuiltinSchemaFormKey,
@@ -151,6 +151,7 @@ const emit = defineEmits<{
 }>()
 
 const { api, can, getForm } = useJeeflowUi()
+const tr = useJfTranslate()
 
 const loading = ref(false)
 const acting = ref(false)
@@ -167,14 +168,14 @@ const ccIds = ref<string[]>([])
 const ccSaving = ref(false)
 
 const tabs = [
-  { key: 'detail', label: '详情' },
-  { key: 'flow', label: '流程图' },
-  { key: 'record', label: '审批记录' },
+  { key: 'detail', label: tr('jf.instance.tab.detail') },
+  { key: 'flow', label: tr('jf.instance.tab.flow') },
+  { key: 'record', label: tr('jf.instance.tab.record') },
 ]
 
 const title = computed(() => {
-  if (!data.value) return '流程详情'
-  return `${data.value.displayName || '流程详情'} · ${stateLabel(data.value.state)}`
+  if (!data.value) return tr('jf.instance.title.fallback')
+  return `${data.value.displayName || tr('jf.instance.title.fallback')} · ${stateLabel(data.value.state, tr)}`
 })
 
 const activeTaskList = computed(() => data.value?.activeTaskList ?? [])
@@ -220,9 +221,9 @@ const bizSource = computed<FormSource>(() =>
 /** 命中注册组件但实例压根没有 f_* 数据（且不是重填态）：铺一串 "-" 仍会被读成"没回显"，改给一行说明 */
 const bizDataEmpty = computed(() => !Object.keys(bizFormData.value).length && !reSubmitable.value)
 const bizHint = computed(() => {
-  if (bizSource.value === 'unregistered') return `未注册申请表单「${applyFormKey.value}」，宿主 registerForm 后即可回显`
-  if (bizDataEmpty.value) return '该实例发起时未填写业务表单字段（无 f_* 数据）'
-  return '该流程未配置申请表单（节点属性 form 为空）'
+  if (bizSource.value === 'unregistered') return tr('jf.instance.bizHint.unregistered', { formKey: applyFormKey.value })
+  if (bizDataEmpty.value) return tr('jf.instance.bizHint.emptyData')
+  return tr('jf.instance.bizHint.noForm')
 })
 const permMap = computed(() =>
   buildPermissionMap(graph.value, firstTaskNode(graph.value), parsedSchema.value?.columns))
@@ -234,7 +235,7 @@ function targetOf(t: TaskRow): ReapplyTarget | null {
 }
 
 const assigneeText = computed(() =>
-  assigneeRows.value.map((r) => r.label || r.value).filter(Boolean).join('、'))
+  assigneeRows.value.map((r) => r.label || r.value).filter(Boolean).join(tr('jf.list.sep')))
 
 const progressNodes = computed(() => {
   const np = highLight.value?.nodeProgress
@@ -290,15 +291,15 @@ async function reload() {
 
 async function withdraw() {
   if (!props.instanceId) return
-  if (!window.confirm('确认撤回该流程？')) return
+  if (!window.confirm(tr('jf.instance.confirm.withdraw'))) return
   acting.value = true
   try {
     await api.processInstance.withdraw(props.instanceId)
-    toast.success('已撤回')
+    toast.success(tr('jf.instance.toast.withdrawn'))
     emit('changed')
     await reload()
   } catch (e) {
-    toast.error(`撤回失败：${(e as Error).message}`)
+    toast.error(tr('jf.instance.withdraw.failed', { message: (e as Error).message }))
   } finally {
     acting.value = false
   }
@@ -324,11 +325,11 @@ async function reSubmit(task: TaskRow) {
     }
     if (targetOf(task)) stripNextOperatorKeys(form)
     await api.processTask.execute(task.id, SubmitType.RE_APPLY, form)
-    toast.success('已重新提交')
+    toast.success(tr('jf.instance.toast.resubmitted'))
     emit('changed')
     await reload()
   } catch (e) {
-    toast.error(`重新提交失败：${(e as Error).message}`)
+    toast.error(tr('jf.instance.resubmit.failed', { message: (e as Error).message }))
   } finally {
     acting.value = false
   }
@@ -339,11 +340,11 @@ async function doCc() {
   ccSaving.value = true
   try {
     await api.processInstance.createCCInstance(props.instanceId, ccIds.value)
-    toast.success('抄送成功')
+    toast.success(tr('jf.instance.toast.ccSuccess'))
     ccVisible.value = false
     ccIds.value = []
   } catch (e) {
-    toast.error((e as Error).message || '抄送失败')
+    toast.error((e as Error).message || tr('jf.instance.cc.failed'))
   } finally {
     ccSaving.value = false
   }

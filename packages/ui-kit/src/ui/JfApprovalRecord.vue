@@ -1,6 +1,6 @@
 <template>
   <div class="jf-approval">
-    <div v-if="!records.length" class="jf-empty" data-testid="jf-approval-empty">暂无审批记录</div>
+    <div v-if="!records.length" class="jf-empty" data-testid="jf-approval-empty">{{ tr('jf.approvalRecord.empty') }}</div>
     <template v-else>
       <ul class="jf-timeline" data-testid="jf-approval-timeline">
         <li v-for="(r, i) in records" :key="i" class="jf-timeline__item" :data-testid="`jf-approval-item-${i}`">
@@ -17,11 +17,11 @@
             </div>
             <!-- 后加签账本（tf_addSignHistory）：附加信息行，不占 submitType 徽标的坑 -->
             <div v-for="(h, hi) in addSignHistoryOf(r)" :key="'as' + hi" class="jf-timeline__extra">
-              {{ addSignHistoryLabel(h) }}<span v-if="h.time"> · {{ h.time }}</span>
+              {{ addSignHistoryLabel(h, tr) }}<span v-if="h.time"> · {{ h.time }}</span>
             </div>
             <!-- 动态协办账本（tf_aidantHistory，issues/253）：同族附加信息行，不占审批意见列 -->
             <div v-for="(h, hi) in aidantHistoryOf(r)" :key="'ad' + hi" class="jf-timeline__extra">
-              {{ aidantHistoryLabel(h, nameOf) }}<span v-if="h.time"> · {{ h.time }}</span>
+              {{ aidantHistoryLabel(h, nameOf, tr) }}<span v-if="h.time"> · {{ h.time }}</span>
             </div>
           </div>
         </li>
@@ -29,11 +29,11 @@
       <table class="jf-table" style="margin-top:16px">
         <thead>
           <tr>
-            <th>节点</th>
-            <th>处理人</th>
-            <th>操作</th>
-            <th>意见</th>
-            <th>时间</th>
+            <th>{{ tr('jf.approvalRecord.col.node') }}</th>
+            <th>{{ tr('jf.approvalRecord.col.operator') }}</th>
+            <th>{{ tr('jf.approvalRecord.col.action') }}</th>
+            <th>{{ tr('jf.approvalRecord.col.comment') }}</th>
+            <th>{{ tr('jf.approvalRecord.col.time') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -55,6 +55,7 @@ import { inject, ref, watch } from 'vue'
 import JfBadge from './JfBadge.vue'
 import { fmtTime, submitTypeLabel, taskStateBadgeType, addSignHistoryOf, addSignHistoryLabel, aidantHistoryOf, aidantHistoryLabel, actorIdTokens, resolveActorIdTokens } from '../helpers'
 import { JeeflowUiKey } from '../adapters'
+import { useJfTranslate } from '../provider'
 import type { JeeflowUiContext } from '../provider'
 import type { ApprovalRecordRow } from '../types'
 
@@ -66,6 +67,7 @@ const props = defineProps<{
 
 // 宿主适配器可选注入： standalone 使用（无 Provider）时降级为显示原始 ID，不抛错
 const ctx = inject<JeeflowUiContext | null>(JeeflowUiKey, null)
+const tr = useJfTranslate()
 const nameMap = ref<Record<string, string>>({})
 
 // 转办末跳文案 tf_approvalComment 里嵌的是 actor 雪花 ID（引擎按审计真相存 id）⇒
@@ -119,7 +121,7 @@ function operatorOf(r: ApprovalRecordRow): string {
 
 /** 动作位文案：作废协办行没有 submitType 可投，用一句话顶上，不出裸「-」 */
 function actionLabel(r: ApprovalRecordRow): string {
-  return abandonedAidantRow(r) ? '协办（未办结，离开节点时已作废）' : submitTypeLabel(submitOf(r))
+  return abandonedAidantRow(r) ? tr('jf.approvalRecord.abandonedAidant') : submitTypeLabel(submitOf(r), tr)
 }
 
 function actionBadge(r: ApprovalRecordRow): 'doing' | 'done' | 'reject' | 'info' {

@@ -1,6 +1,6 @@
 <template>
   <div class="jf-flow-viewer" data-testid="jf-flowviewer-root" ref="container">
-    <div v-if="!ready" class="jf-viewer-loading" data-testid="jf-flowviewer-loading">加载设计器...</div>
+    <div v-if="!ready" class="jf-viewer-loading" data-testid="jf-flowviewer-loading">{{ tr('jf.flowViewer.loading') }}</div>
     <FlowDesigner
       v-if="ready && localGraphData"
       :value="localGraphData"
@@ -9,7 +9,7 @@
       :high-light="highLight ?? undefined"
       :theme="theme"
     />
-    <div v-else-if="ready && !localGraphData" class="jf-viewer-empty" data-testid="jf-flowviewer-empty">无流程图数据</div>
+    <div v-else-if="ready && !localGraphData" class="jf-viewer-empty" data-testid="jf-flowviewer-empty">{{ tr('jf.flowViewer.empty') }}</div>
     <!-- 高亮图例 -->
     <div v-if="hasHighLight" class="jf-viewer-legend" data-testid="jf-flowviewer-legend">
       <span class="lg"><i class="lg-dot lg-active"></i>进行中</span>
@@ -23,9 +23,14 @@
 import { ref, computed, onMounted } from 'vue'
 import FlowDesigner from 'mldong-flow-designer-dingtalk'
 import 'mldong-flow-designer-dingtalk/lib/style.css'
+import { useJfTranslate } from '../provider'
 import type { FlowGraph, HighLightData, AssigneeTextRow } from '../types'
 
 defineOptions({ name: 'JfFlowViewer' })
+
+// 图例那三枚文案不能换成插值：静态子树会被编译成 createStaticVNode 的 HTML 串（class 在前、data-v- 在后），
+// 一旦动态化就改走 mountElement 路径（scopeId 先落、属性后 patch），属性顺序翻面即打断零差异金样。
+const tr = useJfTranslate()
 
 const props = withDefaults(defineProps<{
   graphData?: FlowGraph | Record<string, any> | null

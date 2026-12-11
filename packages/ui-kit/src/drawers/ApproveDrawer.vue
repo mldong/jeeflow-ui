@@ -1,13 +1,13 @@
 <template>
   <JfDrawer :visible="visible" :title="title" :width="width" fill @update:visible="emit('update:visible', $event)">
-    <div v-if="loading" class="jf-loading">加载中...</div>
+    <div v-if="loading" class="jf-loading">{{ tr('jf.approve.loading') }}</div>
     <template v-else-if="task">
       <JfTabs v-model="activeKey" :tabs="tabs" data-testid="jf-approve-root">
         <!-- 详情 -->
         <div v-show="activeKey === 'detail'">
           <!-- 申请信息：命中宿主注册的申请表单优先（与详情抽屉对称），办理表单与之同组件时不重复渲染 -->
           <template v-if="!applyAreaRedundant">
-            <h3 class="jf-section-title">申请信息</h3>
+            <h3 class="jf-section-title">{{ tr('jf.approve.section.apply') }}</h3>
             <component
               v-if="bizSource === 'registered' && !bizDataEmpty"
               :is="applyFormComponent"
@@ -24,7 +24,7 @@
               :permissions="permMap"
               :readonly="bizReadonly"
               field-prefix="f_"
-              empty-hint="该流程未配置表单字段，无可回显内容"
+              :empty-hint="tr('jf.approve.schemaEmptyHint')"
             />
             <div v-else class="jf-muted jf-form-hint" data-testid="jf-approve-hint-biz">{{ bizHint }}</div>
           </template>
@@ -36,14 +36,14 @@
             v-bind="taskFormAttrs"
           />
           <div v-else-if="taskFormUnregistered" class="jf-muted jf-form-hint" data-testid="jf-approve-hint-form-unregistered">
-            未注册办理表单「{{ taskFormKey }}」，宿主 registerForm 后即可填写
+            {{ ` ${tr('jf.approve.formUnregistered', { name: taskFormKey })} ` }}
           </div>
 
           <template v-if="!readonly && isDoing">
             <template v-if="isFirstTaskNode">
               <!-- 退回修改·重提直返：返回节点由引擎钉死，只给只读提示，不给"下一节点处理人" -->
               <div v-if="reapplyTarget" class="jf-reapply-hint">
-                重新提交后返回：<strong>{{ reapplyTarget.displayName }}</strong>
+                {{ ` ${tr('jf.approve.reapplyTarget')}` }}<strong>{{ reapplyTarget.displayName }}</strong>
               </div>
               <JfInitiateExtras
                 :graph="graph"
@@ -54,24 +54,23 @@
                 v-model:attachment="attachment"
               />
               <div class="jf-approve-actions">
-                <button class="jf-btn jf-btn--primary" :disabled="submitting" data-testid="jf-approve-btn-reapply" @click="doReApply">重新提交</button>
+                <button class="jf-btn jf-btn--primary" :disabled="submitting" data-testid="jf-approve-btn-reapply" @click="doReApply">{{ tr('jf.approve.btn.reapply') }}</button>
               </div>
             </template>
             <template v-else>
               <div class="jf-form-item">
-                <label class="jf-form-label">审批意见</label>
+                <label class="jf-form-label">{{ tr('jf.approve.commentLabel') }}</label>
                 <!-- 征询未收齐：讲明白为什么一排按钮点不动、还差几张（issues/247） -->
                 <div v-if="countersignWaiting" class="jf-alert" style="margin-bottom:8px">
-                  动态会签意见未收齐（已提交 {{ Number(countersign?.submitted ?? 0) }}/{{ Number(countersign?.total ?? 0) }}），
-                  办理动作已置灰；如需继续办理，请先撤回动态会签
+                  {{ ` ${tr('jf.approve.countersignWaiting', { a: Number(countersign?.submitted ?? 0), b: Number(countersign?.total ?? 0) })} ` }}
                 </div>
                 <!-- 协办中（issues/253）：协办行办结不驱动流程，主办保留拍板权；wait=true 未齐时办理置灰 -->
                 <div v-if="aidantActive" class="jf-alert" style="margin-bottom:8px">
-                  协办中（已办结 {{ Number(aidant?.submitted ?? 0) }}/{{ Number(aidant?.total ?? 0) }}）
-                  <template v-if="aidantWaiting">；已开启「等协办办结才允许办理」，办理动作已置灰</template>
-                  <template v-else>；协办行办结不驱动流程，你仍可随时办理拍板</template>
+                  {{ ` ${tr('jf.approve.aidantProgress', { a: Number(aidant?.submitted ?? 0), b: Number(aidant?.total ?? 0) })}` }}
+                  <template v-if="aidantWaiting">{{ tr('jf.approve.aidantWaiting') }}</template>
+                  <template v-else>{{ tr('jf.approve.aidantFree') }}</template>
                 </div>
-                <textarea v-model="comment" class="jf-input" rows="3" placeholder="请输入审批意见（可选）"></textarea>
+                <textarea v-model="comment" class="jf-input" rows="3" :placeholder="tr('jf.approve.commentPlaceholder')"></textarea>
               </div>
               <JfInitiateExtras
                 :graph="graph"
@@ -83,24 +82,24 @@
                 v-model:next-operators="nextOperators"
               />
               <div class="jf-approve-actions">
-                <button v-if="hasBtn('AGREE')" class="jf-btn jf-btn--primary" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-agree" @click="doExecute(SubmitType.AGREE)">同意</button>
-                <button v-if="hasBtn('REJECT')" class="jf-btn jf-btn--danger" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-reject" @click="doExecute(SubmitType.REJECT)">拒绝</button>
-                <button v-if="hasBtn('ROLLBACK')" class="jf-btn jf-btn--ghost" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-rollback" @click="doExecute(SubmitType.ROLLBACK)">退回上一步</button>
-                <button v-if="hasBtn('ROLLBACK_TO_OPERATOR')" class="jf-btn jf-btn--ghost" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-rollback-operator" @click="doExecute(SubmitType.ROLLBACK_TO_OPERATOR)">退回发起人</button>
-                <button v-if="hasBtn('COUNTERSIGN_DISAGREE')" class="jf-btn jf-btn--danger" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-countersign-disagree" @click="doCountersignDisagree">会签拒绝</button>
-                <button v-if="hasBtn('JUMP')" class="jf-btn jf-btn--ghost" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-jump" @click="openJump">跳转</button>
-                <button class="jf-btn jf-btn--ghost" :disabled="submitting" data-testid="jf-approve-btn-transfer" @click="transferVisible = true">转办</button>
+                <button v-if="hasBtn('AGREE')" class="jf-btn jf-btn--primary" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-agree" @click="doExecute(SubmitType.AGREE)">{{ tr('jf.approve.btn.agree') }}</button>
+                <button v-if="hasBtn('REJECT')" class="jf-btn jf-btn--danger" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-reject" @click="doExecute(SubmitType.REJECT)">{{ tr('jf.approve.btn.reject') }}</button>
+                <button v-if="hasBtn('ROLLBACK')" class="jf-btn jf-btn--ghost" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-rollback" @click="doExecute(SubmitType.ROLLBACK)">{{ tr('jf.approve.btn.rollback') }}</button>
+                <button v-if="hasBtn('ROLLBACK_TO_OPERATOR')" class="jf-btn jf-btn--ghost" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-rollback-operator" @click="doExecute(SubmitType.ROLLBACK_TO_OPERATOR)">{{ tr('jf.approve.btn.rollbackOperator') }}</button>
+                <button v-if="hasBtn('COUNTERSIGN_DISAGREE')" class="jf-btn jf-btn--danger" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-countersign-disagree" @click="doCountersignDisagree">{{ tr('jf.approve.btn.countersignDisagree') }}</button>
+                <button v-if="hasBtn('JUMP')" class="jf-btn jf-btn--ghost" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-jump" @click="openJump">{{ tr('jf.approve.btn.jump') }}</button>
+                <button class="jf-btn jf-btn--ghost" :disabled="submitting" data-testid="jf-approve-btn-transfer" @click="transferVisible = true">{{ tr('jf.approve.btn.transfer') }}</button>
                 <!-- 协办（issues/253）：独立入口，不寄生在办理动作里。权限码复用 execute（规范 06 §2.6 B 案 OR） -->
-                <button v-if="can(['wf:processTask:execute'])" class="jf-btn jf-btn--ghost" :disabled="submitting" data-testid="jf-approve-btn-aidant" @click="aidantVisible = true">协办</button>
-                <button v-if="hasBtn('ADD_CANDIDATE')" class="jf-btn jf-btn--ghost" :disabled="submitting" data-testid="jf-approve-btn-add-candidate" @click="addCandidateVisible = true">加签</button>
+                <button v-if="can(['wf:processTask:execute'])" class="jf-btn jf-btn--ghost" :disabled="submitting" data-testid="jf-approve-btn-aidant" @click="aidantVisible = true">{{ tr('jf.approve.btn.aidant') }}</button>
+                <button v-if="hasBtn('ADD_CANDIDATE')" class="jf-btn jf-btn--ghost" :disabled="submitting" data-testid="jf-approve-btn-add-candidate" @click="addCandidateVisible = true">{{ tr('jf.approve.btn.addCandidate') }}</button>
                 <!-- 征询中（无论收齐与否）都给出唯一恢复出口；未收齐时它是这儿唯一能点的 -->
-                <button v-if="countersignActive" class="jf-btn jf-btn--danger" :disabled="submitting" data-testid="jf-approve-btn-countersign-revoke" @click="doRevokeCountersign">撤回动态会签</button>
+                <button v-if="countersignActive" class="jf-btn jf-btn--danger" :disabled="submitting" data-testid="jf-approve-btn-countersign-revoke" @click="doRevokeCountersign">{{ tr('jf.approve.btn.revokeCountersign') }}</button>
               </div>
             </template>
           </template>
           <!-- 只读态（已办入口 / 非 DOING）：审批意见也要回显，不能只留表单 -->
           <div v-else-if="comment" class="jf-form-item">
-            <label class="jf-form-label">审批意见</label>
+            <label class="jf-form-label">{{ tr('jf.approve.commentLabel') }}</label>
             <div class="jf-detail-text">{{ comment }}</div>
           </div>
         </div>
@@ -115,7 +114,7 @@
               height="100%"
             />
           </div>
-          <div v-else class="jf-empty" data-testid="jf-approve-empty-flow">暂无流程图</div>
+          <div v-else class="jf-empty" data-testid="jf-approve-empty-flow">{{ tr('jf.approve.emptyFlow') }}</div>
         </div>
 
         <!-- 审批记录 -->
@@ -124,104 +123,103 @@
         </div>
       </JfTabs>
     </template>
-    <div v-else class="jf-empty" data-testid="jf-approve-empty-task">任务不存在</div>
+    <div v-else class="jf-empty" data-testid="jf-approve-empty-task">{{ tr('jf.approve.emptyTask') }}</div>
 
-    <JfDrawer v-model:visible="jumpVisible" title="跳转到节点" width="420px">
-      <div v-if="jumpLoading" class="jf-loading">加载中...</div>
+    <JfDrawer v-model:visible="jumpVisible" :title="tr('jf.approve.jumpTitle')" width="420px">
+      <div v-if="jumpLoading" class="jf-loading">{{ tr('jf.approve.loading') }}</div>
       <div v-else-if="jumpNodes.length" class="jf-list">
         <button v-for="n in jumpNodes" :key="n.value" class="jf-list-item" :data-testid="`jf-approve-jump-item-${n.value}`" @click="doJump(n.value)">
           {{ n.label }}
         </button>
       </div>
-      <div v-else class="jf-empty" data-testid="jf-approve-empty-jump">无可跳转节点</div>
+      <div v-else class="jf-empty" data-testid="jf-approve-empty-jump">{{ tr('jf.approve.jumpEmpty') }}</div>
     </JfDrawer>
 
     <JfDrawer
-      title="加签（追加参与人）"
+      :title="tr('jf.approve.addCandidateTitle')"
       :visible="addCandidateVisible"
       width="480px"
       @update:visible="addCandidateVisible = $event"
     >
       <div class="jf-form-item">
-        <label class="jf-form-label">选择用户</label>
+        <label class="jf-form-label">{{ tr('jf.approve.userLabel') }}</label>
         <JfUserPicker
           v-model="actorIds"
           :task-id="taskId"
           scene="candidate"
-          placeholder="搜索姓名/工号"
+          :placeholder="tr('jf.approve.userPlaceholder')"
         />
       </div>
       <div class="jf-drawer-actions">
-        <button class="jf-btn jf-btn--ghost" data-testid="jf-approve-btn-actor-cancel" @click="addCandidateVisible = false">取消</button>
-        <button class="jf-btn jf-btn--primary" :disabled="actorSaving || !actorIds.length" data-testid="jf-approve-btn-actor-confirm" @click="doActors">确定</button>
+        <button class="jf-btn jf-btn--ghost" data-testid="jf-approve-btn-actor-cancel" @click="addCandidateVisible = false">{{ tr('jf.approve.cancel') }}</button>
+        <button class="jf-btn jf-btn--primary" :disabled="actorSaving || !actorIds.length" data-testid="jf-approve-btn-actor-confirm" @click="doActors">{{ tr('jf.approve.confirm') }}</button>
       </div>
     </JfDrawer>
 
     <!-- 转办（issues/115）：摘掉自己＋换上对方，同一任务不新建。与加签语义相反，故独立弹窗＋单选 -->
     <JfDrawer
-      title="转办（交给对方办理）"
+      :title="tr('jf.approve.transferTitle')"
       :visible="transferVisible"
       width="480px"
       @update:visible="transferVisible = $event"
     >
       <div class="jf-alert" style="margin-bottom:8px">
-        转办后这条待办从你的列表移除、由对方办理，你不再参与该任务；只想拉人一起办请用「加签」。
+        {{ ` ${tr('jf.approve.transferAlert')} ` }}
       </div>
       <div class="jf-form-item">
-        <label class="jf-form-label">转办给</label>
+        <label class="jf-form-label">{{ tr('jf.approve.transferToLabel') }}</label>
         <JfUserPicker
           v-model="transferTo"
           single
           scene="surrogate"
-          placeholder="搜索姓名/工号"
+          :placeholder="tr('jf.approve.userPlaceholder')"
         />
       </div>
       <div class="jf-form-item">
-        <label class="jf-form-label">转办原因（可选）</label>
-        <textarea v-model="transferReason" class="jf-input" rows="3" placeholder="请输入转办原因"></textarea>
+        <label class="jf-form-label">{{ tr('jf.approve.transferReasonLabel') }}</label>
+        <textarea v-model="transferReason" class="jf-input" rows="3" :placeholder="tr('jf.approve.transferReasonPlaceholder')"></textarea>
       </div>
       <div class="jf-drawer-actions">
-        <button class="jf-btn jf-btn--ghost" data-testid="jf-approve-btn-transfer-cancel" @click="transferVisible = false">取消</button>
-        <button class="jf-btn jf-btn--primary" :disabled="transferSaving || transferTo.length !== 1" data-testid="jf-approve-btn-transfer-confirm" @click="doTransfer">确定</button>
+        <button class="jf-btn jf-btn--ghost" data-testid="jf-approve-btn-transfer-cancel" @click="transferVisible = false">{{ tr('jf.approve.cancel') }}</button>
+        <button class="jf-btn jf-btn--primary" :disabled="transferSaving || transferTo.length !== 1" data-testid="jf-approve-btn-transfer-confirm" @click="doTransfer">{{ tr('jf.approve.confirm') }}</button>
       </div>
     </JfDrawer>
 
     <!-- 协办（issues/253）：派生 task_type=1 子行把"活"交出去，主办行保留、拍板权不转移。
          与转办（摘原人换人）/加签（追加参与人）语义不同 ⇒ 独立弹窗＋多选；等不等由 waitCompletion 决定 -->
     <JfDrawer
-      title="协办（派生协办任务）"
+      :title="tr('jf.approve.aidantTitle')"
       :visible="aidantVisible"
       width="480px"
       @update:visible="aidantVisible = $event"
     >
       <div class="jf-alert" style="margin-bottom:8px">
-        协办是把这活交给别人干：每人派生一条协办任务，协办行办结不驱动流程，你仍是主办、保留拍板权。
-        只想拉人一起办请用「加签」，想把待办整个交出去请用「转办」。
+        {{ ` ${tr('jf.approve.aidantAlert')} ` }}
       </div>
       <div class="jf-form-item">
-        <label class="jf-form-label">协办人</label>
+        <label class="jf-form-label">{{ tr('jf.approve.aidantActorLabel') }}</label>
         <JfUserPicker
           v-model="aidantActors"
           scene="surrogate"
-          placeholder="搜索姓名/工号（可多选）"
+          :placeholder="tr('jf.approve.aidantActorPlaceholder')"
         />
       </div>
       <div class="jf-form-item">
-        <label class="jf-form-label">协办原因（可选）</label>
-        <textarea v-model="aidantReason" class="jf-input" rows="3" placeholder="请输入协办原因"></textarea>
+        <label class="jf-form-label">{{ tr('jf.approve.aidantReasonLabel') }}</label>
+        <textarea v-model="aidantReason" class="jf-input" rows="3" :placeholder="tr('jf.approve.aidantReasonPlaceholder')"></textarea>
       </div>
       <div class="jf-form-item">
         <label class="jf-form-label" style="display:flex;align-items:center;gap:6px;cursor:pointer">
           <input v-model="aidantWait" type="checkbox" />
-          等协办办结才允许我办理
+          {{ `${tr('jf.approve.aidantWaitLabel')} ` }}
         </label>
         <div class="jf-muted jf-form-hint">
-          缺省关：你可随时办理推进，未办结的协办行随离开节点清场；开启后协办未办结齐时你的办理动作置灰。
+          {{ ` ${tr('jf.approve.aidantWaitHint')} ` }}
         </div>
       </div>
       <div class="jf-drawer-actions">
-        <button class="jf-btn jf-btn--ghost" data-testid="jf-approve-btn-aidant-cancel" @click="aidantVisible = false">取消</button>
-        <button class="jf-btn jf-btn--primary" :disabled="aidantSaving || !aidantActors.length" data-testid="jf-approve-btn-aidant-confirm" @click="doAidant">确定</button>
+        <button class="jf-btn jf-btn--ghost" data-testid="jf-approve-btn-aidant-cancel" @click="aidantVisible = false">{{ tr('jf.approve.cancel') }}</button>
+        <button class="jf-btn jf-btn--primary" :disabled="aidantSaving || !aidantActors.length" data-testid="jf-approve-btn-aidant-confirm" @click="doAidant">{{ tr('jf.approve.confirm') }}</button>
       </div>
     </JfDrawer>
   </JfDrawer>
@@ -237,7 +235,7 @@ import JfUserPicker from '../ui/JfUserPicker.vue'
 import JfApprovalRecord from '../ui/JfApprovalRecord.vue'
 import JfInitiateExtras from '../ui/JfInitiateExtras.vue'
 import { SchemaForm } from '../form-registry'
-import { useJeeflowUi } from '../provider'
+import { useJeeflowUi, useJfTranslate } from '../provider'
 import { SubmitType } from '../types'
 import type { TaskDetail, JumpableTaskRow, HighLightData, ApprovalRecordRow, AssigneeTextRow } from '../types'
 import {
@@ -264,6 +262,7 @@ const emit = defineEmits<{
 }>()
 
 const { api, getForm, config, can } = useJeeflowUi()
+const tr = useJfTranslate()
 
 const loading = ref(false)
 const task = ref<TaskDetail | null>(null)
@@ -300,13 +299,13 @@ const addSignOperators = ref<string[]>([])
 const applyReason = ref('')
 const attachment = ref('')
 
-const tabs = [
-  { key: 'detail', label: '详情' },
-  { key: 'flow', label: '流程图' },
-  { key: 'record', label: '审批记录' },
-]
+const tabs = computed(() => [
+  { key: 'detail', label: tr('jf.approve.tab.detail') },
+  { key: 'flow', label: tr('jf.approve.tab.flow') },
+  { key: 'record', label: tr('jf.approve.tab.record') },
+])
 
-const title = computed(() => (task.value ? `办理：${task.value.displayName}` : '办理任务'))
+const title = computed(() => (task.value ? tr('jf.approve.title.withName', { name: task.value.displayName }) : tr('jf.approve.title')))
 const graph = computed(() => (task.value?.jsonObject as Record<string, any>) || null)
 const isDoing = computed(() => task.value?.taskState === 10)
 const isFirstTaskNode = computed(() => {
@@ -441,9 +440,9 @@ const applyAreaRedundant = computed(() =>
 /** 命中注册组件但没有 f_* 数据、又不是可编辑态：铺一串 "-" 会被读成"没回显"，改给一行说明 */
 const bizDataEmpty = computed(() => !Object.keys(bizFormData.value).length && bizReadonly.value)
 const bizHint = computed(() => {
-  if (bizSource.value === 'unregistered') return `未注册申请表单「${applyFormKey.value}」，宿主 registerForm 后即可回显`
-  if (bizDataEmpty.value) return '该实例发起时未填写业务表单字段（无 f_* 数据）'
-  return '该流程未配置申请表单（节点属性 form 为空）'
+  if (bizSource.value === 'unregistered') return tr('jf.approve.bizHint.unregistered', { name: applyFormKey.value })
+  if (bizDataEmpty.value) return tr('jf.approve.bizHint.noData')
+  return tr('jf.approve.bizHint.noForm')
 })
 /** 有 formKey 但宿主未注册 approve 表单：给可读提示，不再静默空白 */
 const taskFormUnregistered = computed(() =>
@@ -563,11 +562,11 @@ async function doExecute(
     // 直返重提：下一节点由引擎钉死，operator 覆写参数一个都不发（服务端本就忽略）
     if (options.omitNextOperator) stripNextOperatorKeys(payload)
     await api.processTask.execute(props.taskId, submitType as any, payload)
-    toast.success('办理成功')
+    toast.success(tr('jf.approve.toast.done'))
     emit('changed')
     emit('update:visible', false)
   } catch (e) {
-    toast.error((e as Error).message || '办理失败')
+    toast.error((e as Error).message || tr('jf.approve.toast.doneFail'))
   } finally {
     submitting.value = false
   }
@@ -590,17 +589,17 @@ function doCountersignDisagree() {
 /** 撤回动态会签（issues/247）：清掉未交意见的成员行，闸门恢复。任务没办结 ⇒ 只重读投影，不关抽屉 */
 async function doRevokeCountersign() {
   if (!props.taskId) return
-  if (!window.confirm('撤回后未交意见的成员行会被清场（已交意见保留），确定撤回本轮动态会签吗？')) return
+  if (!window.confirm(tr('jf.approve.confirm.revoke'))) return
   submitting.value = true
   try {
-    await api.processTask.revokeDynamicCountersign(props.taskId, '主办收回征询')
-    toast.success('已撤回动态会签')
+    await api.processTask.revokeDynamicCountersign(props.taskId, tr('jf.approve.revoke.reason'))
+    toast.success(tr('jf.approve.toast.revoked'))
     task.value = await api.processTask.detail(props.taskId)
     const instId = task.value?.processInstanceId
     if (instId) records.value = await api.processInstance.approvalRecord(instId).catch(() => records.value)
     emit('changed')
   } catch (e) {
-    toast.error((e as Error).message || '撤回失败')
+    toast.error((e as Error).message || tr('jf.approve.toast.revokeFail'))
   } finally {
     submitting.value = false
   }
@@ -620,7 +619,7 @@ async function doActors() {
     actorIds.value = []
     emit('changed')
   } catch (e) {
-    toast.error((e as Error).message || '加签失败')
+    toast.error((e as Error).message || tr('jf.approve.toast.addCandidateFail'))
   } finally {
     actorSaving.value = false
   }
@@ -638,14 +637,14 @@ async function doTransfer() {
       props.taskId, config.getOperator(), transferTo.value[0],
       transferReason.value.trim() || undefined,
     )
-    toast.success('已转办')
+    toast.success(tr('jf.approve.toast.transferred'))
     transferVisible.value = false
     transferTo.value = []
     transferReason.value = ''
     emit('changed')
     emit('update:visible', false)
   } catch (e) {
-    toast.error((e as Error).message || '转办失败')
+    toast.error((e as Error).message || tr('jf.approve.toast.transferFail'))
   } finally {
     transferSaving.value = false
   }
@@ -665,7 +664,7 @@ async function doAidant() {
       aidantReason.value.trim() || undefined,
       aidantWait.value,
     )
-    toast.success('已派生协办任务')
+    toast.success(tr('jf.approve.toast.aidantDone'))
     aidantVisible.value = false
     aidantActors.value = []
     aidantReason.value = ''
@@ -675,7 +674,7 @@ async function doAidant() {
     if (instId) records.value = await api.processInstance.approvalRecord(instId).catch(() => records.value)
     emit('changed')
   } catch (e) {
-    toast.error((e as Error).message || '协办失败')
+    toast.error((e as Error).message || tr('jf.approve.toast.aidantFail'))
   } finally {
     aidantSaving.value = false
   }

@@ -1,8 +1,8 @@
 <template>
   <div class="jf-page" data-testid="jf-apply-root">
-    <h2 class="jf-page-title"><JfIcon name="apply" :size="18" /> 发起申请</h2>
+    <h2 class="jf-page-title"><JfIcon name="apply" :size="18" /> {{ tr('jf.apply.title') }}</h2>
     <!-- listByType 分组卡片 -->
-    <div v-if="loading" class="jf-loading">加载中...</div>
+    <div v-if="loading" class="jf-loading">{{ tr('jf.apply.loading') }}</div>
     <template v-else>
       <div v-for="(items, type) in groups" :key="type" class="jf-card-group">
         <h3 class="jf-group-title">{{ typeTitle(type) }}</h3>
@@ -13,13 +13,13 @@
             <div class="jf-card-remark">{{ it.remark || it.name }}</div>
             <!-- 在办徽标：我发起的进行中实例数 + 当前处理人（getAssigneeTextData） -->
             <div v-if="badges[it.processDefineId ?? '']" class="jf-card-badge">
-              {{ badges[it.processDefineId ?? ''].count }} 条在办<template v-if="badges[it.processDefineId ?? ''].assignee"> · {{ badges[it.processDefineId ?? ''].assignee }}</template>
+              {{ tr('jf.apply.badge.doing', { n: badges[it.processDefineId ?? ''].count }) }}<template v-if="badges[it.processDefineId ?? ''].assignee"> · {{ badges[it.processDefineId ?? ''].assignee }}</template>
             </div>
           </div>
         </div>
-        <div v-if="!items.length" class="jf-empty" data-testid="jf-apply-group-empty">该类型暂无流程</div>
+        <div v-if="!items.length" class="jf-empty" data-testid="jf-apply-group-empty">{{ tr('jf.apply.groupEmpty') }}</div>
       </div>
-      <div v-if="!Object.keys(groups).length" class="jf-empty" data-testid="jf-apply-empty">暂无可用流程</div>
+      <div v-if="!Object.keys(groups).length" class="jf-empty" data-testid="jf-apply-empty">{{ tr('jf.apply.empty') }}</div>
     </template>
 
     <!-- 发起抽屉 -->
@@ -31,7 +31,7 @@
 import { ref, onMounted } from 'vue'
 import StartDrawer from '../drawers/StartDrawer.vue'
 import JfIcon from '../ui/JfIcon.vue'
-import { useJeeflowUi } from '../provider'
+import { useJeeflowUi, useJfTranslate } from '../provider'
 import { toast } from '../toast'
 import type { ListByTypeItem } from '../types'
 
@@ -43,6 +43,7 @@ const emit = defineEmits<{
 }>()
 
 const { api } = useJeeflowUi()
+const tr = useJfTranslate()
 
 const loading = ref(false)
 const groups = ref<Record<string, ListByTypeItem[]>>({})
@@ -53,15 +54,18 @@ const startVisible = ref(false)
 const startDefine = ref<Record<string, any> | null>(null)
 
 const TYPE_TITLES: Record<string, string> = {
-  approval: '审批类',
-  leave: '请假类',
-  expense: '报销类',
-  purchase: '采购类',
-  other: '其他',
+  approval: 'jf.apply.type.approval',
+  leave: 'jf.apply.type.leave',
+  expense: 'jf.apply.type.expense',
+  purchase: 'jf.apply.type.purchase',
+  other: 'jf.apply.type.other',
+  all: 'jf.apply.type.all',
 }
 
 function typeTitle(type: string): string {
-  return TYPE_TITLES[type] || type || '未分类'
+  const key = TYPE_TITLES[type]
+  if (key) return tr(key)
+  return type || tr('jf.apply.type.uncategorized')
 }
 
 async function load() {
@@ -82,7 +86,7 @@ async function load() {
     if (empty) {
       const page = await api.processDefine.page({ pageNum: 1, pageSize: 100 })
       groups.value = {
-        全部流程: page.rows.filter((d) => d.state !== 0).map((d) => ({
+        all: page.rows.filter((d) => d.state !== 0).map((d) => ({
           processDesignId: d.id,
           processDefineId: d.id,
           name: d.name,
@@ -119,7 +123,7 @@ async function loadBadges() {
       let assignee = ''
       try {
         const rows = await api.processInstance.getAssigneeTextData(instIds[0])
-        assignee = (rows || []).map((r) => r.label || r.value).filter(Boolean).slice(0, 3).join('、')
+        assignee = (rows || []).map((r) => r.label || r.value).filter(Boolean).slice(0, 3).join(tr('jf.list.sep'))
       } catch { /* 单实例取人失败不影响徽标计数 */ }
       result[defId] = { count: instIds.length, assignee }
     }))
@@ -129,7 +133,7 @@ async function loadBadges() {
 
 function openStart(item: ListByTypeItem) {
   if (!item.processDefineId) {
-    toast.error('该流程尚未发布（processDefineId 为空），无法发起')
+    toast.error(tr('jf.apply.unpublished'))
     return
   }
   startDefine.value = {

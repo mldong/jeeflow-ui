@@ -4,11 +4,11 @@
   "slatedForZero": true,
   "note": "六个轻页（发起/抄送/已办/我的实例/委托/待办）：界面文案须全量走 t()，本分片终局为 0",
   "budget": {
-    "pages/ApplyListPage.vue": 14,
-    "pages/CcListPage.vue": 25,
-    "pages/DonePage.vue": 21,
-    "pages/MyInstancePage.vue": 18,
-    "pages/SurrogatePage.vue": 35,
-    "pages/TodoPage.vue": 18
+    "pages/ApplyListPage.vue": 0,
+    "pages/CcListPage.vue": 0,
+    "pages/DonePage.vue": 0,
+    "pages/MyInstancePage.vue": 0,
+    "pages/SurrogatePage.vue": 0,
+    "pages/TodoPage.vue": 0
   }
 }

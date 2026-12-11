@@ -1,7 +1,7 @@
 <template>
   <div class="jf-schema-form">
     <div v-if="!visibleColumns.length" class="jf-muted" data-testid="jf-schemaform-empty-hint" style="padding:8px 0">
-      {{ emptyHint }}
+      {{ emptyHint ?? tr('jf.schemaForm.emptyHint') }}
     </div>
     <div
       v-for="col in visibleColumns"
@@ -63,9 +63,12 @@ import { computed, inject, reactive, watch } from 'vue'
 import type { SchemaColumn } from '../helpers'
 import { FieldPerm, type FieldPermValue } from '../helpers'
 import { JeeflowUiKey } from '../adapters'
+import { useJfTranslate } from '../provider'
 import type { JeeflowHostAdapters, JeeflowDictItem } from '../adapters'
 
 defineOptions({ name: 'JeeflowSchemaForm' })
+
+const tr = useJfTranslate()
 
 const props = withDefaults(defineProps<{
   modelValue?: Record<string, any>
@@ -82,7 +85,6 @@ const props = withDefaults(defineProps<{
   permissions: () => ({}),
   readonly: false,
   fieldPrefix: 'f_',
-  emptyHint: '未配置表单字段，可直接发起',
 })
 
 const emit = defineEmits<{
@@ -146,7 +148,7 @@ function nativeType(component: string): string {
 }
 
 function placeholderOf(col: SchemaColumn): string {
-  return (col.ext?.placeholder as string) || `请输入${col.remark || col.fieldName}`
+  return (col.ext?.placeholder as string) || tr('jf.schemaForm.placeholder', { name: col.remark || col.fieldName })
 }
 
 const fallbackColumns = computed<SchemaColumn[]>(() => {
@@ -241,7 +243,7 @@ function validate(): string | null {
     if (effectiveReadonly(col) || !isRequired(col)) continue
     const v = getVal(col)
     if (v === '' || v == null) {
-      const msg = `请填写${col.remark || col.fieldName}`
+      const msg = tr('jf.schemaForm.required', { name: col.remark || col.fieldName })
       errors[col.fieldName] = msg
       return msg
     }

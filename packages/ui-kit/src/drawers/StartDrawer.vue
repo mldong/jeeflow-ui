@@ -1,6 +1,6 @@
 <template>
   <JfDrawer :visible="visible" :title="drawerTitle" :width="width" fill @update:visible="emit('update:visible', $event)">
-    <div v-if="loading" class="jf-loading">加载中...</div>
+    <div v-if="loading" class="jf-loading">{{ tr('jf.start.loading') }}</div>
     <template v-else>
       <JfTabs v-model="activeKey" :tabs="tabs" data-testid="jf-start-root">
         <div v-show="activeKey === 'form'">
@@ -20,9 +20,9 @@
             v-model:attachment="attachment"
           />
           <div class="jf-drawer-actions" data-testid="jf-start-actions">
-            <button class="jf-btn jf-btn--ghost" data-testid="jf-start-btn-cancel" @click="emit('update:visible', false)">取消</button>
+            <button class="jf-btn jf-btn--ghost" data-testid="jf-start-btn-cancel" @click="emit('update:visible', false)">{{ tr('jf.start.btn.cancel') }}</button>
             <button class="jf-btn jf-btn--primary" :disabled="starting" data-testid="jf-start-btn-start" @click="doStart">
-              {{ starting ? '发起中...' : '发起' }}
+              {{ starting ? tr('jf.start.btn.starting') : tr('jf.start.btn.start') }}
             </button>
           </div>
         </div>
@@ -30,7 +30,7 @@
           <div v-if="graph" class="jf-pane-flow">
             <JfFlowViewer :graph-data="graph" height="100%" />
           </div>
-          <div v-else class="jf-empty" data-testid="jf-start-empty-flow">暂无流程图</div>
+          <div v-else class="jf-empty" data-testid="jf-start-empty-flow">{{ tr('jf.start.empty.flow') }}</div>
         </div>
       </JfTabs>
     </template>
@@ -45,7 +45,7 @@ import JfTabs from '../ui/JfTabs.vue'
 import JfFlowViewer from '../ui/JfFlowViewer.vue'
 import JfInitiateExtras from '../ui/JfInitiateExtras.vue'
 import { SchemaForm } from '../form-registry'
-import { useJeeflowUi } from '../provider'
+import { useJeeflowUi, useJfTranslate } from '../provider'
 import {
   firstTaskFormKey, firstTaskNode, parseSchema, buildPermissionMap,
   isBuiltinSchemaFormKey, schemaFieldLabels,
@@ -59,7 +59,7 @@ const props = withDefaults(defineProps<{
   define?: Record<string, any> | null
   title?: string
   width?: string
-}>(), { title: '发起流程', width: '60%' })
+}>(), { width: '60%' })
 
 const emit = defineEmits<{
   'update:visible': [v: boolean]
@@ -67,13 +67,14 @@ const emit = defineEmits<{
 }>()
 
 const { api, getForm } = useJeeflowUi()
+const tr = useJfTranslate()
 
 const loading = ref(false)
 const starting = ref(false)
 const activeKey = ref('form')
 const tabs = [
-  { key: 'form', label: '表单' },
-  { key: 'flow', label: '流程图' },
+  { key: 'form', label: tr('jf.start.tab.form') },
+  { key: 'flow', label: tr('jf.start.tab.flow') },
 ]
 const formKey = ref('')
 const formData = ref<Record<string, any>>({})
@@ -85,7 +86,9 @@ const applyReason = ref('')
 const attachment = ref('')
 
 const drawerTitle = computed(() =>
-  props.define?.displayName ? `发起：${props.define.displayName}` : props.title)
+  props.define?.displayName
+    ? tr('jf.start.title', { name: props.define.displayName })
+    : (props.title ?? tr('jf.start.drawerTitle')))
 
 const parsedSchema = computed(() => parseSchema(graph.value))
 const permMap = computed(() => buildPermissionMap(graph.value, firstTaskNode(graph.value), parsedSchema.value?.columns))
@@ -138,7 +141,7 @@ watch(() => props.visible, async (v) => {
 async function doStart() {
   const defineId = props.define?.processDefineId || props.define?.id
   if (!defineId) {
-    toast.error('缺少 processDefineId，无法发起')
+    toast.error(tr('jf.start.error.noDefine'))
     return
   }
   const err = formRef.value?.validate?.()
@@ -158,11 +161,11 @@ async function doStart() {
     if (applyReason.value.trim()) form.f_applyReason = applyReason.value.trim()
     if (attachment.value) form.f_attachment = attachment.value
     const r = await api.processDefine.startAndExecute(defineId, form)
-    toast.success('发起成功')
+    toast.success(tr('jf.start.toast.started'))
     emit('started', r.processInstanceId)
     emit('update:visible', false)
   } catch (e) {
-    toast.error((e as Error).message || '发起失败')
+    toast.error((e as Error).message || tr('jf.start.toast.failed'))
   } finally {
     starting.value = false
   }

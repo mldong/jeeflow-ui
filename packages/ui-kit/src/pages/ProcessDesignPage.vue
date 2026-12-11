@@ -1,59 +1,59 @@
 <template>
   <div class="jf-page jf-page--full" data-testid="jf-design-root" :class="{ 'jf-page--designing': designing }">
     <h2 class="jf-page-title">
-      <JfIcon name="design" :size="18" /> 流程设计
+      <JfIcon name="design" :size="18" /> {{ tr('jf.design.title') }}
       <input
         v-model="keyword"
         data-testid="jf-design-search" class="jf-input jf-page-search"
-        placeholder="搜索编码/显示名..."
+        :placeholder="tr('jf.design.searchPlaceholder')"
         @keyup.enter="goSearch"
       />
-      <button v-if="can(['wf:processDesign:save'])" class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-design-btn-new" @click="createNew">＋ 新建流程</button>
-      <button v-if="can(['wf:processDesign:save'])" class="jf-btn jf-btn--ghost jf-btn--sm" title="导入 LogicFlow JSON（演示稿：/showcase-leave.json）" data-testid="jf-design-btn-import" @click="triggerImport">导入 JSON</button>
+      <button v-if="can(['wf:processDesign:save'])" class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-design-btn-new" @click="createNew">{{ tr('jf.design.btnNew') }}</button>
+      <button v-if="can(['wf:processDesign:save'])" class="jf-btn jf-btn--ghost jf-btn--sm" :title="tr('jf.design.importTitle')" data-testid="jf-design-btn-import" @click="triggerImport">{{ tr('jf.design.btnImport') }}</button>
       <input ref="importInput" type="file" accept="application/json" style="display:none" @change="importJson" />
     </h2>
 
     <!-- 设计列表 -->
     <template v-if="!designing">
-      <div v-if="loading" class="jf-loading">加载中...</div>
+      <div v-if="loading" class="jf-loading">{{ tr('jf.design.loading') }}</div>
       <div v-else-if="errorMsg" class="jf-empty" data-testid="jf-design-error">{{ errorMsg }}</div>
       <template v-else>
         <table v-if="rows.length" class="jf-table" data-testid="jf-design-table">
-          <thead><tr><th>编码</th><th>显示名</th><th>类型</th><th>部署</th><th>更新时间</th><th>操作</th></tr></thead>
+          <thead><tr><th>{{ tr('jf.design.colName') }}</th><th>{{ tr('jf.design.colDisplayName') }}</th><th>{{ tr('jf.design.colType') }}</th><th>{{ tr('jf.design.colDeploy') }}</th><th>{{ tr('jf.design.colUpdateTime') }}</th><th>{{ tr('jf.design.colActions') }}</th></tr></thead>
           <tbody>
             <tr v-for="d in rows" :key="d.id" :data-testid="`jf-design-row-${d.id}`">
               <td class="jf-muted">{{ d.name }}</td>
               <td><strong>{{ d.displayName }}</strong></td>
               <td class="jf-muted">{{ d.type }}</td>
-              <td><JfBadge :type="d.isDeployed === 1 ? 'done' : 'info'">{{ d.isDeployed === 1 ? '已部署' : '未部署' }}</JfBadge></td>
+              <td><JfBadge :type="d.isDeployed === 1 ? 'done' : 'info'">{{ d.isDeployed === 1 ? tr('jf.design.deployed') : tr('jf.design.notDeployed') }}</JfBadge></td>
               <td class="jf-muted">{{ fmtTime(d.updateTime || d.createTime, true) }}</td>
               <td>
                 <div class="jf-btn-row">
-                  <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-design-row-edit-${d.id}`" @click="edit(d)">编辑</button>
+                  <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-design-row-edit-${d.id}`" @click="edit(d)">{{ tr('jf.design.btnEdit') }}</button>
                   <!-- 已部署 → 重新发布（redeploy，对齐 E2E S8）；未部署 → 首发 -->
                   <button
                     v-if="can(['wf:processDesign:deploy'])"
                     class="jf-btn jf-btn--primary jf-btn--sm"
                     :data-testid="`jf-design-row-deploy-${d.id}`"
                     @click="deploy(d)"
-                  >{{ d.isDeployed === 1 ? '重新发布' : '发布' }}</button>
+                  >{{ d.isDeployed === 1 ? tr('jf.design.btnRedeploy') : tr('jf.design.btnDeploy') }}</button>
                   <button
                     v-if="can(['wf:processDesign:remove'])"
                     class="jf-btn jf-btn--danger jf-btn--sm"
                     :data-testid="`jf-design-row-remove-${d.id}`"
                     @click="remove(d)"
-                  >删除</button>
+                  >{{ tr('jf.design.btnRemove') }}</button>
                 </div>
               </td>
             </tr>
           </tbody>
         </table>
-        <div v-else class="jf-empty" data-testid="jf-design-empty">暂无流程设计</div>
+        <div v-else class="jf-empty" data-testid="jf-design-empty">{{ tr('jf.design.empty') }}</div>
 
         <div v-if="recordCount > pageSize" class="jf-pagination" data-testid="jf-design-pagination">
-          <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-design-page-prev" @click="go(pageNum - 1)">上一页</button>
-          <span class="jf-muted">{{ pageNum }}/{{ totalPage }}（共 {{ recordCount }} 条）</span>
-          <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-design-page-next" @click="go(pageNum + 1)">下一页</button>
+          <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-design-page-prev" @click="go(pageNum - 1)">{{ tr('jf.design.pagePrev') }}</button>
+          <span class="jf-muted">{{ tr('jf.design.pageInfo', { pageNum, totalPage, recordCount }) }}</span>
+          <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-design-page-next" @click="go(pageNum + 1)">{{ tr('jf.design.pageNext') }}</button>
         </div>
       </template>
     </template>
@@ -61,13 +61,13 @@
     <!-- 设计器（编辑模式：mldong-flow-designer-dingtalk） -->
     <div v-else class="jf-designer-wrap">
       <div class="jf-designer-bar">
-        <input v-model="designName" class="jf-input" placeholder="流程编码（唯一，如 leave）" style="width:200px" />
-        <input v-model="designDisplayName" class="jf-input" placeholder="显示名（如 请假审批）" style="width:200px" />
-        <span class="jf-muted" style="font-size:13px">{{ design?.isDeployed === 1 ? '（已发布，改动后需重新发布）' : '（未发布）' }}</span>
+        <input v-model="designName" class="jf-input" :placeholder="tr('jf.design.namePlaceholder')" style="width:200px" />
+        <input v-model="designDisplayName" class="jf-input" :placeholder="tr('jf.design.displayNamePlaceholder')" style="width:200px" />
+        <span class="jf-muted" style="font-size:13px">{{ design?.isDeployed === 1 ? tr('jf.design.deployedHint') : tr('jf.design.undeployedHint') }}</span>
         <div style="flex:1"></div>
-        <button class="jf-btn jf-btn--ghost" data-testid="jf-design-btn-back" @click="designing = false; reload()">返回列表</button>
-        <button class="jf-btn jf-btn--ghost" :disabled="saving" data-testid="jf-design-btn-save-draft" @click="saveDraft">保存草稿</button>
-        <button class="jf-btn jf-btn--primary" :disabled="saving" data-testid="jf-design-btn-save-deploy" @click="saveAndDeploy">保存并发布</button>
+        <button class="jf-btn jf-btn--ghost" data-testid="jf-design-btn-back" @click="designing = false; reload()">{{ tr('jf.design.btnBack') }}</button>
+        <button class="jf-btn jf-btn--ghost" :disabled="saving" data-testid="jf-design-btn-save-draft" @click="saveDraft">{{ tr('jf.design.btnSaveDraft') }}</button>
+        <button class="jf-btn jf-btn--primary" :disabled="saving" data-testid="jf-design-btn-save-deploy" @click="saveAndDeploy">{{ tr('jf.design.btnSaveDeploy') }}</button>
       </div>
       <div class="jf-designer-body">
         <FlowDesigner
@@ -88,7 +88,7 @@ import FlowDesigner from 'mldong-flow-designer-dingtalk'
 import 'mldong-flow-designer-dingtalk/lib/style.css'
 import JfBadge from '../ui/JfBadge.vue'
 import JfIcon from '../ui/JfIcon.vue'
-import { useJeeflowUi } from '../provider'
+import { useJeeflowUi, useJfTranslate } from '../provider'
 import { fmtTime } from '../helpers'
 import { toast } from '../toast'
 import type { DesignRow } from '../types'
@@ -96,6 +96,7 @@ import type { DesignRow } from '../types'
 defineOptions({ name: 'JfProcessDesignPage' })
 
 const { api, can } = useJeeflowUi()
+const tr = useJfTranslate()
 
 const loading = ref(false)
 const errorMsg = ref('')
@@ -126,15 +127,15 @@ async function importJson(e: Event) {
   if (!file) return
   try {
     const json = JSON.parse(await file.text())
-    if (!json || typeof json !== 'object') throw new Error('不是有效的流程 JSON')
+    if (!json || typeof json !== 'object') throw new Error(tr('jf.design.importInvalidJson'))
     design.value = { id: '', name: json.name || '', displayName: json.displayName || '', type: json.type || 'approval', isDeployed: 0, jsonObject: json }
     designName.value = json.name || 'imported'
-    designDisplayName.value = json.displayName || '导入流程'
+    designDisplayName.value = json.displayName || tr('jf.design.importFallbackName')
     designJson.value = json
     designing.value = true
-    toast.success('已导入设计稿，请保存并发布')
+    toast.success(tr('jf.design.toastImported'))
   } catch (err) {
-    toast.error((err as Error).message || '导入失败')
+    toast.error((err as Error).message || tr('jf.design.importFailed'))
   }
 }
 
@@ -151,7 +152,7 @@ async function reload() {
     totalPage.value = r.totalPage
   } catch (e) {
     // 后端未注册扩展仓储（IProcessExtRepository）时 processDesign/* 不可用
-    errorMsg.value = `流程设计功能不可用：${(e as Error).message}（后端需注册扩展仓储）`
+    errorMsg.value = tr('jf.design.unavailable', { message: (e as Error).message })
   } finally {
     loading.value = false
   }
@@ -188,25 +189,27 @@ async function edit(d: DesignRow) {
 /** 发布/重新发布：未部署走 deploy；已部署走 redeploy（改版重发布，对齐 E2E S8） */
 async function deploy(d: DesignRow) {
   const re = d.isDeployed === 1
-  if (!window.confirm(`确认${re ? '重新' : ''}发布设计「${d.displayName}」？（${re ? '已部署流程改版重发布' : '生成流程定义，版本+1'}）`)) return
+  if (!window.confirm(re
+    ? tr('jf.design.confirmRedeploy', { name: d.displayName })
+    : tr('jf.design.confirmDeploy', { name: d.displayName }))) return
   try {
     if (re) await api.processDesign.redeploy(d.id)
     else await api.processDesign.deploy(d.id)
-    toast.success(re ? '重新发布成功' : '发布成功')
+    toast.success(re ? tr('jf.design.toastRedeploySuccess') : tr('jf.design.toastDeploySuccess'))
     reload()
   } catch (e) {
-    toast.error((e as Error).message || '发布失败')
+    toast.error((e as Error).message || tr('jf.design.deployFailed'))
   }
 }
 
 async function remove(d: DesignRow) {
-  if (!window.confirm(`确认删除设计「${d.displayName}」？`)) return
+  if (!window.confirm(tr('jf.design.confirmRemove', { name: d.displayName }))) return
   try {
     await api.processDesign.remove(d.id)
-    toast.success('已删除')
+    toast.success(tr('jf.design.toastRemoved'))
     reload()
   } catch (e) {
-    toast.error((e as Error).message || '删除失败')
+    toast.error((e as Error).message || tr('jf.design.removeFailed'))
   }
 }
 
@@ -217,7 +220,7 @@ async function handleDesignerSave(data: any) {
     if (!design.value?.id) {
       const r = await api.processDesign.save({
         name: designName.value || data?.name || 'new-flow',
-        displayName: designDisplayName.value || data?.displayName || '新流程',
+        displayName: designDisplayName.value || data?.displayName || tr('jf.design.newFallbackName'),
         type: data?.type || 'approval',
       })
       design.value = { ...design.value!, id: r.id, isDeployed: 0 }
@@ -251,7 +254,7 @@ async function saveDraft() {
       if (!design.value?.id) {
         const r = await api.processDesign.save({
           name: designName.value || 'new-flow',
-          displayName: designDisplayName.value || '新流程',
+          displayName: designDisplayName.value || tr('jf.design.newFallbackName'),
           type: 'approval',
         })
         design.value = { ...design.value!, id: r.id, isDeployed: 0 }
@@ -273,10 +276,10 @@ async function saveAndDeploy() {
   if (design.value?.id) {
     try {
       await api.processDesign.deploy(design.value.id)
-      toast.success('发布成功')
+      toast.success(tr('jf.design.toastDeploySuccess'))
       reload()
     } catch (e) {
-      toast.error((e as Error).message || '发布失败')
+      toast.error((e as Error).message || tr('jf.design.deployFailed'))
     }
   }
 }

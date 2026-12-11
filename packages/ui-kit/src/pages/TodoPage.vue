@@ -1,19 +1,19 @@
 <template>
   <div class="jf-page" data-testid="jf-todo-root">
     <h2 class="jf-page-title">
-      <JfIcon name="todo" :size="18" /> 我的待办
+      <JfIcon name="todo" :size="18" /> {{ tr('jf.todo.title') }}
       <input
         v-model="keyword"
         data-testid="jf-todo-search" class="jf-input jf-page-search"
-        placeholder="搜索流程名..."
+        :placeholder="tr('jf.todo.search.placeholder')"
         @keyup.enter="goSearch"
       />
     </h2>
-    <div v-if="loading" class="jf-loading">加载中...</div>
+    <div v-if="loading" class="jf-loading">{{ tr('jf.todo.loading') }}</div>
     <template v-else>
       <table v-if="rows.length" class="jf-table" data-testid="jf-todo-table">
         <thead>
-          <tr><th>流程</th><th>任务</th><th>标题</th><th>发起人</th><th>表单</th><th>时间</th><th>操作</th></tr>
+          <tr><th>{{ tr('jf.todo.col.process') }}</th><th>{{ tr('jf.todo.col.task') }}</th><th>{{ tr('jf.todo.col.title') }}</th><th>{{ tr('jf.todo.col.initiator') }}</th><th>{{ tr('jf.todo.col.form') }}</th><th>{{ tr('jf.todo.col.time') }}</th><th>{{ tr('jf.todo.col.actions') }}</th></tr>
         </thead>
         <tbody>
           <tr v-for="t in rows" :key="t.id" :data-testid="`jf-todo-row-${t.id}`" :class="{ 'jf-row-flash': highlight === t.id }">
@@ -25,20 +25,20 @@
             <td class="jf-muted">{{ fmtTime(t.createTime, true) }}</td>
             <td>
               <div class="jf-btn-row">
-                <button class="jf-btn jf-btn--primary jf-btn--sm" :data-testid="`jf-todo-row-execute-${t.id}`" @click="openApprove(t.id)">办理</button>
-                <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-todo-row-detail-${t.id}`" @click="openDetail(t.processInstanceId)">详情</button>
+                <button class="jf-btn jf-btn--primary jf-btn--sm" :data-testid="`jf-todo-row-execute-${t.id}`" @click="openApprove(t.id)">{{ tr('jf.todo.row.execute') }}</button>
+                <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-todo-row-detail-${t.id}`" @click="openDetail(t.processInstanceId)">{{ tr('jf.todo.row.detail') }}</button>
               </div>
             </td>
           </tr>
         </tbody>
       </table>
-      <div v-else class="jf-empty" data-testid="jf-todo-empty">暂无待办</div>
+      <div v-else class="jf-empty" data-testid="jf-todo-empty">{{ tr('jf.todo.empty') }}</div>
 
       <!-- 分页 -->
       <div v-if="recordCount > pageSize" class="jf-pagination" data-testid="jf-todo-pagination">
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-todo-page-prev" @click="go(pageNum - 1)">上一页</button>
-        <span class="jf-muted">{{ pageNum }}/{{ totalPage }}（共 {{ recordCount }} 条）</span>
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-todo-page-next" @click="go(pageNum + 1)">下一页</button>
+        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-todo-page-prev" @click="go(pageNum - 1)">{{ tr('jf.todo.page.prev') }}</button>
+        <span class="jf-muted">{{ tr('jf.todo.page.summary', { page: pageNum, total: totalPage, n: recordCount }) }}</span>
+        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-todo-page-next" @click="go(pageNum + 1)">{{ tr('jf.todo.page.next') }}</button>
       </div>
     </template>
 
@@ -54,7 +54,7 @@ import { ref, onMounted } from 'vue'
 import JfIcon from '../ui/JfIcon.vue'
 import ApproveDrawer from '../drawers/ApproveDrawer.vue'
 import InstanceDetailDrawer from '../drawers/InstanceDetailDrawer.vue'
-import { useJeeflowUi } from '../provider'
+import { useJeeflowUi, useJfTranslate } from '../provider'
 import { fmtTime, rowTitle, rowInitiator } from '../helpers'
 import { toast } from '../toast'
 import type { TaskRow } from '../types'
@@ -62,11 +62,12 @@ import type { TaskRow } from '../types'
 defineOptions({ name: 'JfTodoPage' })
 
 const { api, getForm } = useJeeflowUi()
+const tr = useJfTranslate()
 
 /** 表单列：宿主注册过的才只显 formKey，未注册要标出来——否则满列裸 key，看不出能不能办理 */
 function formLabel(k?: string | null): string {
   if (!k) return '-'
-  return getForm(k) ? k : `${k}（未注册）`
+  return getForm(k) ? k : tr('jf.todo.form.unregistered', { k })
 }
 
 const loading = ref(false)
@@ -95,7 +96,7 @@ async function reload() {
     recordCount.value = r.recordCount
     totalPage.value = r.totalPage
   } catch (e) {
-    toast.error((e as Error).message || '加载待办列表失败')
+    toast.error((e as Error).message || tr('jf.todo.error.load'))
   } finally {
     loading.value = false
   }

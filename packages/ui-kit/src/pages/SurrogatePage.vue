@@ -1,69 +1,69 @@
 <template>
   <div class="jf-page" data-testid="jf-surrogate-root">
     <h2 class="jf-page-title">
-      <JfIcon name="surrogate" :size="18" /> 我的委托
-      <button v-if="can(['wf:processSurrogate:save'])" class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-surrogate-btn-new" @click="openForm()">＋ 新增委托</button>
+      <JfIcon name="surrogate" :size="18" /> {{ tr('jf.surrogate.title') }}
+      <button v-if="can(['wf:processSurrogate:save'])" class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-surrogate-btn-new" @click="openForm()">{{ tr('jf.surrogate.btn.new') }}</button>
     </h2>
-    <div v-if="loading" class="jf-loading">加载中...</div>
+    <div v-if="loading" class="jf-loading">{{ tr('jf.surrogate.loading') }}</div>
     <div v-else-if="errorMsg" class="jf-empty" data-testid="jf-surrogate-error">{{ errorMsg }}</div>
     <template v-else>
       <table v-if="rows.length" class="jf-table" data-testid="jf-surrogate-table">
-        <thead><tr><th>流程</th><th>被委托人</th><th>生效时间</th><th>状态</th><th>操作</th></tr></thead>
+        <thead><tr><th>{{ tr('jf.surrogate.col.process') }}</th><th>{{ tr('jf.surrogate.col.target') }}</th><th>{{ tr('jf.surrogate.col.start') }}</th><th>{{ tr('jf.surrogate.col.state') }}</th><th>{{ tr('jf.surrogate.col.actions') }}</th></tr></thead>
         <tbody>
           <tr v-for="s in rows" :key="s.id" :data-testid="`jf-surrogate-row-${s.id}`">
-            <td>{{ s.processName || '全部流程' }}</td>
+            <td>{{ s.processName || tr('jf.surrogate.allProcesses') }}</td>
             <td><strong>{{ s.surrogate }}</strong></td>
             <td class="jf-muted">{{ fmtTime(s.startTime, true) }} ~ {{ fmtTime(s.endTime, true) }}</td>
-            <td><JfBadge :type="s.enabled === 1 ? 'done' : 'info'">{{ s.enabled === 1 ? '启用' : '停用' }}</JfBadge></td>
+            <td><JfBadge :type="s.enabled === 1 ? 'done' : 'info'">{{ s.enabled === 1 ? tr('jf.surrogate.opt.enabled') : tr('jf.surrogate.opt.disabled') }}</JfBadge></td>
             <td>
               <div class="jf-btn-row">
-                <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-surrogate-row-toggle-${s.id}`" @click="toggleEnabled(s)">{{ s.enabled === 1 ? '停用' : '启用' }}</button>
-                <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-surrogate-row-edit-${s.id}`" @click="openForm(s)">编辑</button>
-                <button class="jf-btn jf-btn--danger jf-btn--sm" :data-testid="`jf-surrogate-row-remove-${s.id}`" @click="remove(s)">删除</button>
+                <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-surrogate-row-toggle-${s.id}`" @click="toggleEnabled(s)">{{ s.enabled === 1 ? tr('jf.surrogate.opt.disabled') : tr('jf.surrogate.opt.enabled') }}</button>
+                <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-surrogate-row-edit-${s.id}`" @click="openForm(s)">{{ tr('jf.surrogate.row.edit') }}</button>
+                <button class="jf-btn jf-btn--danger jf-btn--sm" :data-testid="`jf-surrogate-row-remove-${s.id}`" @click="remove(s)">{{ tr('jf.surrogate.row.remove') }}</button>
               </div>
             </td>
           </tr>
         </tbody>
       </table>
-      <div v-else class="jf-empty" data-testid="jf-surrogate-empty">暂无委托</div>
+      <div v-else class="jf-empty" data-testid="jf-surrogate-empty">{{ tr('jf.surrogate.empty') }}</div>
 
       <div v-if="recordCount > pageSize" class="jf-pagination" data-testid="jf-surrogate-pagination">
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-surrogate-page-prev" @click="go(pageNum - 1)">上一页</button>
-        <span class="jf-muted">{{ pageNum }}/{{ totalPage }}（共 {{ recordCount }} 条）</span>
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-surrogate-page-next" @click="go(pageNum + 1)">下一页</button>
+        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-surrogate-page-prev" @click="go(pageNum - 1)">{{ tr('jf.surrogate.page.prev') }}</button>
+        <span class="jf-muted">{{ tr('jf.surrogate.page.summary', { page: pageNum, total: totalPage, n: recordCount }) }}</span>
+        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-surrogate-page-next" @click="go(pageNum + 1)">{{ tr('jf.surrogate.page.next') }}</button>
       </div>
     </template>
 
     <!-- 新增/编辑委托 -->
-    <JfDrawer v-model:visible="formVisible" :title="formId ? '编辑委托' : '新增委托'" width="520px">
+    <JfDrawer v-model:visible="formVisible" :title="formId ? tr('jf.surrogate.form.title.edit') : tr('jf.surrogate.form.title.add')" width="520px">
       <div class="jf-form-item">
-        <label class="jf-form-label">流程编码（留空 = 全部流程）</label>
+        <label class="jf-form-label">{{ tr('jf.surrogate.form.processName') }}</label>
         <input v-model="form.processName" class="jf-input" placeholder="leave" />
       </div>
       <div class="jf-form-item">
-        <label class="jf-form-label">被委托人 *</label>
-        <JfUserPicker v-model="surrogatePicked" scene="surrogate" placeholder="输入姓名/工号搜索" />
+        <label class="jf-form-label">{{ tr('jf.surrogate.form.target') }}</label>
+        <JfUserPicker v-model="surrogatePicked" scene="surrogate" :placeholder="tr('jf.surrogate.picker.placeholder')" />
       </div>
       <div class="jf-form-row">
         <div class="jf-form-item">
-          <label class="jf-form-label">生效时间 *</label>
+          <label class="jf-form-label">{{ tr('jf.surrogate.form.start') }}</label>
           <input v-model="form.startTime" class="jf-input" type="datetime-local" />
         </div>
         <div class="jf-form-item">
-          <label class="jf-form-label">失效时间 *</label>
+          <label class="jf-form-label">{{ tr('jf.surrogate.form.end') }}</label>
           <input v-model="form.endTime" class="jf-input" type="datetime-local" />
         </div>
       </div>
       <div class="jf-form-item">
-        <label class="jf-form-label">状态</label>
+        <label class="jf-form-label">{{ tr('jf.surrogate.form.state') }}</label>
         <select v-model="form.enabled" class="jf-input">
-          <option :value="1">启用</option>
-          <option :value="0">停用</option>
+          <option :value="1">{{ tr('jf.surrogate.opt.enabled') }}</option>
+          <option :value="0">{{ tr('jf.surrogate.opt.disabled') }}</option>
         </select>
       </div>
       <div class="jf-drawer-actions">
-        <button class="jf-btn jf-btn--ghost" data-testid="jf-surrogate-btn-cancel" @click="formVisible = false">取消</button>
-        <button class="jf-btn jf-btn--primary" :disabled="saving" data-testid="jf-surrogate-btn-save" @click="save">保存</button>
+        <button class="jf-btn jf-btn--ghost" data-testid="jf-surrogate-btn-cancel" @click="formVisible = false">{{ tr('jf.surrogate.btn.cancel') }}</button>
+        <button class="jf-btn jf-btn--primary" :disabled="saving" data-testid="jf-surrogate-btn-save" @click="save">{{ tr('jf.surrogate.btn.save') }}</button>
       </div>
     </JfDrawer>
   </div>
@@ -75,7 +75,7 @@ import JfBadge from '../ui/JfBadge.vue'
 import JfDrawer from '../ui/JfDrawer.vue'
 import JfUserPicker from '../ui/JfUserPicker.vue'
 import JfIcon from '../ui/JfIcon.vue'
-import { useJeeflowUi } from '../provider'
+import { useJeeflowUi, useJfTranslate } from '../provider'
 import { fmtTime } from '../helpers'
 import { toast } from '../toast'
 import type { SurrogateRow } from '../types'
@@ -83,6 +83,7 @@ import type { SurrogateRow } from '../types'
 defineOptions({ name: 'JfSurrogatePage' })
 
 const { api, can } = useJeeflowUi()
+const tr = useJfTranslate()
 
 const loading = ref(false)
 const errorMsg = ref('')
@@ -113,7 +114,7 @@ async function reload() {
     totalPage.value = r.totalPage
   } catch (e) {
     // 后端未注册扩展仓储时 processSurrogate/* 不可用
-    errorMsg.value = `委托功能不可用：${(e as Error).message}（后端需注册扩展仓储）`
+    errorMsg.value = tr('jf.surrogate.error.unavailable', { msg: (e as Error).message })
   } finally {
     loading.value = false
   }
@@ -138,7 +139,7 @@ function openForm(s?: SurrogateRow) {
 
 async function save() {
   if (!form.value.surrogate || !form.value.startTime || !form.value.endTime) {
-    toast.error('被委托人/生效时间/失效时间必填')
+    toast.error(tr('jf.surrogate.validate.required'))
     return
   }
   saving.value = true
@@ -150,11 +151,11 @@ async function save() {
     }
     if (formId.value) payload.id = formId.value
     await api.processSurrogate.save(payload)
-    toast.success('已保存')
+    toast.success(tr('jf.surrogate.toast.saved'))
     formVisible.value = false
     reload()
   } catch (e) {
-    toast.error(`保存失败：${(e as Error).message}`)
+    toast.error(tr('jf.surrogate.save.failed', { msg: (e as Error).message }))
   } finally {
     saving.value = false
   }
@@ -171,21 +172,21 @@ async function toggleEnabled(s: SurrogateRow) {
       endTime: s.endTime,
       enabled: s.enabled === 1 ? 0 : 1,
     })
-    toast.success(s.enabled === 1 ? '已停用' : '已启用')
+    toast.success(s.enabled === 1 ? tr('jf.surrogate.toast.disabled') : tr('jf.surrogate.toast.enabled'))
     reload()
   } catch (e) {
-    toast.error(`操作失败：${(e as Error).message}`)
+    toast.error(tr('jf.surrogate.action.failed', { msg: (e as Error).message }))
   }
 }
 
 async function remove(s: SurrogateRow) {
-  if (!window.confirm('确认删除该委托？')) return
+  if (!window.confirm(tr('jf.surrogate.confirm.remove'))) return
   try {
     await api.processSurrogate.remove(s.id)
-    toast.success('已删除')
+    toast.success(tr('jf.surrogate.toast.removed'))
     reload()
   } catch (e) {
-    toast.error(`删除失败：${(e as Error).message}`)
+    toast.error(tr('jf.surrogate.remove.failed', { msg: (e as Error).message }))
   }
 }
 

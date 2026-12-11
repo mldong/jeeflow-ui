@@ -10,7 +10,7 @@
         ref="inputEl"
         v-model="keyword"
         data-testid="jf-userpicker-input" class="jup-input"
-        :placeholder="modelValue.length ? '' : placeholder"
+        :placeholder="modelValue.length ? '' : (placeholder ?? tr('jf.userPicker.placeholder'))"
         :disabled="disabled"
         @focus="onFocus"
         @blur="onBlur"
@@ -19,9 +19,9 @@
     </div>
     <!-- 搜索结果下拉 -->
     <div v-if="focused" class="jup-pop" @mousedown.prevent>
-      <div v-if="searching" class="jup-tip">搜索中...</div>
+      <div v-if="searching" class="jup-tip">{{ tr('jf.userPicker.searching') }}</div>
       <div v-else-if="errorMsg" class="jup-tip" data-testid="jf-userpicker-error-tip">{{ errorMsg }}</div>
-      <div v-else-if="!results.length" class="jup-tip" data-testid="jf-userpicker-empty-tip">无匹配用户</div>
+      <div v-else-if="!results.length" class="jup-tip" data-testid="jf-userpicker-empty-tip">{{ tr('jf.userPicker.noMatch') }}</div>
       <template v-else>
         <div
           v-for="u in results"
@@ -44,7 +44,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, watch } from 'vue'
-import { useJeeflowUi } from '../provider'
+import { useJeeflowUi, useJfTranslate } from '../provider'
 import type { JeeflowUserPickerScene, JeeflowUserRow } from '../adapters'
 
 defineOptions({ name: 'JfUserPicker' })
@@ -66,7 +66,6 @@ const props = withDefaults(defineProps<{
   modelValue: () => [],
   taskId: null,
   apiHint: '',
-  placeholder: '输入姓名/工号搜索',
   disabled: false,
   single: false,
 })
@@ -77,6 +76,7 @@ const emit = defineEmits<{
 }>()
 
 const { api, adapters } = useJeeflowUi()
+const tr = useJfTranslate()
 
 const inputEl = ref<HTMLInputElement | null>(null)
 const keyword = ref('')
@@ -145,12 +145,12 @@ async function search() {
         apiHint: props.apiHint || undefined,
       })
     } else {
-      errorMsg.value = '无用户源：请在 provider.adapters 注入 listUsers'
+      errorMsg.value = tr('jf.userPicker.noUserSource')
     }
     for (const u of rows) if (u?.realName) nameCache[u.userId] = u.realName
     results.value = rows.filter((u) => !props.modelValue.includes(u.userId))
   } catch (e) {
-    errorMsg.value = (e as Error).message || '用户搜索失败'
+    errorMsg.value = (e as Error).message || tr('jf.userPicker.searchFail')
     results.value = []
   } finally {
     searching.value = false

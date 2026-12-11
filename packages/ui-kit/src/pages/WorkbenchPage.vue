@@ -1,38 +1,38 @@
 <template>
   <div class="jf-page jf-workbench" data-testid="jf-workbench-root">
-    <h2 class="jf-page-title"><JfIcon name="home" :size="18" /> 工作台</h2>
+    <h2 class="jf-page-title"><JfIcon name="home" :size="18" /> {{ tr('jf.workbench.title') }}</h2>
 
     <!-- 统计卡片（四端门面口径：分页 recordCount，无额外端点依赖） -->
     <div class="wb-cards">
       <div v-for="c in cards" :key="c.key" :data-testid="`jf-workbench-card-${c.key}`" class="wb-card" @click="emit('goto', c.key)">
         <div class="wb-card__num">{{ c.count == null ? '-' : c.count }}</div>
-        <div class="wb-card__label">{{ c.label }}</div>
+        <div class="wb-card__label">{{ tr(c.labelKey) }}</div>
       </div>
     </div>
 
     <!-- 全局概览（issues/103 stats 三 action，全局口径） -->
-    <h3 class="jf-section-title">全局概览 <span class="jf-muted wb-stats-src">stats/overview · trend · group</span></h3>
-    <div v-if="statsErr" class="jf-empty" data-testid="jf-workbench-stats-error">全局统计暂不可用：{{ statsErr }}</div>
+    <h3 class="jf-section-title">{{ tr('jf.workbench.section.overview') }} <span class="jf-muted wb-stats-src">stats/overview · trend · group</span></h3>
+    <div v-if="statsErr" class="jf-empty" data-testid="jf-workbench-stats-error">{{ tr('jf.workbench.statsError', { error: statsErr }) }}</div>
     <template v-else-if="ov">
       <div class="wb-cards wb-cards--stats">
-        <div class="wb-card wb-card--plain"><div class="wb-card__num">{{ ov.total }}</div><div class="wb-card__label">实例总数</div></div>
-        <div class="wb-card wb-card--plain"><div class="wb-card__num">{{ ov.inProgress }}</div><div class="wb-card__label">进行中</div></div>
-        <div class="wb-card wb-card--plain"><div class="wb-card__num">{{ ov.completed }}</div><div class="wb-card__label">已完成</div></div>
-        <div class="wb-card wb-card--plain"><div class="wb-card__num">{{ ov.todayNew }}</div><div class="wb-card__label">今日新增</div></div>
-        <div class="wb-card wb-card--plain"><div class="wb-card__num">{{ fmtDuration(ov.avgDurationSeconds) }}</div><div class="wb-card__label">平均办结时长</div></div>
-        <div class="wb-card wb-card--plain"><div class="wb-card__num">{{ fmtRate(ov.rejectRate) }}</div><div class="wb-card__label">驳回率</div></div>
-        <div class="wb-card wb-card--plain"><div class="wb-card__num">{{ ov.pendingTaskCount }}</div><div class="wb-card__label">积压任务</div></div>
+        <div class="wb-card wb-card--plain"><div class="wb-card__num">{{ ov.total }}</div><div class="wb-card__label">{{ tr('jf.workbench.stat.total') }}</div></div>
+        <div class="wb-card wb-card--plain"><div class="wb-card__num">{{ ov.inProgress }}</div><div class="wb-card__label">{{ tr('jf.workbench.stat.inProgress') }}</div></div>
+        <div class="wb-card wb-card--plain"><div class="wb-card__num">{{ ov.completed }}</div><div class="wb-card__label">{{ tr('jf.workbench.stat.completed') }}</div></div>
+        <div class="wb-card wb-card--plain"><div class="wb-card__num">{{ ov.todayNew }}</div><div class="wb-card__label">{{ tr('jf.workbench.stat.todayNew') }}</div></div>
+        <div class="wb-card wb-card--plain"><div class="wb-card__num">{{ fmtDuration(ov.avgDurationSeconds) }}</div><div class="wb-card__label">{{ tr('jf.workbench.stat.avgDuration') }}</div></div>
+        <div class="wb-card wb-card--plain"><div class="wb-card__num">{{ fmtRate(ov.rejectRate) }}</div><div class="wb-card__label">{{ tr('jf.workbench.stat.rejectRate') }}</div></div>
+        <div class="wb-card wb-card--plain"><div class="wb-card__num">{{ ov.pendingTaskCount }}</div><div class="wb-card__label">{{ tr('jf.workbench.stat.pending') }}</div></div>
         <div v-if="ov.overdueTaskCount > 0" class="wb-card wb-card--plain">
-          <div class="wb-card__num wb-card__num--warn">{{ ov.overdueTaskCount }}</div><div class="wb-card__label">逾期任务</div>
+          <div class="wb-card__num wb-card__num--warn">{{ ov.overdueTaskCount }}</div><div class="wb-card__label">{{ tr('jf.workbench.stat.overdue') }}</div>
         </div>
       </div>
 
       <div class="wb-stats-grid">
         <!-- 近 7 天发起/办结趋势（day 粒度，连续桶补 0） -->
         <div class="wb-panel">
-          <h4 class="wb-panel__title">近 7 天趋势 <span class="jf-muted">发起 / 办结</span></h4>
+          <h4 class="wb-panel__title">{{ tr('jf.workbench.panel.trend') }} <span class="jf-muted">{{ tr('jf.workbench.panel.trendSeries') }}</span></h4>
           <div v-if="trend.length" class="wb-trend">
-            <div v-for="t in trend" :key="t.bucket" class="wb-trend__col" :title="`${t.bucket}：发起 ${t.started} / 办结 ${t.finished}`">
+            <div v-for="t in trend" :key="t.bucket" class="wb-trend__col" :title="tr('jf.workbench.trend.barTitle', { bucket: t.bucket, started: t.started, finished: t.finished })">
               <div class="wb-trend__bars">
                 <div class="wb-trend__bar wb-trend__bar--s" :style="{ height: barH(t.started) }"></div>
                 <div class="wb-trend__bar wb-trend__bar--f" :style="{ height: barH(t.finished) }"></div>
@@ -40,12 +40,12 @@
               <div class="wb-trend__label">{{ t.bucket.slice(5) }}</div>
             </div>
           </div>
-          <div v-else class="jf-empty" data-testid="jf-workbench-trend-empty">暂无趋势数据</div>
+          <div v-else class="jf-empty" data-testid="jf-workbench-trend-empty">{{ tr('jf.workbench.trend.empty') }}</div>
         </div>
 
         <!-- 流程 Top 5（含平均时长） -->
         <div class="wb-panel">
-          <h4 class="wb-panel__title">流程 Top 5 <span class="jf-muted">group/define</span></h4>
+          <h4 class="wb-panel__title">{{ tr('jf.workbench.panel.topDefine') }} <span class="jf-muted">group/define</span></h4>
           <table v-if="topDefines.length" class="jf-table wb-table-sm">
             <tbody>
               <tr v-for="g in topDefines" :key="g.key">
@@ -55,36 +55,36 @@
               </tr>
             </tbody>
           </table>
-          <div v-else class="jf-empty" data-testid="jf-workbench-topdefines-empty">暂无实例数据</div>
+          <div v-else class="jf-empty" data-testid="jf-workbench-topdefines-empty">{{ tr('jf.workbench.instance.empty') }}</div>
         </div>
 
         <!-- 状态分布（label 走状态字典映射） -->
         <div class="wb-panel">
-          <h4 class="wb-panel__title">状态分布 <span class="jf-muted">group/state</span></h4>
+          <h4 class="wb-panel__title">{{ tr('jf.workbench.panel.state') }} <span class="jf-muted">group/state</span></h4>
           <div v-if="stateDist.length" class="wb-dist">
-            <div v-for="g in stateDist" :key="g.key" class="wb-dist__row" :title="`${stateLabel(g.key)}：${g.count}`">
+            <div v-for="g in stateDist" :key="g.key" class="wb-dist__row" :title="tr('jf.workbench.dist.rowTitle', { label: stateLabel(g.key), count: g.count })">
               <span class="wb-dist__label">{{ stateLabel(g.key) }}</span>
               <span class="wb-dist__track"><span class="wb-dist__bar" :style="{ width: distPct(g.count) }"></span></span>
               <span class="wb-dist__num">{{ g.count }}</span>
             </div>
           </div>
-          <div v-else class="jf-empty" data-testid="jf-workbench-statedist-empty">暂无实例数据</div>
+          <div v-else class="jf-empty" data-testid="jf-workbench-statedist-empty">{{ tr('jf.workbench.instance.empty') }}</div>
         </div>
       </div>
     </template>
 
     <!-- 最近待办 -->
     <h3 class="jf-section-title">
-      最近待办
+      {{ ` ${tr('jf.workbench.section.todo')}` }}
       <button v-if="todoTotal > recentRows.length" class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-workbench-btn-view-all" @click="emit('goto', 'todo')">
-        查看全部 {{ todoTotal }} 条 →
+        {{ ` ${tr('jf.workbench.todo.viewAll', { count: todoTotal })} ` }}
       </button>
     </h3>
-    <div v-if="loading" class="jf-loading">加载中...</div>
+    <div v-if="loading" class="jf-loading">{{ tr('jf.workbench.loading') }}</div>
     <template v-else>
       <table v-if="recentRows.length" class="jf-table" data-testid="jf-workbench-recent-table">
         <thead>
-          <tr><th>流程</th><th>任务</th><th>时间</th><th>操作</th></tr>
+          <tr><th>{{ tr('jf.workbench.col.process') }}</th><th>{{ tr('jf.workbench.col.task') }}</th><th>{{ tr('jf.workbench.col.time') }}</th><th>{{ tr('jf.workbench.col.action') }}</th></tr>
         </thead>
         <tbody>
           <tr v-for="t in recentRows" :key="t.id" :data-testid="`jf-workbench-row-${t.id}`">
@@ -93,14 +93,14 @@
             <td class="jf-muted">{{ fmtTime(t.createTime, true) }}</td>
             <td>
               <div class="jf-btn-row">
-                <button class="jf-btn jf-btn--primary jf-btn--sm" :data-testid="`jf-workbench-row-execute-${t.id}`" @click="openApprove(t.id)">办理</button>
-                <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-workbench-row-detail-${t.id}`" @click="openDetail(t.processInstanceId)">详情</button>
+                <button class="jf-btn jf-btn--primary jf-btn--sm" :data-testid="`jf-workbench-row-execute-${t.id}`" @click="openApprove(t.id)">{{ tr('jf.workbench.row.execute') }}</button>
+                <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-workbench-row-detail-${t.id}`" @click="openDetail(t.processInstanceId)">{{ tr('jf.workbench.row.detail') }}</button>
               </div>
             </td>
           </tr>
         </tbody>
       </table>
-      <div v-else class="jf-empty" data-testid="jf-workbench-recent-empty">暂无待办，喝口茶吧 <JfIcon name="coffee" :size="14" /></div>
+      <div v-else class="jf-empty" data-testid="jf-workbench-recent-empty">{{ tr('jf.workbench.todo.empty') }} <JfIcon name="coffee" :size="14" /></div>
     </template>
 
     <!-- 办理/详情抽屉 -->
@@ -114,7 +114,7 @@ import { ref, reactive, onMounted } from 'vue'
 import JfIcon from '../ui/JfIcon.vue'
 import ApproveDrawer from '../drawers/ApproveDrawer.vue'
 import InstanceDetailDrawer from '../drawers/InstanceDetailDrawer.vue'
-import { useJeeflowUi } from '../provider'
+import { useJeeflowUi, useJfTranslate } from '../provider'
 import { fmtTime } from '../helpers'
 import type { TaskRow, StatsOverview, StatsTrendRow, StatsGroupRow } from '../types'
 
@@ -126,16 +126,17 @@ const emit = defineEmits<{
 }>()
 
 const { api } = useJeeflowUi()
+const tr = useJfTranslate()
 
 const loading = ref(false)
 const recentRows = ref<TaskRow[]>([])
 const todoTotal = ref(0)
 
 const cards = reactive([
-  { key: 'todo', label: '待办', count: null as number | null },
-  { key: 'done', label: '在办（已处理）', count: null as number | null },
-  { key: 'mine', label: '我发起的', count: null as number | null },
-  { key: 'cc', label: '抄送我的', count: null as number | null },
+  { key: 'todo', labelKey: 'jf.workbench.card.todo', count: null as number | null },
+  { key: 'done', labelKey: 'jf.workbench.card.done', count: null as number | null },
+  { key: 'mine', labelKey: 'jf.workbench.card.mine', count: null as number | null },
+  { key: 'cc', labelKey: 'jf.workbench.card.cc', count: null as number | null },
 ])
 
 // ── 全局统计（issues/103；个人视角数字仍走上方 recordCount 卡）──
@@ -145,17 +146,21 @@ const topDefines = ref<StatsGroupRow[]>([])
 const stateDist = ref<StatsGroupRow[]>([])
 const statsErr = ref('')
 /** 实例状态字典（spec 07 wf_process_instance_state；group/state 的 label 可空，前端兜底） */
-const STATE_LABELS: Record<string, string> = {
-  '10': '进行中', '20': '已完成', '30': '已撤回', '40': '强行终止', '45': '已拒绝', '50': '挂起',
+const STATE_LABEL_KEYS: Record<string, string> = {
+  '10': 'jf.workbench.state.10', '20': 'jf.workbench.state.20', '30': 'jf.workbench.state.30',
+  '40': 'jf.workbench.state.40', '45': 'jf.workbench.state.45', '50': 'jf.workbench.state.50',
 }
-const stateLabel = (key: string) => STATE_LABELS[key] ?? key
+const stateLabel = (key: string) => {
+  const labelKey = STATE_LABEL_KEYS[key]
+  return labelKey ? tr(labelKey) : key
+}
 
 function fmtDuration(seconds?: number | null): string {
   if (seconds == null) return '-'
-  if (seconds < 60) return `${seconds} 秒`
-  if (seconds < 3600) return `${Math.round(seconds / 60)} 分钟`
-  if (seconds < 86400) return `${(seconds / 3600).toFixed(1)} 小时`
-  return `${(seconds / 86400).toFixed(1)} 天`
+  if (seconds < 60) return tr('jf.workbench.duration.seconds', { n: seconds })
+  if (seconds < 3600) return tr('jf.workbench.duration.minutes', { n: Math.round(seconds / 60) })
+  if (seconds < 86400) return tr('jf.workbench.duration.hours', { n: (seconds / 3600).toFixed(1) })
+  return tr('jf.workbench.duration.days', { n: (seconds / 86400).toFixed(1) })
 }
 const fmtRate = (r?: number | null) => (r == null ? '-' : `${(r * 100).toFixed(1)}%`)
 const trendMax = () => Math.max(1, ...trend.value.map(t => Math.max(t.started, t.finished)))
@@ -184,7 +189,7 @@ async function reload() {
   try {
     const win = last7Days()
     // 八路并行 + 单路失败不拖垮整体（allSettled）；后四路为 stats 全局口径（issues/103）
-    const [todo, done, mine, cc, overview, tr, defines, states] = await Promise.allSettled([
+    const [todo, done, mine, cc, overview, statsTrend, defines, states] = await Promise.allSettled([
       api.processTask.todoList({ pageNum: 1, pageSize: 5 }),
       api.processTask.doneList({ pageNum: 1, pageSize: 1 }),
       api.processInstance.page({ pageNum: 1, pageSize: 1 }),
@@ -203,13 +208,13 @@ async function reload() {
     if (mine.status === 'fulfilled') cards[2].count = mine.value.recordCount
     if (cc.status === 'fulfilled') cards[3].count = cc.value.recordCount
     if (overview.status === 'fulfilled') ov.value = overview.value
-    if (tr.status === 'fulfilled') trend.value = tr.value
+    if (statsTrend.status === 'fulfilled') trend.value = statsTrend.value
     if (defines.status === 'fulfilled') topDefines.value = defines.value
     if (states.status === 'fulfilled') stateDist.value = states.value
     // stats 四路全失败才报错（部分失败静默降级，引擎未实现时不阻塞工作台）
-    const statsFailures = [overview, tr, defines, states].filter(r => r.status === 'rejected')
+    const statsFailures = [overview, statsTrend, defines, states].filter(r => r.status === 'rejected')
     if (statsFailures.length === 4) {
-      statsErr.value = statsFailures[0].status === 'rejected' ? (statsFailures[0] as PromiseRejectedResult).reason?.message : '未知错误'
+      statsErr.value = statsFailures[0].status === 'rejected' ? (statsFailures[0] as PromiseRejectedResult).reason?.message : tr('jf.workbench.stats.unknownError')
     } else {
       statsErr.value = ''
     }

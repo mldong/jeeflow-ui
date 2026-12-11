@@ -1,42 +1,42 @@
 <template>
   <div class="jf-page" data-testid="jf-done-root">
     <h2 class="jf-page-title">
-      <JfIcon name="done" :size="18" /> 我的已办
+      <JfIcon name="done" :size="18" /> {{ tr('jf.done.title') }}
       <input
         v-model="keyword"
         data-testid="jf-done-search" class="jf-input jf-page-search"
-        placeholder="搜索流程名..."
+        :placeholder="tr('jf.done.searchPlaceholder')"
         @keyup.enter="goSearch"
       />
     </h2>
-    <div v-if="loading" class="jf-loading">加载中...</div>
+    <div v-if="loading" class="jf-loading">{{ tr('jf.done.loading') }}</div>
     <template v-else>
       <table v-if="rows.length" class="jf-table" data-testid="jf-done-table">
-        <thead><tr><th>流程</th><th>任务</th><th>标题</th><th>发起人</th><th>状态</th><th>完成时间</th><th>操作</th></tr></thead>
+        <thead><tr><th>{{ tr('jf.done.col.process') }}</th><th>{{ tr('jf.done.col.task') }}</th><th>{{ tr('jf.done.col.title') }}</th><th>{{ tr('jf.done.col.initiator') }}</th><th>{{ tr('jf.done.col.state') }}</th><th>{{ tr('jf.done.col.finishTime') }}</th><th>{{ tr('jf.done.col.action') }}</th></tr></thead>
         <tbody>
           <tr v-for="t in rows" :key="t.id" :data-testid="`jf-done-row-${t.id}`">
             <td>{{ t.processDefineDisplayName || '-' }}</td>
             <td><strong>{{ t.displayName }}</strong></td>
             <td>{{ rowTitle(t) }}</td>
             <td class="jf-muted">{{ rowInitiator(t) }}</td>
-            <td><JfBadge :type="taskStateBadgeType(t.taskState)">{{ taskStateLabel(t.taskState) }}</JfBadge></td>
+            <td><JfBadge :type="taskStateBadgeType(t.taskState)">{{ taskStateLabel(t.taskState, tr) }}</JfBadge></td>
             <td class="jf-muted">{{ fmtTime(t.finishTime || t.createTime, true) }}</td>
             <td>
               <div class="jf-btn-row">
-                <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-done-row-task-${t.id}`" @click="openTask(t.id)">我的办理</button>
-                <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="recalling === t.id" :data-testid="`jf-done-row-recall-${t.id}`" @click="doRecall(t.id)">撤回</button>
-                <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-done-row-detail-${t.id}`" @click="openDetail(t.processInstanceId)">详情</button>
+                <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-done-row-task-${t.id}`" @click="openTask(t.id)">{{ tr('jf.done.myTask') }}</button>
+                <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="recalling === t.id" :data-testid="`jf-done-row-recall-${t.id}`" @click="doRecall(t.id)">{{ tr('jf.done.recall') }}</button>
+                <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-done-row-detail-${t.id}`" @click="openDetail(t.processInstanceId)">{{ tr('jf.done.detail') }}</button>
               </div>
             </td>
           </tr>
         </tbody>
       </table>
-      <div v-else class="jf-empty" data-testid="jf-done-empty">暂无已办</div>
+      <div v-else class="jf-empty" data-testid="jf-done-empty">{{ tr('jf.done.empty') }}</div>
 
       <div v-if="recordCount > pageSize" class="jf-pagination" data-testid="jf-done-pagination">
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-done-page-prev" @click="go(pageNum - 1)">上一页</button>
-        <span class="jf-muted">{{ pageNum }}/{{ totalPage }}（共 {{ recordCount }} 条）</span>
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-done-page-next" @click="go(pageNum + 1)">下一页</button>
+        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-done-page-prev" @click="go(pageNum - 1)">{{ tr('jf.done.page.prev') }}</button>
+        <span class="jf-muted">{{ pageNum }}/{{ totalPage }}{{ tr('jf.done.page.count', { n: recordCount }) }}</span>
+        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-done-page-next" @click="go(pageNum + 1)">{{ tr('jf.done.page.next') }}</button>
       </div>
     </template>
 
@@ -53,7 +53,7 @@ import JfBadge from '../ui/JfBadge.vue'
 import JfIcon from '../ui/JfIcon.vue'
 import InstanceDetailDrawer from '../drawers/InstanceDetailDrawer.vue'
 import ApproveDrawer from '../drawers/ApproveDrawer.vue'
-import { useJeeflowUi } from '../provider'
+import { useJeeflowUi, useJfTranslate } from '../provider'
 import { fmtTime, taskStateLabel, taskStateBadgeType, rowTitle, rowInitiator } from '../helpers'
 import { toast } from '../toast'
 import type { TaskRow } from '../types'
@@ -61,6 +61,7 @@ import type { TaskRow } from '../types'
 defineOptions({ name: 'JfDonePage' })
 
 const { api } = useJeeflowUi()
+const tr = useJfTranslate()
 
 const loading = ref(false)
 const rows = ref<TaskRow[]>([])
@@ -86,14 +87,14 @@ function openTask(id: string) {
 const recalling = ref('')
 
 async function doRecall(id: string) {
-  if (!window.confirm('确定撤回这次已办？撤回后该节点会以新行回到我的待办，业务表单与业务数据不回滚。')) return
+  if (!window.confirm(tr('jf.done.recallConfirm'))) return
   recalling.value = id
   try {
     await api.processTask.recall(id)
-    toast.success('已撤回，该节点回到我的待办')
+    toast.success(tr('jf.done.recallSuccess'))
     await reload()
   } catch (e) {
-    toast.error((e as Error).message || '撤回失败')
+    toast.error((e as Error).message || tr('jf.done.recallFail'))
   } finally {
     recalling.value = ''
   }
@@ -111,7 +112,7 @@ async function reload() {
     recordCount.value = r.recordCount
     totalPage.value = r.totalPage
   } catch (e) {
-    toast.error((e as Error).message || '加载已办列表失败')
+    toast.error((e as Error).message || tr('jf.done.loadFail'))
   } finally {
     loading.value = false
   }
