@@ -18,7 +18,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
       - name: Build demo
         run: pnpm build:demo
       - name: Upload build artifacts
@@ -32,6 +32,8 @@ jobs:
     name: Deploy to jeeflow-demo
     needs: build
     runs-on: ubuntu-latest
+    env:
+      DEMO_BASE_URL: https://jeeflow-demo.mldong.com
     steps:
       - name: Download build artifacts
         uses: actions/download-artifact@v4
@@ -49,6 +51,36 @@ jobs:
           strip_components: 1
           overwrite: true
           rm: true
+      # 部署后冒烟：rm: true 先清空线上目录再铺新产物，scp 半途挂掉＝站点裸奔且作业是绿的。
+      # 只认线上真相——index 200，且 index 里那枚 /assets/*.js 200 且 >100 KB。
+      # 本步骤不碰 secrets（打的是公网域名）：连接层失败与产物断言失败分别报 http code + size，
+      # 出网/DNS 问题一眼可辨。timeout-minutes 只能挂 job（挂 step 非法）⇒ 3 分钟墙在脚本层。
+      - name: Post-deploy smoke
+        continue-on-error: false
+        run: |
+          timeout 150 bash -c '
+            set -uo pipefail
+            base="${DEMO_BASE_URL}"
+            idx="$(mktemp)"
+            if ! code="$(curl -sS --max-time 20 -o "$idx" -w "%{http_code}" "$base/")"; then
+              echo "FAIL index: 连接层失败（非产物断言；查 runner 出网/DNS），http=${code:-n/a} bytes=$(wc -c <"$idx")"
+              exit 1
+            fi
+            echo "index http=$code bytes=$(wc -c <"$idx")"
+            if [ "$code" != "200" ]; then echo "FAIL index: http=$code"; exit 1; fi
+            asset="$(grep -oE "/assets/[A-Za-z0-9._-]+\.js" "$idx" | head -n1)"
+            if [ -z "$asset" ]; then echo "FAIL index: HTML 里没有 /assets/*.js 引用"; head -c 400 "$idx"; exit 1; fi
+            js="$(mktemp)"
+            if ! jcode="$(curl -sS --max-time 20 -o "$js" -w "%{http_code}" "$base$asset")"; then
+              echo "FAIL asset $asset: 连接层失败（非产物断言），http=${jcode:-n/a} bytes=$(wc -c <"$js")"
+              exit 1
+            fi
+            jsize="$(wc -c <"$js")"
+            echo "asset $asset http=$jcode bytes=$jsize"
+            if [ "$jcode" != "200" ]; then echo "FAIL asset $asset: http=$jcode"; exit 1; fi
+            if [ "$jsize" -le 100000 ]; then echo "FAIL asset $asset: bytes=$jsize <=100000（疑似被 rm 清走后没铺上产物）"; exit 1; fi
+            echo "post-deploy smoke OK"
+          '
 
   publish:
     name: Publish @mldong/jeeflow-ui to npm
@@ -75,19 +107,28 @@ jobs:
       - name: Show toolchain
         run: node --version && npm --version
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
+      # 必须先 build 再 test：packaging.spec 里"发射面 readonly api/config"那条读 dist/provider.d.ts、
+      # 缺件即显示 skipped，test 排在 build:kit 之前＝全新 checkout 上这条永久不跑（作业绿着但少一条）。
       - name: Build ui-kit
         run: pnpm build:kit
+      - name: Test ui-kit
+        run: pnpm test
       - name: Verify build artifacts
         run: |
           ls -l packages/ui-kit/dist/
           test -f packages/ui-kit/dist/jeeflow-ui.js
           test -f packages/ui-kit/dist/jeeflow-ui.umd.cjs
           test -f packages/ui-kit/dist/index.d.ts
+          test -f packages/ui-kit/dist/style.css
       - name: Pack dry-run
         run: |
           cd packages/ui-kit
           npm pack --dry-run
+      # 23 条断言打在"装出来的那份 tarball"上：exports/files 写错、style.css 没进包、.d.ts 链断，
+      # 只有卡在 publish 之前才拦得住——坏形状一旦发出去就只能撤版或占号重发。
+      - name: Publish-shape smoke
+        run: node scripts/smoke-published.mjs
       - name: Publish to npm
         working-directory: packages/ui-kit
         run: npm publish --access=public

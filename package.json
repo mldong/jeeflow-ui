@@ -5,11 +5,12 @@
   "type": "module",
   "description": "jeeflow 流程中心 monorepo：@mldong/jeeflow-ui 组件包 + demo 演示站 + embed iframe 壳",
   "scripts": {
-    "dev": "pnpm --filter @jeeflow/demo dev",
+    "dev": "pnpm build:kit && pnpm --filter @jeeflow/demo dev",
     "build": "pnpm -r build",
     "build:kit": "pnpm --filter @mldong/jeeflow-ui build",
-    "build:demo": "pnpm --filter @jeeflow/demo build",
-    "test": "pnpm --filter @mldong/jeeflow-ui test"
+    "build:demo": "pnpm build:kit && pnpm --filter @jeeflow/demo build",
+    "test": "pnpm --filter @mldong/jeeflow-ui test",
+    "smoke:published": "node scripts/smoke-published.mjs"
   },
   "license": "Apache-2.0"
 }

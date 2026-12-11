@@ -2,6 +2,7 @@ import { createApp } from 'vue'
 import { reactive } from 'vue'
 import App from './App.vue'
 import { createJeeflowUi, JeeflowUiKey } from '@mldong/jeeflow-ui'
+import '@mldong/jeeflow-ui/dist/style.css'
 
 /**
  * jeeflow embed 壳——异栈系统（若依等）iframe 即插即用样板

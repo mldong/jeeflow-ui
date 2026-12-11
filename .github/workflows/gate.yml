@@ -1,0 +1,49 @@
+name: Gate
+
+# master 推送 / PR 的最低门禁：测试 + 两条构建链 + 发布形态冒烟。
+# release.yml 只在 v*.*.* tag 上跑，推 master 过去什么都不验 ⇒ 这里补上。
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: test + build + published-shape smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build ui-kit
+        run: pnpm build:kit
+      # vue-tsc 是 packages/ui-kit/package.json 的 devDependency，只在 Install dependencies 之后才存在于
+      # node_modules；跑默认 tsconfig.json（include:["src"] 把 __tests__ 圈进检查面），不用 build 那条
+      # exclude 掉 __tests__ 的 tsconfig.build.json——否则测试件的类型漂移产品面照样 exit 0 溜过去。
+      - name: Type check (含 __tests__ 的裸面)
+        run: pnpm --filter @mldong/jeeflow-ui exec vue-tsc --noEmit
+      # packaging.spec 里"发射面 readonly api/config"那条读 dist/provider.d.ts、缺件即静默让路，
+      # 排在 build:kit 之前＝全新 checkout 上这条永久不跑（门禁绿着但少一条）。
+      - name: Test ui-kit
+        run: pnpm test
+      - name: Assert style.css shipped
+        run: test -f packages/ui-kit/dist/style.css
+      - name: Build demo (发布形态，无源码别名)
+        run: pnpm build:demo
+      - name: Smoke the packed tarball as an external host would
+        run: node scripts/smoke-published.mjs

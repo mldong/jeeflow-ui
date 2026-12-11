@@ -2,13 +2,21 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath } from 'node:url'
 
+// 默认按发布形态解析 @mldong/jeeflow-ui（workspace 包 exports → dist），线上演示站产物 == npm 包。
+// 仅 JEEFLOW_LINK_SRC=1 时把裸标识符指回 ui-kit 源码以保 HMR；样式子路径同步映射，
+// 使 src 那一路与 dist/style.css 解析到同一个模块（否则会重复注入一份 css）。
+const linkSrc = process.env.JEEFLOW_LINK_SRC === '1'
+const kitSrc = (p) => fileURLToPath(new URL(`../../packages/ui-kit/${p}`, import.meta.url))
+
 export default defineConfig({
   plugins: [vue()],
   resolve: {
-    alias: {
-      // workspace 源码引用：ui-kit 改代码即时热更新（阶段 2 发布后换 npm 依赖）
-      '@mldong/jeeflow-ui': fileURLToPath(new URL('../../packages/ui-kit/src/index.ts', import.meta.url)),
-    },
+    alias: linkSrc
+      ? [
+          { find: /^@mldong\/jeeflow-ui$/, replacement: kitSrc('src/index.ts') },
+          { find: '@mldong/jeeflow-ui/dist/style.css', replacement: kitSrc('src/style.css') },
+        ]
+      : [],
   },
   server: {
     port: 5173,

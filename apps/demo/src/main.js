@@ -1,6 +1,7 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 import { createJeeflowUi, JeeflowUiKey } from '@mldong/jeeflow-ui'
+import '@mldong/jeeflow-ui/dist/style.css'
 
 // 演示用户（与四后端同一套 8 个具名用户）
 export const DEMO_USERS = [

@@ -11,7 +11,8 @@
 jeeflow-ui/
 ├── packages/ui-kit/     # @mldong/jeeflow-ui 组件包（数据层已完成，组件阶段 1 拆出）
 ├── apps/demo/           # 演示站（薄壳：多后端切换 + 演示数据）
-└── apps/embed/          # iframe 壳站点（阶段 3：token 注入 + postMessage + 白标）
+├── apps/embed/          # iframe 壳站点（阶段 3：token 注入 + postMessage + 白标）
+└── scripts/             # 发布形态冒烟 smoke-published.mjs（见「开发」节）
 ```
 
 ## 快速开始（ui-kit 数据层）
@@ -128,9 +129,15 @@ ui-kit **当前没有 i18n 机制**：组件文案全部硬编码中文，无语
 
 ```bash
 pnpm install
-pnpm dev          # 启动演示站（默认 :5173；端口占用时自动递增）
-pnpm build        # 构建全部（ui-kit 库模式 + demo）
+pnpm dev          # 先 build:kit 再起演示站（默认 :5173；端口占用时自动递增）
+pnpm build        # 构建全部（ui-kit 库模式 + demo + embed）
+pnpm build:demo   # = build:kit + demo 构建（不再假设 dist 已经存在）
 pnpm test         # kit 门禁（vitest + happy-dom，跑 packages/ui-kit/src/__tests__）
+pnpm smoke:published  # 发布形态冒烟：npm pack → 临时最小工程装 tarball → 按宿主口径断言四条解析路径
+                      # 前置是 dist 已建（build:kit）；只连 npm registry，不依赖任何 jeeflow 后端
+
+# 改 ui-kit 要即时热更新（把两枚壳的 @mldong/jeeflow-ui 指回源码）
+JEEFLOW_LINK_SRC=1 pnpm dev    # PowerShell：$env:JEEFLOW_LINK_SRC='1'; pnpm dev
 
 # 单仓门禁（发布前）
 cd packages/ui-kit && npx vitest run && npx vue-tsc --noEmit -p tsconfig.json && npm pack --dry-run
@@ -138,6 +145,10 @@ cd packages/ui-kit && npx vitest run && npx vue-tsc --noEmit -p tsconfig.json &&
 # embed iframe 壳（异栈系统接入样板）
 cd apps/embed && pnpm dev      # 默认 :5176；public/host.html 为宿主示例页
 ```
+
+**两枚壳默认按发布形态解析 `@mldong/jeeflow-ui`**：走 workspace 包的 `exports` → `packages/ui-kit/dist`，所以线上演示站与 npm 包是同一份产物；样式因此必须显式引一刀（`apps/*/src/main.js` 里的 `import '@mldong/jeeflow-ui/dist/style.css'`——库模式下 kit 的 CSS 被抽成独立文件，不再随 JS 注入）。只有 `JEEFLOW_LINK_SRC=1` 才把裸标识符指回 `packages/ui-kit/src/index.ts` 保 HMR，样式子路径同步映射到 `src/style.css`。
+
+**CI 门禁**：`.github/workflows/gate.yml` 在 push `master` / PR 上跑 `pnpm install --frozen-lockfile` → `pnpm test` → `pnpm build:kit` → `test -f packages/ui-kit/dist/style.css` → `pnpm build:demo` → `node scripts/smoke-published.mjs`。`release.yml` 侧 publish 作业同样带 `pnpm test` 与 `style.css` 断言（两处安装改 `--frozen-lockfile`），deploy 作业末尾对线上演示站做部署后冒烟：index 必须 200，且 HTML 里那枚 `/assets/*.js` 必须 200 且 >100 KB（防 `rm: true` 清空后没铺上产物而作业仍是绿的）。
 
 ## 阶段路线
 
@@ -171,7 +182,7 @@ cd apps/embed && pnpm dev      # 默认 :5176；public/host.html 为宿主示例
 npm view @mldong/jeeflow-ui version      # 或看 https://www.npmjs.com/package/@mldong/jeeflow-ui
 ```
 
-安装：`pnpm add @mldong/jeeflow-ui`（peerDeps 需 `vue ^3.4`）＋样式 `import '@mldong/jeeflow-ui/dist/style.css'`。本地联调仍可 clone 本仓 `pnpm install && pnpm dev`。
+安装：`pnpm add @mldong/jeeflow-ui`（peerDeps 两枚：`vue ^3.4` ＋ `mldong-flow-designer-dingtalk`——后者仅走设计器那一路才需要；枚举与精确钉版现读 `npm view @mldong/jeeflow-ui peerDependencies`）＋样式 `import '@mldong/jeeflow-ui/dist/style.css'`。本地联调仍可 clone 本仓 `pnpm install && pnpm dev`。
 
 ## 相关
 
