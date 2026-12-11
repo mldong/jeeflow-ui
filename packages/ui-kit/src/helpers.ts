@@ -509,6 +509,27 @@ export function rowInitiator(row: any): string {
   return String(row?.operator || '-')
 }
 
+/** 列表行发起人部门（instanceExt.u_deptName / ext.u_deptName） */
+export function rowDept(row: any): string {
+  for (const src of rowVarSources(row)) {
+    if (src.u_deptName) return String(src.u_deptName)
+  }
+  return '-'
+}
+
+/** 列表行发起人岗位（instanceExt.u_postName / ext.u_postName） */
+export function rowPost(row: any): string {
+  for (const src of rowVarSources(row)) {
+    if (src.u_postName) return String(src.u_postName)
+  }
+  return '-'
+}
+
+/** 列表行发起时间：任务行带 instanceCreateTime，缺省回落该行 createTime */
+export function rowInstanceTime(row: any): string | null {
+  return row?.instanceCreateTime || row?.createTime || null
+}
+
 export type FormSource = 'registered' | 'schema' | 'data' | 'unregistered' | 'none'
 
 /**

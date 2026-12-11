@@ -1,6 +1,6 @@
 <template>
   <div class="jf-page" data-testid="jf-apply-root">
-    <h2 class="jf-page-title"><JfIcon name="apply" :size="18" /> {{ tr('jf.apply.title') }}</h2>
+    <h2 v-if="showHeader" class="jf-page-title"><JfIcon name="apply" :size="18" /> {{ tr('jf.apply.title') }}</h2>
     <!-- listByType 分组卡片 -->
     <div v-if="loading" class="jf-loading">{{ tr('jf.apply.loading') }}</div>
     <template v-else>
@@ -36,6 +36,9 @@ import { toast } from '../toast'
 import type { ListByTypeItem } from '../types'
 
 defineOptions({ name: 'JfApplyListPage' })
+
+/** showHeader=false：宿主已有页头时隐藏组件自带的标题行 */
+withDefaults(defineProps<{ showHeader?: boolean }>(), { showHeader: true })
 
 const emit = defineEmits<{
   /** 发起成功后宿主跳转（默认建议"我发起的"） */

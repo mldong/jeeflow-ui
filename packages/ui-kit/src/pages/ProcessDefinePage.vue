@@ -1,7 +1,7 @@
 <template>
   <div class="jf-page" data-testid="jf-define-root">
-    <h2 class="jf-page-title">
-      <JfIcon name="define" :size="18" /> {{ tr('jf.define.title') }}
+    <h2 class="jf-page-title" :class="{ 'jf-page-title--bare': !showHeader }">
+      <JfIcon v-if="showHeader" name="define" :size="18" /> {{ showHeader ? tr('jf.define.title') : '' }}
       <input
         v-model="keyword"
         data-testid="jf-define-search" class="jf-input jf-page-search"
@@ -86,6 +86,9 @@ import { toast } from '../toast'
 import type { DefineRow, DefineDetail } from '../types'
 
 defineOptions({ name: 'JfProcessDefinePage' })
+
+/** showHeader=false：宿主已有页头时隐藏组件自带的标题行，搜索框保留 */
+withDefaults(defineProps<{ showHeader?: boolean }>(), { showHeader: true })
 
 const { api, can } = useJeeflowUi()
 const tr = useJfTranslate()

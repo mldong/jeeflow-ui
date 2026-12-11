@@ -151,6 +151,12 @@ createJeeflowUi({
 - 已知 residual（不参与翻译）：`api.ts` 的 3 条开发期错误文案；`JfLayout` 品牌名「jeeflow 流程中心」（Q-7）；`JfFlowViewer` 图例 3 枚（改插值会改变静态 vnode 属性顺序、破金样字节基线，是否重录待定）。
 - demo 站：`?locale=en-US` 或右上角「中/EN」切换（写 `localStorage.jeeflow_locale`）。注意 `?lang=` 是**后端栈**切换，与界面语言无关。
 
+### 页面组件与页头开关（嵌入 vben5 宿主）
+
+- 9 个页面组件都接受 **`:show-header="false"`**：隐藏组件自带的标题行（图标＋标题），搜索框/工具按钮保留。宿主已有自己的 `Page` 页头（如 mldong-vben5）时用它，避免标题重复。
+- 列表列与搜索参数对齐 vben5-wf：待办/已办搜索走 `m_t_LIKE_displayName`（任务节点名，输入框占位「搜索任务名…」）；我发起/抄送走 `m_pd_LIKE_displayName`＋`m_pd_LIKE_name`（流程名/流程编码两个输入框）。部门、岗位、发起时间取行的 `instanceExt.u_deptName / u_postName` 与 `instanceCreateTime`。
+- `m_` 前缀查询由引擎侧按白名单过滤：**不被识别的键会被静默丢弃（不报错、返回未过滤全集）**。旧版组件传的 `m_LIKE_processDefineDisplayName` 在任务/实例列表上均不生效，升级后改传上面两组键。
+
 ## 开发
 
 ```bash

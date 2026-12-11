@@ -145,8 +145,12 @@ const TASK_ROWS = [
     operator: 'u2',
     formKey: 'leaveForm',
     createTime: T.created,
+    instanceCreateTime: '2026-12-09 09:10:00',
     processDefineDisplayName: '请假申请',
-    instanceExt: { f_reason: '家中有事', f_days: 3 },
+    instanceExt: {
+      f_reason: '家中有事', f_days: 3,
+      u_realName: '张三', u_deptName: '研发部', u_postName: '工程师', autoGenTitle: '张三的请假申请',
+    },
   },
   {
     id: 't2',
@@ -157,6 +161,7 @@ const TASK_ROWS = [
     operator: 'u3',
     formKey: '',
     createTime: T.updated,
+    instanceCreateTime: '2026-12-10 13:40:00',
     processDefineDisplayName: '出差申请',
     instanceExt: {},
   },
@@ -169,7 +174,10 @@ const INSTANCE_ROWS: InstanceRow[] = [
     state: 10,
     businessNo: 'BV-2026-0001',
     operator: 'u1',
-    ext: { f_reason: '家中有事' },
+    ext: {
+      f_reason: '家中有事',
+      u_realName: '张三', u_deptName: '研发部', u_postName: '工程师', autoGenTitle: '张三的请假申请',
+    },
     displayName: '请假申请',
     processDefineDisplayName: '请假申请',
     createTime: T.created,

@@ -1,7 +1,7 @@
 <template>
   <div class="jf-page" data-testid="jf-todo-root">
-    <h2 class="jf-page-title">
-      <JfIcon name="todo" :size="18" /> {{ tr('jf.todo.title') }}
+    <h2 class="jf-page-title" :class="{ 'jf-page-title--bare': !showHeader }">
+      <JfIcon v-if="showHeader" name="todo" :size="18" /> {{ showHeader ? tr('jf.todo.title') : '' }}
       <input
         v-model="keyword"
         data-testid="jf-todo-search" class="jf-input jf-page-search"
@@ -13,7 +13,7 @@
     <template v-else>
       <table v-if="rows.length" class="jf-table" data-testid="jf-todo-table">
         <thead>
-          <tr><th>{{ tr('jf.todo.col.process') }}</th><th>{{ tr('jf.todo.col.task') }}</th><th>{{ tr('jf.todo.col.title') }}</th><th>{{ tr('jf.todo.col.initiator') }}</th><th>{{ tr('jf.todo.col.form') }}</th><th>{{ tr('jf.todo.col.time') }}</th><th>{{ tr('jf.todo.col.actions') }}</th></tr>
+          <tr><th>{{ tr('jf.todo.col.process') }}</th><th>{{ tr('jf.todo.col.task') }}</th><th>{{ tr('jf.todo.col.title') }}</th><th>{{ tr('jf.todo.col.initiator') }}</th><th>{{ tr('jf.todo.col.dept') }}</th><th>{{ tr('jf.todo.col.post') }}</th><th>{{ tr('jf.todo.col.form') }}</th><th>{{ tr('jf.todo.col.time') }}</th><th>{{ tr('jf.todo.col.actions') }}</th></tr>
         </thead>
         <tbody>
           <tr v-for="t in rows" :key="t.id" :data-testid="`jf-todo-row-${t.id}`" :class="{ 'jf-row-flash': highlight === t.id }">
@@ -21,8 +21,10 @@
             <td><strong>{{ t.displayName }}</strong></td>
             <td>{{ rowTitle(t) }}</td>
             <td class="jf-muted">{{ rowInitiator(t) }}</td>
+            <td class="jf-muted">{{ rowDept(t) }}</td>
+            <td class="jf-muted">{{ rowPost(t) }}</td>
             <td class="jf-muted" :data-testid="`jf-todo-cell-form-${t.id}`">{{ formLabel(t.formKey) }}</td>
-            <td class="jf-muted">{{ fmtTime(t.createTime, true) }}</td>
+            <td class="jf-muted">{{ fmtTime(rowInstanceTime(t), true) }}</td>
             <td>
               <div class="jf-btn-row">
                 <button v-if="can(['wf:processTask:execute'])" class="jf-btn jf-btn--primary jf-btn--sm" :data-testid="`jf-todo-row-execute-${t.id}`" @click="openApprove(t.id)">{{ tr('jf.todo.row.execute') }}</button>
@@ -55,11 +57,14 @@ import JfIcon from '../ui/JfIcon.vue'
 import ApproveDrawer from '../drawers/ApproveDrawer.vue'
 import InstanceDetailDrawer from '../drawers/InstanceDetailDrawer.vue'
 import { useJeeflowUi, useJfTranslate } from '../provider'
-import { fmtTime, rowTitle, rowInitiator } from '../helpers'
+import { fmtTime, rowTitle, rowInitiator, rowDept, rowPost, rowInstanceTime } from '../helpers'
 import { toast } from '../toast'
 import type { TaskRow } from '../types'
 
 defineOptions({ name: 'JfTodoPage' })
+
+/** showHeader=false：宿主（如 vben5 Page）已有页头时隐藏组件自带的标题行，搜索框保留 */
+withDefaults(defineProps<{ showHeader?: boolean }>(), { showHeader: true })
 
 const { api, getForm, can } = useJeeflowUi()
 const tr = useJfTranslate()
@@ -90,7 +95,7 @@ async function reload() {
     const r = await api.processTask.todoList({
       pageNum: pageNum.value, pageSize,
       ...(keyword.value.trim()
-        ? { m_LIKE_processDefineDisplayName: keyword.value.trim() } : {}),
+        ? { m_t_LIKE_displayName: keyword.value.trim() } : {}),
     })
     rows.value = r.rows
     recordCount.value = r.recordCount

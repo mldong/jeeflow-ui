@@ -1,9 +1,9 @@
 {
   "sourceCommit": "c50a3813af1dce63daf0d2478719e8c90dae00d7",
-  "sealedBy": "i18n Wave 0 pre-baseline；Wave1 迁移后仅重签 vueTree（22 枚 html 逐字节未变，渲染等价）",
+  "sealedBy": "i18n Wave 0 pre-baseline；Wave1 迁移后仅重签 vueTree；2026-12-11 页头开关＋列表字段对齐 vben5-wf 后重录 4 枚（todo/done/mine/cc）",
   "harness": "createJeeflowUi(cfg) + app.provide(JeeflowUiKey, ctx); cfg carries NO i18n key; stubs.teleport=true",
   "vueCount": 22,
-  "vueTree": "2141dbde3a4f0aad946ad71edde9599b36042be5bd286690f32980dba1d59aca",
+  "vueTree": "414c98bf317a32f2a0ae68c508e22bdd28d6f842242ed5422e0f3a557b4c4514",
   "files": {
     "pages__ApplyListPage": {
       "source": "src/pages/ApplyListPage.vue",
@@ -12,18 +12,18 @@
     },
     "pages__CcListPage": {
       "source": "src/pages/CcListPage.vue",
-      "sha256": "a387213c22fc980dd73764844996404ee591aaf16562216a7ca29318b761a609",
-      "bytes": 2438
+      "sha256": "c51e702660fdd94233ed0b03664afc6cdd7276dd03390ca367a232b01d4a9083",
+      "bytes": 2867
     },
     "pages__DonePage": {
       "source": "src/pages/DonePage.vue",
-      "sha256": "002249b3b57361decc67378e9c6c8fb21afb6999fa03bbf4701fabfe49ef4001",
-      "bytes": 4538
+      "sha256": "188dbd369bb219570760bd621b7646d5893fc8f2c07b2f37f815cbcfcabd3dbd",
+      "bytes": 5239
     },
     "pages__MyInstancePage": {
       "source": "src/pages/MyInstancePage.vue",
-      "sha256": "7f1e3b9bcda62ac228e7f50b40cac9b0a981a79eb6aad5e914157f8a9f9cbe14",
-      "bytes": 2897
+      "sha256": "1da6b957d5a9836405abe2d6178aba0a87833ba05b132f74d0b306ca8d4788f7",
+      "bytes": 3368
     },
     "pages__ProcessDefinePage": {
       "source": "src/pages/ProcessDefinePage.vue",
@@ -42,8 +42,8 @@
     },
     "pages__TodoPage": {
       "source": "src/pages/TodoPage.vue",
-      "sha256": "c06844754c02349934721276bfbfb191195de7120ee0ed81bf7b6d8918adb9f6",
-      "bytes": 3329
+      "sha256": "1102d06cbc8994b86c93fc031fbd29881722a7e6d9d522de45218844cf40b892",
+      "bytes": 3682
     },
     "pages__WorkbenchPage": {
       "source": "src/pages/WorkbenchPage.vue",

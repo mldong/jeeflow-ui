@@ -36,6 +36,8 @@
   display: flex; align-items: center; gap: 12px;
   font-size: 18px; font-weight: 600; margin: 0 0 16px; color: var(--jf-text, #1f1f1f);
 }
+/* showHeader=false：标题行只剩搜索/工具按钮，收掉标题的间距 */
+.jf-page-title--bare { margin-bottom: 12px; }
 .jf-group-title { font-size: 15px; font-weight: 600; color: #666; margin: 18px 0 10px; }
 .jf-card-group { margin-bottom: 8px; }
 .jf-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }

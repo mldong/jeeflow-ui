@@ -1,23 +1,31 @@
 <template>
   <div class="jf-page" data-testid="jf-mine-root">
-    <h2 class="jf-page-title">
-      <JfIcon name="mine" :size="18" /> {{ tr('jf.mine.title') }}
+    <h2 class="jf-page-title" :class="{ 'jf-page-title--bare': !showHeader }">
+      <JfIcon v-if="showHeader" name="mine" :size="18" /> {{ showHeader ? tr('jf.mine.title') : '' }}
       <input
         v-model="keyword"
         data-testid="jf-mine-search" class="jf-input jf-page-search"
         :placeholder="tr('jf.mine.search.placeholder')"
         @keyup.enter="goSearch"
       />
+      <input
+        v-model="keywordCode"
+        data-testid="jf-mine-search-code" class="jf-input jf-page-search"
+        :placeholder="tr('jf.mine.search.codePlaceholder')"
+        @keyup.enter="goSearch"
+      />
     </h2>
     <div v-if="loading" class="jf-loading">{{ tr('jf.mine.loading') }}</div>
     <template v-else>
       <table v-if="rows.length" class="jf-table" data-testid="jf-mine-table">
-        <thead><tr><th>ID</th><th>{{ tr('jf.mine.col.process') }}</th><th>{{ tr('jf.mine.col.title') }}</th><th>{{ tr('jf.mine.col.state') }}</th><th>{{ tr('jf.mine.col.time') }}</th><th>{{ tr('jf.mine.col.actions') }}</th></tr></thead>
+        <thead><tr><th>ID</th><th>{{ tr('jf.mine.col.process') }}</th><th>{{ tr('jf.mine.col.title') }}</th><th>{{ tr('jf.mine.col.dept') }}</th><th>{{ tr('jf.mine.col.post') }}</th><th>{{ tr('jf.mine.col.state') }}</th><th>{{ tr('jf.mine.col.time') }}</th><th>{{ tr('jf.mine.col.actions') }}</th></tr></thead>
         <tbody>
           <tr v-for="i in rows" :key="i.id" :data-testid="`jf-mine-row-${i.id}`">
             <td class="jf-muted">{{ i.id }}</td>
             <td>{{ i.displayName || i.processDefineDisplayName }}</td>
             <td>{{ rowTitle(i) }}</td>
+            <td class="jf-muted">{{ rowDept(i) }}</td>
+            <td class="jf-muted">{{ rowPost(i) }}</td>
             <td><JfBadge :type="stateBadgeType(i.state)">{{ stateLabel(i.state, tr) }}</JfBadge></td>
             <td class="jf-muted">{{ fmtTime(i.createTime, true) }}</td>
             <td>
@@ -48,11 +56,14 @@ import JfBadge from '../ui/JfBadge.vue'
 import JfIcon from '../ui/JfIcon.vue'
 import InstanceDetailDrawer from '../drawers/InstanceDetailDrawer.vue'
 import { useJeeflowUi, useJfTranslate } from '../provider'
-import { fmtTime, stateLabel, stateBadgeType, rowTitle } from '../helpers'
+import { fmtTime, stateLabel, stateBadgeType, rowTitle, rowDept, rowPost } from '../helpers'
 import { toast } from '../toast'
 import type { InstanceRow } from '../types'
 
 defineOptions({ name: 'JfMyInstancePage' })
+
+/** showHeader=false：宿主已有页头时隐藏组件自带的标题行，搜索框保留 */
+withDefaults(defineProps<{ showHeader?: boolean }>(), { showHeader: true })
 
 const { api, can } = useJeeflowUi()
 const tr = useJfTranslate()
@@ -64,6 +75,7 @@ const pageSize = 10
 const recordCount = ref(0)
 const totalPage = ref(0)
 const keyword = ref('')
+const keywordCode = ref('')
 
 const detailVisible = ref(false)
 const detailInstanceId = ref<string | null>(null)
@@ -74,7 +86,9 @@ async function reload() {
     const r = await api.processInstance.page({
       pageNum: pageNum.value, pageSize,
       ...(keyword.value.trim()
-        ? { m_LIKE_processDefineDisplayName: keyword.value.trim() } : {}),
+        ? { m_pd_LIKE_displayName: keyword.value.trim() } : {}),
+      ...(keywordCode.value.trim()
+        ? { m_pd_LIKE_name: keywordCode.value.trim() } : {}),
     })
     rows.value = r.rows
     recordCount.value = r.recordCount

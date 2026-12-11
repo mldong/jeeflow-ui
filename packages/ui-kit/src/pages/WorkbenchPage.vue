@@ -1,6 +1,6 @@
 <template>
   <div class="jf-page jf-workbench" data-testid="jf-workbench-root">
-    <h2 class="jf-page-title"><JfIcon name="home" :size="18" /> {{ tr('jf.workbench.title') }}</h2>
+    <h2 v-if="showHeader" class="jf-page-title"><JfIcon name="home" :size="18" /> {{ tr('jf.workbench.title') }}</h2>
 
     <!-- 统计卡片（四端门面口径：分页 recordCount，无额外端点依赖） -->
     <div class="wb-cards">
@@ -119,6 +119,9 @@ import { fmtTime } from '../helpers'
 import type { TaskRow, StatsOverview, StatsTrendRow, StatsGroupRow } from '../types'
 
 defineOptions({ name: 'JfWorkbenchPage' })
+
+/** showHeader=false：宿主已有页头时隐藏组件自带的标题行 */
+withDefaults(defineProps<{ showHeader?: boolean }>(), { showHeader: true })
 
 const emit = defineEmits<{
   /** 卡片点击 → 宿主切换菜单（todo/done/mine/cc） */

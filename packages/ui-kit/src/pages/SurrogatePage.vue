@@ -1,7 +1,7 @@
 <template>
   <div class="jf-page" data-testid="jf-surrogate-root">
-    <h2 class="jf-page-title">
-      <JfIcon name="surrogate" :size="18" /> {{ tr('jf.surrogate.title') }}
+    <h2 class="jf-page-title" :class="{ 'jf-page-title--bare': !showHeader }">
+      <JfIcon v-if="showHeader" name="surrogate" :size="18" /> {{ showHeader ? tr('jf.surrogate.title') : '' }}
       <button v-if="can(['wf:processSurrogate:save'])" class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-surrogate-btn-new" @click="openForm()">{{ tr('jf.surrogate.btn.new') }}</button>
     </h2>
     <div v-if="loading" class="jf-loading">{{ tr('jf.surrogate.loading') }}</div>
@@ -81,6 +81,9 @@ import { toast } from '../toast'
 import type { SurrogateRow } from '../types'
 
 defineOptions({ name: 'JfSurrogatePage' })
+
+/** showHeader=false：宿主已有页头时隐藏组件自带的标题行，新建按钮保留 */
+withDefaults(defineProps<{ showHeader?: boolean }>(), { showHeader: true })
 
 const { api, can } = useJeeflowUi()
 const tr = useJfTranslate()

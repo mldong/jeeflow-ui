@@ -1,7 +1,7 @@
 <template>
   <div class="jf-page" data-testid="jf-done-root">
-    <h2 class="jf-page-title">
-      <JfIcon name="done" :size="18" /> {{ tr('jf.done.title') }}
+    <h2 class="jf-page-title" :class="{ 'jf-page-title--bare': !showHeader }">
+      <JfIcon v-if="showHeader" name="done" :size="18" /> {{ showHeader ? tr('jf.done.title') : '' }}
       <input
         v-model="keyword"
         data-testid="jf-done-search" class="jf-input jf-page-search"
@@ -12,14 +12,17 @@
     <div v-if="loading" class="jf-loading">{{ tr('jf.done.loading') }}</div>
     <template v-else>
       <table v-if="rows.length" class="jf-table" data-testid="jf-done-table">
-        <thead><tr><th>{{ tr('jf.done.col.process') }}</th><th>{{ tr('jf.done.col.task') }}</th><th>{{ tr('jf.done.col.title') }}</th><th>{{ tr('jf.done.col.initiator') }}</th><th>{{ tr('jf.done.col.state') }}</th><th>{{ tr('jf.done.col.finishTime') }}</th><th>{{ tr('jf.done.col.action') }}</th></tr></thead>
+        <thead><tr><th>{{ tr('jf.done.col.process') }}</th><th>{{ tr('jf.done.col.task') }}</th><th>{{ tr('jf.done.col.title') }}</th><th>{{ tr('jf.done.col.initiator') }}</th><th>{{ tr('jf.done.col.dept') }}</th><th>{{ tr('jf.done.col.post') }}</th><th>{{ tr('jf.done.col.state') }}</th><th>{{ tr('jf.done.col.initiateTime') }}</th><th>{{ tr('jf.done.col.finishTime') }}</th><th>{{ tr('jf.done.col.action') }}</th></tr></thead>
         <tbody>
           <tr v-for="t in rows" :key="t.id" :data-testid="`jf-done-row-${t.id}`">
             <td>{{ t.processDefineDisplayName || '-' }}</td>
             <td><strong>{{ t.displayName }}</strong></td>
             <td>{{ rowTitle(t) }}</td>
             <td class="jf-muted">{{ rowInitiator(t) }}</td>
+            <td class="jf-muted">{{ rowDept(t) }}</td>
+            <td class="jf-muted">{{ rowPost(t) }}</td>
             <td><JfBadge :type="taskStateBadgeType(t.taskState)">{{ taskStateLabel(t.taskState, tr) }}</JfBadge></td>
+            <td class="jf-muted">{{ fmtTime(rowInstanceTime(t), true) }}</td>
             <td class="jf-muted">{{ fmtTime(t.finishTime || t.createTime, true) }}</td>
             <td>
               <div class="jf-btn-row">
@@ -54,11 +57,14 @@ import JfIcon from '../ui/JfIcon.vue'
 import InstanceDetailDrawer from '../drawers/InstanceDetailDrawer.vue'
 import ApproveDrawer from '../drawers/ApproveDrawer.vue'
 import { useJeeflowUi, useJfTranslate } from '../provider'
-import { fmtTime, taskStateLabel, taskStateBadgeType, rowTitle, rowInitiator } from '../helpers'
+import { fmtTime, taskStateLabel, taskStateBadgeType, rowTitle, rowInitiator, rowDept, rowPost, rowInstanceTime } from '../helpers'
 import { toast } from '../toast'
 import type { TaskRow } from '../types'
 
 defineOptions({ name: 'JfDonePage' })
+
+/** showHeader=false：宿主已有页头时隐藏组件自带的标题行，搜索框保留 */
+withDefaults(defineProps<{ showHeader?: boolean }>(), { showHeader: true })
 
 const { api, can } = useJeeflowUi()
 const tr = useJfTranslate()
@@ -106,7 +112,7 @@ async function reload() {
     const r = await api.processTask.doneList({
       pageNum: pageNum.value, pageSize,
       ...(keyword.value.trim()
-        ? { m_LIKE_processDefineDisplayName: keyword.value.trim() } : {}),
+        ? { m_t_LIKE_displayName: keyword.value.trim() } : {}),
     })
     rows.value = r.rows
     recordCount.value = r.recordCount
