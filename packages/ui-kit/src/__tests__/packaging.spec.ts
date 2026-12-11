@@ -1,7 +1,8 @@
 /**
  * 发布面契约：包元数据不许夹测试产物、样式出口路径必须真存在、门面计数不许漂回文档。
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
+import { basename } from 'node:path'
 import { URL as NodeURL, fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { createJeeflowUi } from '../provider'
@@ -88,6 +89,62 @@ describe('发布面 / 口径契约', () => {
     expect([...actions]).not.toContain('processDesign/listByTypeAsArray')
   })
 
+  it('门面消费口径与 api.ts 头注同代（静态源码，不跑网络）：48 方法 / 47 action / 40 已消费 + 8 枚未消费清单逐项相等', () => {
+    const apiText = readFileSync(`${SRC}api.ts`, 'utf8')
+
+    // 定义面：走查 api 对象字面量——命名空间 4 空格 `ns: {`，方法 6 空格 `name: (` / `name: async ((`
+    const defined: string[] = []
+    let ns: string | null = null
+    for (const line of apiText.split(/\r?\n/)) {
+      const open = line.match(/^    (process[A-Za-z]+): \{/)
+      if (open) { ns = open[1]; continue }
+      if (ns && /^    \},/.test(line)) { ns = null; continue }
+      const m = ns && line.match(/^      ([A-Za-z]\w*):\s*(?:async\s*)?\(/)
+      if (m) defined.push(`${ns}.${m[1]}`)
+    }
+    // action 面：flow('ns/method') 实参字面量去重（listByTypeAsArray 复用 listByType，不另发请求）
+    const actions = new Set([...apiText.matchAll(/'(process[A-Za-z]+\/[^']+)'/g)].map((m) => m[1]))
+
+    // 消费面：src/** 组件里 `api.ns.method(` 调用点。排除定义文件 api.ts——其内部
+    // api.processDesign.listByType() 是 listByTypeAsArray 的委派、不是消费；本包无解构 ns 后调用点
+    const consumed = new Set<string>()
+    for (const f of walk(SRC)) {
+      if (!/\.(vue|ts)$/.test(f) || basename(f) === 'api.ts') continue
+      for (const m of readFileSync(f, 'utf8').matchAll(/\bapi\.(process[A-Za-z]+)\.([A-Za-z]\w*)\s*\(/g)) {
+        consumed.add(`${m[1]}.${m[2]}`)
+      }
+    }
+    const definedSet = new Set(defined)
+    expect(defined, '门面方法出现重名（缩进走查异常）').toHaveLength(definedSet.size)
+    expect([...consumed].filter((c) => !definedSet.has(c)), '组件调用点引用了门面未定义的方法').toEqual([])
+    const unconsumed = defined.filter((d) => !consumed.has(d)).sort()
+
+    expect(defined, '门面方法总数').toHaveLength(48)
+    expect(actions.size, '不同 action URL 数').toBe(47)
+    expect(consumed.size, '已消费方法数').toBe(40)
+    expect(unconsumed, '未消费方法数').toHaveLength(8)
+
+    // 头注＝事实：把 api.ts 注释登记的计数与清单跟实测逐项对齐。组件消费面一漂，注释即谎言——本用例当场红
+    const prose = apiText.split(/\r?\n/).filter((l) => /^\s*\*/.test(l)).map((l) => l.replace(/^\s*\*+/, '')).join('').replace(/\s+/g, '')
+    const nums = prose.match(/现定义(\d+)个方法、对应(\d+)个不同actionURL.*其中(\d+)个已被本包组件消费，余下(\d+)个/)
+    expect(nums, 'api.ts 头注没解析到「现定义 N 个方法…其中 M 个已消费」计数口径').not.toBeNull()
+    expect(nums!.slice(1).map(Number), 'api.ts 头注计数与源码实测不符').toEqual([48, 47, 40, 8])
+    const listed = prose.match(/留给宿主的出口（([^）]+)）/)?.[1] ?? ''
+    expect(listed, 'api.ts 头注没解析到未消费清单（出口（…）段）').not.toBe('')
+    // 注释混用简写（task.xxx / 裸名 deploy）：归一到 ns.method 再逐项比。裸名须唯一映射到一个未消费方法，
+    // 否则红——逼作者在同名跨命名空间（如 deploy 有 processDefine/processDesign 两枚）时写全名
+    const resolved = listed.split('/')
+      .map((tok) => tok.trim().replace(/^task\./, 'processTask.'))
+      .map((tok) => {
+        if (tok.includes('.')) return tok
+        const c = unconsumed.filter((u) => u.endsWith(`.${tok}`))
+        expect(c, `头注裸名 "${tok}" 无法唯一映射到未消费方法`).toHaveLength(1)
+        return c[0]
+      })
+      .sort()
+    expect(resolved, 'api.ts 头注登记的未消费清单与实测逐项不等').toEqual(unconsumed)
+  })
+
   it('权限码清单与源码同代：README 枚举的三段码＝组件实际查询的那几枚', () => {
     const readme = readFileSync(`${fileURLToPath(new NodeURL('../../../../', import.meta.url))}README.md`, 'utf8')
     const section = readme.split('### 权限码清单')[1]?.split('\n### ')[0] ?? ''
@@ -120,12 +177,27 @@ describe('发布面 / 口径契约', () => {
     expect([...queried].filter((c) => !/^wf:[A-Za-z]+:[A-Za-z]+$/.test(c))).toEqual([])
   })
 
-  it('readonly config 是类型面契约：JeeflowUiContext 的 config 成员声明了 readonly', () => {
+  it('readonly 是类型面契约：JeeflowUiContext 的 api 与 config 两枚成员都声明了 readonly', () => {
     const provider = readFileSync(`${SRC}provider.ts`, 'utf8')
     const iface = provider.match(/\binterface\s+JeeflowUiContext\s*\{[\s\S]*?\n\}/)?.[0] ?? ''
     expect(iface, 'provider.ts 里没解析到 JeeflowUiContext 声明').not.toBe('')
-    // 删掉 readonly 时 44 条用例全绿（防写靠运行期抛 TypeError），故在源码层钉住这条声明
+    // 删掉 readonly 时用例全绿（防写靠运行期抛 TypeError），故在源码层钉住这两条声明。
+    // api 与 config 同为只读稳定壳（写侧当场抛 TypeError，见 api-shell.spec）——类型面不能只写 config。
     expect(iface.match(/\n\s*readonly\s+config\s*:/), 'JeeflowUiContext.config 丢了 readonly').not.toBeNull()
+    expect(iface.match(/\n\s*readonly\s+api\s*:/), 'JeeflowUiContext.api 丢了 readonly（运行面已是拒写壳，类型面必须对齐）').not.toBeNull()
+  })
+
+  const distFile = `${KIT_ROOT}dist/provider.d.ts`
+  // dist 由 build:kit 产出、且不入库（gitignore）⇒ 只有"Build ui-kit 排在 Test ui-kit 之前"的腿才真跑到：
+  // gate.yml 的 gate 与 release.yml 的 publish 现都已这样排，门禁机与发版机必然执行本断言。
+  // 只跑 pnpm test 的场合（本地 fresh clone）用 skipIf 让本条在报告里显式成 skipped，
+  // 不再静默 return——上一轮教训正是"源码写了、发射面没验"，而 ✓ passed 让人以为验过了。
+  it.skipIf(!existsSync(distFile))('发射面同真：dist/provider.d.ts 的 JeeflowUiContext 里 api 与 config 都带 readonly（需先 pnpm build:kit）', () => {
+    const emitted = readFileSync(distFile, 'utf8')
+    const iface = emitted.match(/\binterface\s+JeeflowUiContext\s*\{[\s\S]*?\n\}/)?.[0] ?? ''
+    expect(iface, 'dist/provider.d.ts 里没解析到 JeeflowUiContext——build 是否漏出该声明').not.toBe('')
+    expect(iface.match(/\n\s*readonly\s+config\s*:/), '发射面丢了 readonly config').not.toBeNull()
+    expect(iface.match(/\n\s*readonly\s+api\s*:/), '发射面丢了 readonly api（源码写了但没落到 .d.ts）').not.toBeNull()
   })
 
   it('主题 token 的层叠面：866b918 补的三枚走 :where(:root)，原有 14 枚留在 :root', () => {

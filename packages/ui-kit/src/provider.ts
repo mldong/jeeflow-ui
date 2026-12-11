@@ -43,7 +43,8 @@ export type { JeeflowPermissionMode }
 export interface JeeflowUiProviderConfig extends JeeflowApiConfig {}
 
 export interface JeeflowUiContext {
-  api: JeeflowApi
+  /** 只读门面壳引用：注入走 config 的 fetchImpl / onRequest，写 api 成员当场抛 TypeError（见 createStableApi） */
+  readonly api: JeeflowApi
   can: JeeflowCan
   registerForm: FormRegistry['register']
   getForm: FormRegistry['get']
