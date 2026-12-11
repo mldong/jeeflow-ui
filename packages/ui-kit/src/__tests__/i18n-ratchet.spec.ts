@@ -236,7 +236,11 @@ const actuals = walkScanned(SRC)
 
 const REPORT = process.env.JEEFLOW_RATCHET_REPORT === '1'
 
-/** Wave 0 上报的全树硬编码中文基线——标题、失败消息、断言值共用这一处，避免反证时三者互相矛盾 */
+/**
+ * Wave 0 上报的全树硬编码中文基线。这是**上界**，不是等值：迁移只会让它变小，
+ * 若写成 `total === 基线`，文案真迁完的那一刻唯一的消红方式是下调这个常量——
+ * 正是"要靠改断言才能变绿"的形状（P1）。预算表合计仍必须等于实算（budgeted === total）。
+ */
 const WAVE0_BASELINE = 449
 
 describe('硬编码中文棘轮（预算只降不升）', () => {
@@ -285,12 +289,12 @@ describe('硬编码中文棘轮（预算只降不升）', () => {
     }
   })
 
-  it(`基线自证：口径没漏计（预算表总额＝实算总额＝Wave 0 上报的 ${WAVE0_BASELINE}）`, () => {
+  it(`基线自证：实算不超过 Wave 0 上界 ${WAVE0_BASELINE}，且预算表总额＝实算总额`, () => {
     const total = actuals.reduce((s, a) => s + a.n, 0)
     const budgeted = [...budgetOf.values()].reduce((s, b) => s + b.n, 0)
-    expect(total, `全树实算 ${total} 处与上报基线 ${WAVE0_BASELINE} 不符——计数口径被改动过`).toBe(WAVE0_BASELINE)
-    expect(budgeted, `预算表合计 ${budgeted} 与实算 ${total} 不符（Wave 0 封版时两数必须相等）`).toBe(total)
-    expect(actuals.filter((a) => a.n > 0).length, '含中文的源文件件数漂了').toBe(22)
+    expect(total, `全树实算 ${total} 处超过 Wave 0 上界 ${WAVE0_BASELINE}——新增了硬编码中文`).toBeLessThanOrEqual(WAVE0_BASELINE)
+    expect(budgeted, `预算表合计 ${budgeted} 与实算 ${total} 不符（迁移后须同步下调分片预算，不许只改基线）`).toBe(total)
+    expect(actuals.filter((a) => a.n > 0).length, '含中文的源文件件数超过 Wave 0 的 22 件').toBeLessThanOrEqual(22)
     if (REPORT) {
       console.log('[ratchet] 逐文件实际值 / 预算：\n' + actuals
         .map((a) => `  ${String(a.n).padStart(3)}  ${(budgetOf.get(a.rel)?.n ?? '-').toString().padStart(3)}  ${a.rel}`)

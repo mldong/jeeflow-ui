@@ -20,7 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # 金样对账要验 manifest.sourceCommit 是 HEAD 祖先，浅克隆里查不到 ⇒ 全量历史。
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
         with:
           version: 9
@@ -43,7 +46,16 @@ jobs:
         run: pnpm test
       - name: Assert style.css shipped
         run: test -f packages/ui-kit/dist/style.css
+      # kit 已在上一步构建；build:demo 会再建一遍 kit（P2），CI 里只建 demo 本体。
       - name: Build demo (发布形态，无源码别名)
-        run: pnpm build:demo
+        run: pnpm --filter @jeeflow/demo build
+      # 只断言 dist/style.css 存在抓不到"main.js 少了样式 import"：build 仍绿、线上白屏。
+      - name: Assert demo bundles kit stylesheet
+        run: node scripts/check-demo-dist.mjs apps/demo/dist demo
+      # README 宣称 pnpm build 构建三件，CI 也必须真建 embed（B3）。
+      - name: Build embed
+        run: pnpm --filter @jeeflow/embed build
+      - name: Assert embed bundles kit stylesheet
+        run: node scripts/check-demo-dist.mjs apps/embed/dist embed
       - name: Smoke the packed tarball as an external host would
         run: node scripts/smoke-published.mjs

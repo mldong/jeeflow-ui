@@ -4,6 +4,14 @@ on:
     tags: ['v*.*.*']
   workflow_dispatch:
 
+# 连打两枚 tag 时不让两次 deploy 交叠（后一次的 Post-deploy smoke 会验到前一次的产物）。
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     name: Build demo frontend
@@ -21,6 +29,9 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build demo
         run: pnpm build:demo
+      # 产物级样式断言：壳少了样式 import 时 build 仍绿，部署出去就是白屏。
+      - name: Assert demo bundles kit stylesheet
+        run: node scripts/check-demo-dist.mjs apps/demo/dist demo
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -79,6 +90,18 @@ jobs:
             echo "asset $asset http=$jcode bytes=$jsize"
             if [ "$jcode" != "200" ]; then echo "FAIL asset $asset: http=$jcode"; exit 1; fi
             if [ "$jsize" -le 100000 ]; then echo "FAIL asset $asset: bytes=$jsize <=100000（疑似被 rm 清走后没铺上产物）"; exit 1; fi
+            css="$(grep -oE "/assets/[A-Za-z0-9._-]+\.css" "$idx" | head -n1)"
+            if [ -z "$css" ]; then echo "FAIL index: HTML 里没有 /assets/*.css 引用（样式 import 丢了）"; head -c 400 "$idx"; exit 1; fi
+            cssf="$(mktemp)"
+            if ! ccode="$(curl -sS --max-time 20 -o "$cssf" -w "%{http_code}" "$base$css")"; then
+              echo "FAIL css $css: 连接层失败（非产物断言），http=${ccode:-n/a} bytes=$(wc -c <"$cssf")"
+              exit 1
+            fi
+            csize="$(wc -c <"$cssf")"
+            echo "css $css http=$ccode bytes=$csize"
+            if [ "$ccode" != "200" ]; then echo "FAIL css $css: http=$ccode"; exit 1; fi
+            if [ "$csize" -le 10000 ]; then echo "FAIL css $css: bytes=$csize <=10000（kit 样式没铺上，线上会白屏）"; exit 1; fi
+            if ! grep -q -- "--jf-primary" "$cssf"; then echo "FAIL css $css: 没有 --jf-primary（kit 主题令牌缺失）"; exit 1; fi
             echo "post-deploy smoke OK"
           '
 
@@ -94,7 +117,10 @@ jobs:
       contents: read
       id-token: write
     steps:
+      # 金样对账要验 manifest.sourceCommit 是 HEAD 祖先，浅克隆里查不到 ⇒ 全量历史。
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
         with:
           version: 9

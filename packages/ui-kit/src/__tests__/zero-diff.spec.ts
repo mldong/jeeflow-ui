@@ -30,6 +30,7 @@
  * 这里刻意**不跳过** happy-dom 与真浏览器 toLocaleString 的差异问题——helpers.ts:55 的 short
  * 分支在 11 个渲染点被金样实际覆盖，跨 TZ 零漂移即证它进不了不确定面。
  */
+import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { URL as NodeURL, fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -57,6 +58,9 @@ interface Manifest {
 }
 
 const manifest = JSON.parse(readFileSync(`${GOLDEN}manifest.json`, 'utf8')) as Manifest
+
+/** 仓根：__tests__ → src → ui-kit → packages → 仓根 */
+const REPO_ROOT = fileURLToPath(new NodeURL('../../../../', import.meta.url))
 
 /** goldenVueTree 报的是 src/ 相对路径（与棘轮预算表同口径）；目标清单里的 source 带 src/ 前缀便于直接点开 */
 const VUE_SOURCES = goldenVueTree(SRC).files.map((f) => `src/${f}`)
@@ -116,6 +120,14 @@ describe('零差异金样（未注入 i18n 的宿主渲染面）', () => {
     const tree = goldenVueTree(SRC)
     expect(tree.digest, '金样与源树已分离——有 .vue 动过。先归因是 i18n 迁移还是误改，再决定退 manifest 还是退产物').toBe(manifest.vueTree)
     expect(manifest.sourceCommit).toMatch(/^[0-9a-f]{40}$/)
+  })
+
+  it('sourceCommit 与 git 对账：必须存在且是 HEAD 的祖先（不是只验格式）', () => {
+    const sha = manifest.sourceCommit
+    const git = (...args: string[]) =>
+      execFileSync('git', ['-C', REPO_ROOT, ...args], { stdio: 'pipe', encoding: 'utf8' })
+    expect(() => git('cat-file', '-e', `${sha}^{commit}`), 'sourceCommit 在 git 里不存在——manifest 被手改过？').not.toThrow()
+    expect(() => git('merge-base', '--is-ancestor', sha, 'HEAD'), 'sourceCommit 不是 HEAD 的祖先——金样锚在别的分支/伪造提交上').not.toThrow()
   })
 
   it('命题载体：金样宿主配置里不存在 i18n 键（也不许有同名近义键混进去）', () => {

@@ -148,7 +148,7 @@ cd apps/embed && pnpm dev      # 默认 :5176；public/host.html 为宿主示例
 
 **两枚壳默认按发布形态解析 `@mldong/jeeflow-ui`**：走 workspace 包的 `exports` → `packages/ui-kit/dist`，所以线上演示站与 npm 包是同一份产物；样式因此必须显式引一刀（`apps/*/src/main.js` 里的 `import '@mldong/jeeflow-ui/dist/style.css'`——库模式下 kit 的 CSS 被抽成独立文件，不再随 JS 注入）。只有 `JEEFLOW_LINK_SRC=1` 才把裸标识符指回 `packages/ui-kit/src/index.ts` 保 HMR，样式子路径同步映射到 `src/style.css`。
 
-**CI 门禁**：`.github/workflows/gate.yml` 在 push `master` / PR 上跑 `pnpm install --frozen-lockfile` → `pnpm test` → `pnpm build:kit` → `test -f packages/ui-kit/dist/style.css` → `pnpm build:demo` → `node scripts/smoke-published.mjs`。`release.yml` 侧 publish 作业同样带 `pnpm test` 与 `style.css` 断言（两处安装改 `--frozen-lockfile`），deploy 作业末尾对线上演示站做部署后冒烟：index 必须 200，且 HTML 里那枚 `/assets/*.js` 必须 200 且 >100 KB（防 `rm: true` 清空后没铺上产物而作业仍是绿的）。
+**CI 门禁**：`.github/workflows/gate.yml` 在 push `master` / PR 上按序跑 `pnpm install --frozen-lockfile` → `pnpm build:kit` → `vue-tsc --noEmit`（含 `__tests__` 的裸面）→ `pnpm test` → `test -f packages/ui-kit/dist/style.css` → demo 构建（kit 已建，只建 demo 本体）→ `scripts/check-demo-dist.mjs`（产物里必须真有 kit 样式）→ embed 构建 + 同样的样式断言 → `node scripts/smoke-published.mjs`。`release.yml` 侧 publish 作业同样带 `pnpm test` 与 `style.css` 断言（两处安装改 `--frozen-lockfile`）；build 作业在打包前也跑 `check-demo-dist.mjs`；deploy 作业末尾对线上演示站做部署后冒烟：index 必须 200，HTML 里那枚 `/assets/*.js` 与 `/assets/*.css` 必须 200，JS >100 KB、CSS >10 KB 且含 `--jf-primary`（防 `rm: true` 清空后没铺上产物、或少了样式 import 而线上白屏，作业却仍是绿的）。
 
 ## 阶段路线
 
