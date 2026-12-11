@@ -16,13 +16,13 @@
  * </JeeflowUiProvider>
  * ```
  *
- * 提供：api（48 方法 / 47 action，口径见 api.ts 头注）/ can / adapters / registerForm。
+ * 提供：api（48 方法 / 47 action，口径见 api.ts 头注）/ can / adapters / registerForm / t（i18n 通道，见 src/i18n）。
  * config 与 api 都是只读的稳定壳引用：换配置请整体替换 :config 对象或调 update()，两侧写入当场抛 TypeError。
  * 要在请求层注入（测试替身 / header / body），走 JeeflowApiConfig 的 fetchImpl / onRequest，不要 patch 门面。
  * 未使用 Vue 的宿主可直接用 createJeeflowApi（api.ts）。
  */
 
-import { defineComponent, inject, provide, watch } from 'vue'
+import { defineComponent, inject, provide, shallowRef, watch } from 'vue'
 import type { PropType } from 'vue'
 import { createJeeflowApi, resolvePermission } from './api'
 import type { JeeflowApiConfig, JeeflowApi, JeeflowCan, JeeflowPermissionMode } from './api'
@@ -30,8 +30,11 @@ import { JeeflowUiKey, resolveAdapters } from './adapters'
 import type { JeeflowHostAdapters } from './adapters'
 import { createFormRegistry } from './form-registry'
 import type { FormRegistry } from './form-registry'
+import { resolveJeeflowMessage } from './i18n'
+import type { JeeflowI18nConfig, JeeflowI18nParams, JeeflowT, JeeflowTranslateFn } from './i18n'
 
 export { JeeflowUiKey }
+export type { JeeflowI18nConfig, JeeflowI18nParams, JeeflowT, JeeflowTranslateFn }
 
 /**
  * 未注入 hasPermission 时 can() 的缺省策略——定义在 api.ts（门面配置即可声明），此处转出
@@ -40,7 +43,10 @@ export { JeeflowUiKey }
 export type { JeeflowPermissionMode }
 
 /** Provider / createJeeflowUi 收的配置＝门面配置（含 permissionMode）；保留独立名字供宿主标注 */
-export interface JeeflowUiProviderConfig extends JeeflowApiConfig {}
+export interface JeeflowUiProviderConfig extends JeeflowApiConfig {
+  /** 译文注入面（见 src/i18n）：不给＝全链未命中、t 返回键本身，渲染面与 1.1.0 逐字节同 */
+  i18n?: JeeflowI18nConfig
+}
 
 export interface JeeflowUiContext {
   /** 只读门面壳引用：注入走 config 的 fetchImpl / onRequest，写 api 成员当场抛 TypeError（见 createStableApi） */
@@ -52,6 +58,12 @@ export interface JeeflowUiContext {
   readonly config: JeeflowUiProviderConfig
   /** 已解析（含顶层 listUsers 回退） */
   adapters: JeeflowHostAdapters
+  /**
+   * 译文解析（i18n 通道，回落链见 src/i18n/resolve.ts）。函数标识稳定：update() 前后同一引用，
+   * locale/译文变更走内部 shallowRef ⇒ 模板里 t('x') 的渲染 effect 追踪到它，换语言就地更新、
+   * 组件实例不重挂载（C5）。切换译文须换 config 对象（update / 换 :config），就地改 i18n 字段不触发。
+   */
+  t: JeeflowT
   /** 换配置就地刷新门面（注册表内容保留）；Provider 在 :config 被换成另一对象时调用 */
   update: (config: JeeflowUiProviderConfig) => void
 }
@@ -170,6 +182,10 @@ export function createJeeflowUi(
   const stableConfig = createStableConfig(() => current)
   // 同 api 的理由：adapters 也是解构出来的引用，只换内容不换身份
   const adapters: JeeflowHostAdapters = resolveAdapters(current)
+  // i18n 走 shallowRef：t 在渲染期读 .value ⇒ 换 config 触发已挂载组件重渲染而不重挂载；
+  // shallow 不代理宿主译文表内部（messages 深层被 reactive 包裹会慢且改变对象身份）
+  const i18nRef = shallowRef<JeeflowI18nConfig | undefined>(current.i18n)
+  const t: JeeflowT = (key, params) => resolveJeeflowMessage(key, params, i18nRef.value)
 
   function update(next: JeeflowUiProviderConfig) {
     if (!next || next === current) return
@@ -178,6 +194,7 @@ export function createJeeflowUi(
     const resolved = resolveAdapters(current)
     for (const key of Object.keys(adapters)) delete adapters[key as keyof JeeflowHostAdapters]
     Object.assign(adapters, resolved)
+    i18nRef.value = next.i18n
   }
 
   return {
@@ -187,6 +204,7 @@ export function createJeeflowUi(
     registerForm: registry.register.bind(registry),
     getForm: registry.get.bind(registry),
     adapters,
+    t,
     update,
     get config() { return stableConfig },
   }
