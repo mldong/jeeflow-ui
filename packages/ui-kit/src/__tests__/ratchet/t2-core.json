@@ -1,0 +1,14 @@
+{
+  "shard": "t2-core",
+  "batch": "T2",
+  "slatedForZero": true,
+  "note": "helpers.ts 的状态标签与格式化串 + api.ts 的少量兜底串：本分片终局为 0",
+  "budget": {
+    "adapters.ts": 0,
+    "api.ts": 3,
+    "helpers.ts": 31,
+    "index.ts": 0,
+    "toast.ts": 0,
+    "types.ts": 0
+  }
+}

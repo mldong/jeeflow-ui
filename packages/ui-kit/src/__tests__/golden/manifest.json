@@ -1,0 +1,119 @@
+{
+  "sourceCommit": "9a883cee2d39a3cfaca8e6bea52c389612545809",
+  "sealedBy": "i18n Wave 0 pre-baseline (zero-diff golden seal)",
+  "harness": "createJeeflowUi(cfg) + app.provide(JeeflowUiKey, ctx); cfg carries NO i18n key; stubs.teleport=true",
+  "vueCount": 22,
+  "vueTree": "d8eb72770a2f01cf29be9b1404b8c1c9e14c152d318a677750489871e63a2097",
+  "files": {
+    "pages__ApplyListPage": {
+      "source": "src/pages/ApplyListPage.vue",
+      "sha256": "774dd388dbb0da184772484d48ce5f3253bbacc3afcaffb39f47b8fb9c07c258",
+      "bytes": 3306
+    },
+    "pages__CcListPage": {
+      "source": "src/pages/CcListPage.vue",
+      "sha256": "a387213c22fc980dd73764844996404ee591aaf16562216a7ca29318b761a609",
+      "bytes": 2438
+    },
+    "pages__DonePage": {
+      "source": "src/pages/DonePage.vue",
+      "sha256": "002249b3b57361decc67378e9c6c8fb21afb6999fa03bbf4701fabfe49ef4001",
+      "bytes": 4538
+    },
+    "pages__MyInstancePage": {
+      "source": "src/pages/MyInstancePage.vue",
+      "sha256": "7f1e3b9bcda62ac228e7f50b40cac9b0a981a79eb6aad5e914157f8a9f9cbe14",
+      "bytes": 2897
+    },
+    "pages__ProcessDefinePage": {
+      "source": "src/pages/ProcessDefinePage.vue",
+      "sha256": "7747264c9c56d897ec0ae6aa74cead0f294c3a3cde750eba620faf49553fa58f",
+      "bytes": 3561
+    },
+    "pages__ProcessDesignPage": {
+      "source": "src/pages/ProcessDesignPage.vue",
+      "sha256": "0d16a94de61d234294918a84e980f40a27faf1be23417e6d5be285536551ab57",
+      "bytes": 3724
+    },
+    "pages__SurrogatePage": {
+      "source": "src/pages/SurrogatePage.vue",
+      "sha256": "c31ace6e4603877d8fefc9f74ffd4795b8160a1a52073d708148d978f9235501",
+      "bytes": 1825
+    },
+    "pages__TodoPage": {
+      "source": "src/pages/TodoPage.vue",
+      "sha256": "c06844754c02349934721276bfbfb191195de7120ee0ed81bf7b6d8918adb9f6",
+      "bytes": 3329
+    },
+    "pages__WorkbenchPage": {
+      "source": "src/pages/WorkbenchPage.vue",
+      "sha256": "cc237c4ffc5d7329eefffeb45084c9d37fe754911159d41623ec1b8281971537",
+      "bytes": 3950
+    },
+    "drawers__ApproveDrawer": {
+      "source": "src/drawers/ApproveDrawer.vue",
+      "sha256": "79c80d01499b1f05a94bd0ae36312a4fea5ba5e3d217fd69b2db0fdc53472617",
+      "bytes": 16220
+    },
+    "drawers__InstanceDetailDrawer": {
+      "source": "src/drawers/InstanceDetailDrawer.vue",
+      "sha256": "0413d35bd6fe9997a4a7a95084a937984f95c69148a7a6189194de46f5952ee9",
+      "bytes": 17186
+    },
+    "drawers__StartDrawer": {
+      "source": "src/drawers/StartDrawer.vue",
+      "sha256": "d7b48c16598b6616b8812e3ae8eb904a708e7ebdc4b415b1fee601348382ded2",
+      "bytes": 9565
+    },
+    "layout__JfLayout": {
+      "source": "src/layout/JfLayout.vue",
+      "sha256": "c415b96af6f44805e24139a87a8e9c0ce30e6d40004b27d49438fe3a09861ecf",
+      "bytes": 3554
+    },
+    "ui__JfApprovalRecord": {
+      "source": "src/ui/JfApprovalRecord.vue",
+      "sha256": "3383e98291fc982b3c61773f7841aee6a7e3ebd2e68e4f4006df457ec715b8ca",
+      "bytes": 3968
+    },
+    "ui__JfBadge": {
+      "source": "src/ui/JfBadge.vue",
+      "sha256": "701b845733c3b52a39ee31e8f8c1597a64d9cf75a2f632fef2b9721ebb12600b",
+      "bytes": 74
+    },
+    "ui__JfDrawer": {
+      "source": "src/ui/JfDrawer.vue",
+      "sha256": "c71f9e434560630ae8b95829c4710fcde87ee6226f315c86cc37004c185b8865",
+      "bytes": 736
+    },
+    "ui__JfFlowViewer": {
+      "source": "src/ui/JfFlowViewer.vue",
+      "sha256": "9fcaa4ccc93d4f347af12b77dd9aff9ac11e4168e7bf9f2f57c9e73434339d66",
+      "bytes": 5261
+    },
+    "ui__JfIcon": {
+      "source": "src/ui/JfIcon.vue",
+      "sha256": "8b14705def5dc9615ef0f474fbaa3b2de41cbf745a782edd619113e1bb71b153",
+      "bytes": 547
+    },
+    "ui__JfInitiateExtras": {
+      "source": "src/ui/JfInitiateExtras.vue",
+      "sha256": "3ed2258c8e7193a459a1f03308baee79f6415c12f1628fb05410203d25e55784",
+      "bytes": 826
+    },
+    "ui__JfSchemaForm": {
+      "source": "src/ui/JfSchemaForm.vue",
+      "sha256": "9420fe0eecf53ac95df350151540be5a898298a142c431a6e764a505eec152c0",
+      "bytes": 1446
+    },
+    "ui__JfTabs": {
+      "source": "src/ui/JfTabs.vue",
+      "sha256": "9d5d59f3531dfa72844bb86926e0deafa4f90b760b094c6f4f3aa870698a0e3b",
+      "bytes": 316
+    },
+    "ui__JfUserPicker": {
+      "source": "src/ui/JfUserPicker.vue",
+      "sha256": "0e2f43e0aee4a6607acf91665b66518c22786e1ba541cc396daf264f7073f837",
+      "bytes": 483
+    }
+  }
+}

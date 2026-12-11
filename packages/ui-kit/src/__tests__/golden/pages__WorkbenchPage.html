@@ -1,0 +1,67 @@
+<div data-v-aa9e4e16="" class="jf-page jf-workbench" data-testid="jf-workbench-root">
+  <h2 data-v-aa9e4e16="" class="jf-page-title">
+    <!-- 未知 name 降级为文本（兼容旧 emoji/字符图标） --><svg data-v-15d88cb8="" data-v-aa9e4e16="" class="jf-icon" style="width: 18px; height: 18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path data-v-15d88cb8="" d="M3 11l9-8 9 8"></path>
+      <path data-v-15d88cb8="" d="M5 9v12h14V9"></path>
+      <path data-v-15d88cb8="" d="M9 21v-6h6v6"></path>
+    </svg> 工作台
+  </h2><!-- 统计卡片（四端门面口径：分页 recordCount，无额外端点依赖） -->
+  <div data-v-aa9e4e16="" class="wb-cards">
+    <div data-v-aa9e4e16="" data-testid="jf-workbench-card-todo" class="wb-card">
+      <div data-v-aa9e4e16="" class="wb-card__num">2</div>
+      <div data-v-aa9e4e16="" class="wb-card__label">待办</div>
+    </div>
+    <div data-v-aa9e4e16="" data-testid="jf-workbench-card-done" class="wb-card">
+      <div data-v-aa9e4e16="" class="wb-card__num">3</div>
+      <div data-v-aa9e4e16="" class="wb-card__label">在办（已处理）</div>
+    </div>
+    <div data-v-aa9e4e16="" data-testid="jf-workbench-card-mine" class="wb-card">
+      <div data-v-aa9e4e16="" class="wb-card__num">2</div>
+      <div data-v-aa9e4e16="" class="wb-card__label">我发起的</div>
+    </div>
+    <div data-v-aa9e4e16="" data-testid="jf-workbench-card-cc" class="wb-card">
+      <div data-v-aa9e4e16="" class="wb-card__num">1</div>
+      <div data-v-aa9e4e16="" class="wb-card__label">抄送我的</div>
+    </div>
+  </div><!-- 全局概览（issues/103 stats 三 action，全局口径） -->
+  <h3 data-v-aa9e4e16="" class="jf-section-title">全局概览 <span data-v-aa9e4e16="" class="jf-muted wb-stats-src">stats/overview · trend · group</span></h3>
+  <!--v-if-->
+  <!-- 最近待办 -->
+  <h3 data-v-aa9e4e16="" class="jf-section-title"> 最近待办
+    <!--v-if-->
+  </h3>
+  <table data-v-aa9e4e16="" class="jf-table" data-testid="jf-workbench-recent-table">
+    <thead data-v-aa9e4e16="">
+      <tr data-v-aa9e4e16="">
+        <th data-v-aa9e4e16="">流程</th>
+        <th data-v-aa9e4e16="">任务</th>
+        <th data-v-aa9e4e16="">时间</th>
+        <th data-v-aa9e4e16="">操作</th>
+      </tr>
+    </thead>
+    <tbody data-v-aa9e4e16="">
+      <tr data-v-aa9e4e16="" data-testid="jf-workbench-row-t1">
+        <td data-v-aa9e4e16="">请假申请</td>
+        <td data-v-aa9e4e16=""><strong data-v-aa9e4e16="">部门审批</strong></td>
+        <td data-v-aa9e4e16="" class="jf-muted">12/09 09:30</td>
+        <td data-v-aa9e4e16="">
+          <div data-v-aa9e4e16="" class="jf-btn-row"><button data-v-aa9e4e16="" class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-workbench-row-execute-t1">办理</button><button data-v-aa9e4e16="" class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-workbench-row-detail-t1">详情</button></div>
+        </td>
+      </tr>
+      <tr data-v-aa9e4e16="" data-testid="jf-workbench-row-t2">
+        <td data-v-aa9e4e16="">出差申请</td>
+        <td data-v-aa9e4e16=""><strong data-v-aa9e4e16="">人事备案</strong></td>
+        <td data-v-aa9e4e16="" class="jf-muted">12/10 14:05</td>
+        <td data-v-aa9e4e16="">
+          <div data-v-aa9e4e16="" class="jf-btn-row"><button data-v-aa9e4e16="" class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-workbench-row-execute-t2">办理</button><button data-v-aa9e4e16="" class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-workbench-row-detail-t2">详情</button></div>
+        </td>
+      </tr>
+    </tbody>
+  </table><!-- 办理/详情抽屉 -->
+  <teleport-stub data-v-ed61a983="" data-v-aa9e4e16="" to="body">
+    <!--v-if-->
+  </teleport-stub>
+  <teleport-stub data-v-ed61a983="" data-v-fb25cd40="" data-v-aa9e4e16="" to="body">
+    <!--v-if-->
+  </teleport-stub>
+</div>

@@ -1,0 +1,10 @@
+{
+  "shard": "exempt",
+  "batch": "n/a",
+  "slatedForZero": false,
+  "note": "开发期报错文案（拒写/拒冻结的 TypeError、useJeeflowUi 必须在…、registerForm: formKey 不能为空）——owner 裁定永不参与「终局为 0」的主张，但上限同样钉死，防有人往里夹带界面文案",
+  "budget": {
+    "form-registry.ts": 1,
+    "provider.ts": 13
+  }
+}

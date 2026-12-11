@@ -1,0 +1,11 @@
+{
+  "shard": "t4-pages-b",
+  "batch": "T4",
+  "slatedForZero": true,
+  "note": "三个重页（流程定义/流程设计/工作台）：文案密度最高，本分片终局为 0",
+  "budget": {
+    "pages/ProcessDefinePage.vue": 37,
+    "pages/ProcessDesignPage.vue": 41,
+    "pages/WorkbenchPage.vue": 45
+  }
+}

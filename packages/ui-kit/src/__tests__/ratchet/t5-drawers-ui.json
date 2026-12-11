@@ -1,0 +1,21 @@
+{
+  "shard": "t5-drawers-ui",
+  "batch": "T5",
+  "slatedForZero": true,
+  "note": "三抽屉 + JfLayout + ui/* 基件：本分片终局为 0；当前已零中文的四件（JfBadge/JfDrawer/JfIcon/JfTabs）一并锁 0 防回灌",
+  "budget": {
+    "drawers/ApproveDrawer.vue": 70,
+    "drawers/InstanceDetailDrawer.vue": 36,
+    "drawers/StartDrawer.vue": 11,
+    "layout/JfLayout.vue": 1,
+    "ui/JfApprovalRecord.vue": 7,
+    "ui/JfBadge.vue": 0,
+    "ui/JfDrawer.vue": 0,
+    "ui/JfFlowViewer.vue": 5,
+    "ui/JfIcon.vue": 0,
+    "ui/JfInitiateExtras.vue": 9,
+    "ui/JfSchemaForm.vue": 3,
+    "ui/JfTabs.vue": 0,
+    "ui/JfUserPicker.vue": 5
+  }
+}
