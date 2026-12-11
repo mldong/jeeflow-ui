@@ -1,17 +1,28 @@
 <template>
   <div class="jf-page jf-workbench" data-testid="jf-workbench-root">
-    <h2 v-if="showHeader" class="jf-page-title"><JfIcon name="home" :size="18" /> {{ tr('jf.workbench.title') }}</h2>
-
-    <!-- 统计卡片（四端门面口径：分页 recordCount，无额外端点依赖） -->
-    <div class="wb-cards">
-      <div v-for="c in cards" :key="c.key" :data-testid="`jf-workbench-card-${c.key}`" class="wb-card" @click="emit('goto', c.key)">
-        <div class="wb-card__num">{{ c.count == null ? '-' : c.count }}</div>
-        <div class="wb-card__label">{{ tr(c.labelKey) }}</div>
+    <div v-if="showHeader" class="jf-page-head">
+      <div class="jf-page-head__titles">
+        <span class="jf-page-head__icon"><JfIcon name="home" :size="18" /></span>
+        <h2 class="jf-page-head__title">{{ tr('jf.workbench.title') }}</h2>
       </div>
     </div>
 
+    <!-- 统计卡片（四端门面口径：分页 recordCount，无额外端点依赖） -->
+    <div class="wb-cards">
+      <button
+        v-for="c in cards" :key="c.key" type="button"
+        :data-testid="`jf-workbench-card-${c.key}`" class="wb-card" @click="emit('goto', c.key)"
+      >
+        <span class="wb-card__icon" :class="`wb-card__icon--${c.key}`"><JfIcon :name="c.icon" :size="20" /></span>
+        <span class="wb-card__main">
+          <span class="wb-card__num">{{ c.count == null ? '-' : c.count }}</span>
+          <span class="wb-card__label">{{ tr(c.labelKey) }}</span>
+        </span>
+      </button>
+    </div>
+
     <!-- 全局概览（issues/103 stats 三 action，全局口径） -->
-    <h3 class="jf-section-title">{{ tr('jf.workbench.section.overview') }} <span class="jf-muted wb-stats-src">stats/overview · trend · group</span></h3>
+    <h3 class="jf-section-title">{{ tr('jf.workbench.section.overview') }}</h3>
     <div v-if="statsErr" class="jf-empty" data-testid="jf-workbench-stats-error">{{ tr('jf.workbench.statsError', { error: statsErr }) }}</div>
     <template v-else-if="ov">
       <div class="wb-cards wb-cards--stats">
@@ -30,7 +41,13 @@
       <div class="wb-stats-grid">
         <!-- 近 7 天发起/办结趋势（day 粒度，连续桶补 0） -->
         <div class="wb-panel">
-          <h4 class="wb-panel__title">{{ tr('jf.workbench.panel.trend') }} <span class="jf-muted">{{ tr('jf.workbench.panel.trendSeries') }}</span></h4>
+          <h4 class="wb-panel__title">
+            {{ tr('jf.workbench.panel.trend') }}
+            <span class="wb-legend">
+              <i class="wb-legend__dot wb-legend__dot--s"></i>{{ tr('jf.workbench.legend.started') }}
+              <i class="wb-legend__dot wb-legend__dot--f"></i>{{ tr('jf.workbench.legend.finished') }}
+            </span>
+          </h4>
           <div v-if="trend.length" class="wb-trend">
             <div v-for="t in trend" :key="t.bucket" class="wb-trend__col" :title="tr('jf.workbench.trend.barTitle', { bucket: t.bucket, started: t.started, finished: t.finished })">
               <div class="wb-trend__bars">
@@ -45,13 +62,13 @@
 
         <!-- 流程 Top 5（含平均时长） -->
         <div class="wb-panel">
-          <h4 class="wb-panel__title">{{ tr('jf.workbench.panel.topDefine') }} <span class="jf-muted">group/define</span></h4>
+          <h4 class="wb-panel__title">{{ tr('jf.workbench.panel.topDefine') }}</h4>
           <table v-if="topDefines.length" class="jf-table wb-table-sm">
             <tbody>
               <tr v-for="g in topDefines" :key="g.key">
                 <td>{{ g.label || g.key }}</td>
                 <td class="jf-num">{{ g.count }}</td>
-                <td class="jf-muted jf-num">{{ g.avgDurationSeconds != null ? fmtDuration(g.avgDurationSeconds) : '-' }}</td>
+                <td class="jf-muted jf-num">{{ g.avgDurationSeconds ? fmtDuration(g.avgDurationSeconds) : '-' }}</td>
               </tr>
             </tbody>
           </table>
@@ -60,7 +77,7 @@
 
         <!-- 状态分布（label 走状态字典映射） -->
         <div class="wb-panel">
-          <h4 class="wb-panel__title">{{ tr('jf.workbench.panel.state') }} <span class="jf-muted">group/state</span></h4>
+          <h4 class="wb-panel__title">{{ tr('jf.workbench.panel.state') }}</h4>
           <div v-if="stateDist.length" class="wb-dist">
             <div v-for="g in stateDist" :key="g.key" class="wb-dist__row" :title="tr('jf.workbench.dist.rowTitle', { label: stateLabel(g.key), count: g.count })">
               <span class="wb-dist__label">{{ stateLabel(g.key) }}</span>
@@ -80,27 +97,30 @@
         {{ ` ${tr('jf.workbench.todo.viewAll', { count: todoTotal })} ` }}
       </button>
     </h3>
-    <div v-if="loading" class="jf-loading">{{ tr('jf.workbench.loading') }}</div>
+    <div v-if="loading" class="jf-skeleton-list">
+      <div v-for="n in 2" :key="n" class="jf-skeleton"></div>
+    </div>
     <template v-else>
-      <table v-if="recentRows.length" class="jf-table" data-testid="jf-workbench-recent-table">
-        <thead>
-          <tr><th>{{ tr('jf.workbench.col.process') }}</th><th>{{ tr('jf.workbench.col.task') }}</th><th>{{ tr('jf.workbench.col.time') }}</th><th>{{ tr('jf.workbench.col.action') }}</th></tr>
-        </thead>
-        <tbody>
-          <tr v-for="t in recentRows" :key="t.id" :data-testid="`jf-workbench-row-${t.id}`">
-            <td>{{ t.processDefineDisplayName || '-' }}</td>
-            <td><strong>{{ t.displayName }}</strong></td>
-            <td class="jf-muted">{{ fmtTime(t.createTime, true) }}</td>
-            <td>
-              <div class="jf-btn-row">
-                <button class="jf-btn jf-btn--primary jf-btn--sm" :data-testid="`jf-workbench-row-execute-${t.id}`" @click="openApprove(t.id)">{{ tr('jf.workbench.row.execute') }}</button>
-                <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-workbench-row-detail-${t.id}`" @click="openDetail(t.processInstanceId)">{{ tr('jf.workbench.row.detail') }}</button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <div v-else class="jf-empty" data-testid="jf-workbench-recent-empty">{{ tr('jf.workbench.todo.empty') }} <JfIcon name="coffee" :size="14" /></div>
+      <div v-if="recentRows.length" class="jf-rows" data-testid="jf-workbench-recent-table">
+        <JfApprovalRow
+          v-for="t in recentRows" :key="t.id" :data-testid="`jf-workbench-row-${t.id}`"
+          :avatar="rowInitiator(t)" :title="rowTitle(t)"
+          :status="t.displayName" status-type="info"
+          :summary="rowSummary(t)"
+          :meta="[rowInitiator(t), rowDept(t)]"
+          :time="relTime(rowInstanceTime(t), tr)" :time-title="fmtTime(rowInstanceTime(t))"
+          @open="openDetail(t.processInstanceId)"
+        >
+          <template #actions>
+            <button class="jf-btn jf-btn--primary jf-btn--sm" :data-testid="`jf-workbench-row-execute-${t.id}`" @click="openApprove(t.id)">{{ tr('jf.workbench.row.execute') }}</button>
+            <button class="jf-link-btn" :data-testid="`jf-workbench-row-detail-${t.id}`" @click="openDetail(t.processInstanceId)">{{ tr('jf.workbench.row.detail') }}</button>
+          </template>
+        </JfApprovalRow>
+      </div>
+      <div v-else class="jf-empty-box" data-testid="jf-workbench-recent-empty">
+        <span class="jf-empty-box__icon"><JfIcon name="coffee" :size="22" /></span>
+        <span>{{ tr('jf.workbench.todo.empty') }}</span>
+      </div>
     </template>
 
     <!-- 办理/详情抽屉 -->
@@ -112,10 +132,11 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import JfIcon from '../ui/JfIcon.vue'
+import JfApprovalRow from '../ui/JfApprovalRow.vue'
 import ApproveDrawer from '../drawers/ApproveDrawer.vue'
 import InstanceDetailDrawer from '../drawers/InstanceDetailDrawer.vue'
 import { useJeeflowUi, useJfTranslate } from '../provider'
-import { fmtTime } from '../helpers'
+import { fmtTime, rowTitle, rowSummary, rowInitiator, rowDept, rowInstanceTime, relTime } from '../helpers'
 import type { TaskRow, StatsOverview, StatsTrendRow, StatsGroupRow } from '../types'
 
 defineOptions({ name: 'JfWorkbenchPage' })
@@ -136,10 +157,10 @@ const recentRows = ref<TaskRow[]>([])
 const todoTotal = ref(0)
 
 const cards = reactive([
-  { key: 'todo', labelKey: 'jf.workbench.card.todo', count: null as number | null },
-  { key: 'done', labelKey: 'jf.workbench.card.done', count: null as number | null },
-  { key: 'mine', labelKey: 'jf.workbench.card.mine', count: null as number | null },
-  { key: 'cc', labelKey: 'jf.workbench.card.cc', count: null as number | null },
+  { key: 'todo', labelKey: 'jf.workbench.card.todo', icon: 'todo', count: null as number | null },
+  { key: 'done', labelKey: 'jf.workbench.card.done', icon: 'done', count: null as number | null },
+  { key: 'mine', labelKey: 'jf.workbench.card.mine', icon: 'mine', count: null as number | null },
+  { key: 'cc', labelKey: 'jf.workbench.card.cc', icon: 'cc', count: null as number | null },
 ])
 
 // ── 全局统计（issues/103；个人视角数字仍走上方 recordCount 卡）──
@@ -243,18 +264,33 @@ defineExpose({ refresh: reload })
 </script>
 
 <style scoped>
-.wb-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-bottom: 8px; }
+/* 4 列定宽网格：KPI 卡与全局概览对齐，避免第二行只落 3 张、右侧留大空档 */
+.wb-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 8px; }
+@media (max-width: 1100px) { .wb-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .wb-card {
-  background: var(--jf-bg, #fff); border: 1px solid var(--jf-border, #f0f0f0);
-  border-radius: 10px; padding: 16px; cursor: pointer; transition: all .15s;
+  display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+  background: var(--jf-bg, #fff); border: 1px solid var(--jf-border, #eef0f3);
+  border-radius: 12px; padding: 16px; cursor: pointer;
+  font: inherit; color: inherit; transition: border-color .15s, box-shadow .15s, transform .15s;
 }
-.wb-card:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, .08); border-color: var(--jf-primary, #1677ff); }
-.wb-card__num { font-size: 26px; font-weight: 700; color: var(--jf-primary, #1677ff); }
-.wb-card__label { font-size: 13px; color: #666; margin-top: 4px; }
+.wb-card:hover { box-shadow: 0 8px 20px rgba(16, 24, 40, .08); border-color: var(--jf-primary, #1677ff); transform: translateY(-1px); }
+.wb-card__icon {
+  width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--jf-primary-soft, #e8f1ff); color: var(--jf-primary, #1677ff);
+}
+.wb-card__icon--todo { background: #fff7e6; color: #d46b08; }
+.wb-card__icon--done { background: #ecfdf3; color: #12a150; }
+.wb-card__icon--cc { background: #f3ecff; color: #7a3ff2; }
+.wb-card__main { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.wb-card__num { font-size: 24px; font-weight: 700; color: var(--jf-text, #1f2937); line-height: 1.2; }
+.wb-card__label { font-size: 13px; color: var(--jf-text-2, #4b5563); }
+.wb-card--plain { display: block; cursor: default; padding: 14px 16px; }
+.wb-card--plain .wb-card__num { color: var(--jf-primary, #1677ff); font-size: 22px; }
+.wb-card--plain .wb-card__label { margin-top: 4px; color: #666; }
 .jf-section-title { display: flex; align-items: center; gap: 12px; }
 
 /* 全局概览 */
-.wb-stats-src { font-size: 12px; font-weight: 400; }
 .wb-cards--stats { margin-bottom: 12px; }
 .wb-card--plain { cursor: default; }
 .wb-card--plain:hover { border-color: var(--jf-border, #f0f0f0); box-shadow: none; }
@@ -264,8 +300,11 @@ defineExpose({ refresh: reload })
   background: var(--jf-bg, #fff); border: 1px solid var(--jf-border, #f0f0f0);
   border-radius: 10px; padding: 12px 14px;
 }
-.wb-panel__title { margin: 0 0 10px; font-size: 13px; font-weight: 600; }
-.wb-panel__title .jf-muted { font-weight: 400; font-size: 12px; }
+.wb-panel__title { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 13px; font-weight: 600; }
+.wb-legend { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 400; color: var(--jf-muted, #98a2b3); }
+.wb-legend__dot { width: 7px; height: 7px; border-radius: 2px; display: inline-block; }
+.wb-legend__dot--s { background: var(--jf-primary, #1677ff); }
+.wb-legend__dot--f { background: #52c41a; margin-left: 6px; }
 .wb-table-sm td { padding: 4px 6px; }
 .jf-num { text-align: right; font-variant-numeric: tabular-nums; }
 /* 趋势双序列柱状（纯 CSS） */

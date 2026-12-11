@@ -81,15 +81,15 @@ onBeforeUnmount(() => { document.removeEventListener('keydown', handleKeydown); 
 .jf-drawer {
   position: absolute; top: 0; right: 0; bottom: 0;
   background: var(--jf-bg, #fff);
-  box-shadow: -4px 0 20px rgba(0, 0, 0, .12); display: flex; flex-direction: column;
+  box-shadow: -8px 0 32px rgba(16, 24, 40, .16); display: flex; flex-direction: column;
   transform: translateX(100%); transition: transform .25s cubic-bezier(.4, 0, .2, 1);
 }
 .jf-drawer--open { transform: translateX(0); }
 .jf-drawer__header {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 10px 16px; border-bottom: 1px solid var(--jf-border, #f0f0f0); flex-shrink: 0; gap: 8px;
+  padding: 14px 20px; border-bottom: 1px solid var(--jf-border, #eef0f3); flex-shrink: 0; gap: 8px;
 }
-.jf-drawer__title { font-size: 15px; font-weight: 600; color: var(--jf-text, #1f1f1f); }
+.jf-drawer__title { font-size: 16px; font-weight: 600; color: var(--jf-text, #1f2937); }
 .jf-drawer__close {
   width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
   border: none; background: transparent; cursor: pointer; font-size: 20px;
@@ -97,7 +97,7 @@ onBeforeUnmount(() => { document.removeEventListener('keydown', handleKeydown); 
 }
 .jf-drawer__close:hover { background: var(--jf-hover-bg, #f5f5f5); color: var(--jf-text, #333); }
 .jf-drawer__body {
-  padding: 16px; flex: 1; min-height: 0;
+  padding: 20px; flex: 1; min-height: 0;
   display: flex; flex-direction: column; overflow-y: auto;
 }
 .jf-drawer__body--fill { overflow: hidden; }

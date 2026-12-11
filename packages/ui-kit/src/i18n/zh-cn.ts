@@ -41,6 +41,11 @@ registerJeeflowBuiltinMessages('zh-CN', {
   'jf.common.pageSize': '{n} 条/页',
   'jf.common.cancel': '取消',
   'jf.common.confirm': '确定',
+  // 列表相对时间（helpers.relTime）
+  'jf.time.justNow': '刚刚',
+  'jf.time.minutesAgo': '{n} 分钟前',
+  'jf.time.hoursAgo': '{n} 小时前',
+  'jf.time.daysAgo': '{n} 天前',
 
   // 后加签账本
   'jf.history.addSign.round': '第{round}轮',

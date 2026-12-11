@@ -50,6 +50,8 @@ import InstanceDetailDrawer from '../../drawers/InstanceDetailDrawer.vue'
 import StartDrawer from '../../drawers/StartDrawer.vue'
 import JfLayout from '../../layout/JfLayout.vue'
 import JfApprovalRecord from '../../ui/JfApprovalRecord.vue'
+import JfApprovalRow from '../../ui/JfApprovalRow.vue'
+import JfAvatar from '../../ui/JfAvatar.vue'
 import JfBadge from '../../ui/JfBadge.vue'
 import JfDrawer from '../../ui/JfDrawer.vue'
 import JfFlowViewer from '../../ui/JfFlowViewer.vue'
@@ -487,6 +489,27 @@ export const GOLDEN_TARGETS: GoldenTarget[] = [
     },
   },
   { id: 'ui__JfApprovalRecord', source: 'src/ui/JfApprovalRecord.vue', component: JfApprovalRecord, props: { records: GOLDEN_RECORDS } },
+  {
+    id: 'ui__JfApprovalRow',
+    source: 'src/ui/JfApprovalRow.vue',
+    component: JfApprovalRow,
+    props: {
+      title: '张三的请假申请',
+      summary: '家中有事，需请假三天',
+      status: '部门审批',
+      statusType: 'info',
+      avatar: '张三',
+      meta: ['请假申请', '张三', '研发部'],
+      time: '2 天前',
+      timeTitle: '2026-12-09 09:30:00',
+      unread: true,
+      unreadTitle: '未读',
+    },
+    slots: {
+      actions: () => h('button', { class: 'jf-btn jf-btn--primary jf-btn--sm' }, '办理'),
+    },
+  },
+  { id: 'ui__JfAvatar', source: 'src/ui/JfAvatar.vue', component: JfAvatar, props: { name: '张三', size: 40 } },
   { id: 'ui__JfBadge', source: 'src/ui/JfBadge.vue', component: JfBadge, props: { text: '进行中', type: 'doing' } },
   {
     id: 'ui__JfDrawer',

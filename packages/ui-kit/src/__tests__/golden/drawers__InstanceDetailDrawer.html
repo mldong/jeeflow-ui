@@ -8,11 +8,12 @@
             <div class="jf-tabs__nav" role="tablist"><button type="button" role="tab" class="jf-tabs__tab jf-tabs__tab--active" aria-selected="true">详情</button><button type="button" role="tab" class="jf-tabs__tab" aria-selected="false">流程图</button><button type="button" role="tab" class="jf-tabs__tab" aria-selected="false">审批记录</button></div>
             <div class="jf-tabs__body">
               <div data-v-fb25cd40="">
-                <div data-v-fb25cd40="" class="jf-detail-meta"><span data-v-fb25cd40="">流程标题: <strong data-v-fb25cd40="">请假申请</strong></span><span data-v-fb25cd40="">发起人: <strong data-v-fb25cd40="">u1</strong></span><span data-v-fb25cd40="">流水号: <strong data-v-fb25cd40="">BV-2026-0001</strong></span><span data-v-fb25cd40="">时间: <strong data-v-fb25cd40="">2026-12-09 09:30:00</strong></span><span data-v-fb25cd40="">当前处理人: <strong data-v-fb25cd40="">李四（部门经理）、王五（人事）</strong></span></div>
+                <div data-v-fb25cd40="" class="jf-detail-meta"><span data-v-fb25cd40="">流程标题: <strong data-v-fb25cd40="">请假申请</strong></span><span data-v-fb25cd40="">发起人: <strong data-v-fb25cd40="">u1</strong></span><span data-v-fb25cd40="">流水号: <strong data-v-fb25cd40="">BV-2026-0001</strong></span><span data-v-fb25cd40="">时间: <strong data-v-fb25cd40="">2026-12-09 09:30:00</strong></span><span data-v-fb25cd40="">当前处理人: <strong data-v-fb25cd40="">李四（部门经理）、王五（人事）</strong></span></div><!-- 实例级次要操作放头部右侧，避免夹在表单中段、下方留大片空白 -->
+                <div data-v-fb25cd40="" class="jf-detail-actions" data-testid="jf-detail-actions"><button data-v-fb25cd40="" class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-detail-btn-withdraw">撤回</button><button data-v-fb25cd40="" class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-detail-btn-cc">抄送</button></div>
                 <div data-v-fb25cd40="" class="jf-progress-panel" data-testid="jf-detail-progress-panel">
                   <div data-v-fb25cd40="" class="jf-progress-block">
                     <div data-v-fb25cd40="" class="jf-progress-title">部门审批 <span data-v-fb25cd40="" class="jf-muted">（并行会签）</span></div>
-                    <div data-v-fb25cd40="" class="jf-progress-members"><span data-v-fb25cd40="" class="jf-progress-member jf-progress-member--active">李四</span></div>
+                    <div data-v-fb25cd40="" class="jf-progress-members"><span data-v-fb25cd40="" class="jf-progress-member jf-progress-member--active" title="待办">李四</span></div>
                   </div>
                 </div>
                 <h3 data-v-fb25cd40="" class="jf-section-title">申请信息</h3>
@@ -44,8 +45,7 @@
                     <!--v-if-->
                     <!--v-if-->
                   </div>
-                </div>
-                <div data-v-fb25cd40="" class="jf-detail-actions" data-testid="jf-detail-actions"><button data-v-fb25cd40="" class="jf-btn jf-btn--ghost" data-testid="jf-detail-btn-withdraw">撤回</button><button data-v-fb25cd40="" class="jf-btn jf-btn--ghost" data-testid="jf-detail-btn-cc">抄送</button></div><!-- 申请待办：并行分支可能退回出多条，每条各自一个返回目标、各自提交（提交选中的那条任务 id） -->
+                </div><!-- 申请待办：并行分支可能退回出多条，每条各自一个返回目标、各自提交（提交选中的那条任务 id） -->
                 <!--v-if-->
               </div>
               <div data-v-fb25cd40="" style="display: none;">
@@ -149,14 +149,14 @@
                     <li class="jf-timeline__item" data-testid="jf-approval-item-0"><span class="jf-timeline__dot jf-timeline__dot--done"></span>
                       <div class="jf-timeline__content">
                         <div class="jf-timeline__head"><strong>发起申请</strong><span class="jf-muted">12/09 09:30</span></div>
-                        <div class="jf-timeline__meta"><span data-testid="jf-approval-item-operator-0">张三</span><span data-v-832ac01f="" class="jf-badge jf-badge--done">发起申请</span><span class="jf-muted">同意，请部门跟进</span></div><!-- 后加签账本（tf_addSignHistory）：附加信息行，不占 submitType 徽标的坑 -->
+                        <div class="jf-timeline__meta"><span data-testid="jf-approval-item-operator-0">张三</span><span data-v-832ac01f="" class="jf-badge jf-badge--done"><i data-v-832ac01f="" class="jf-badge__dot" aria-hidden="true"></i>发起申请</span><span class="jf-muted">同意，请部门跟进</span></div><!-- 后加签账本（tf_addSignHistory）：附加信息行，不占 submitType 徽标的坑 -->
                         <!-- 动态协办账本（tf_aidantHistory，issues/253）：同族附加信息行，不占审批意见列 -->
                       </div>
                     </li>
                     <li class="jf-timeline__item" data-testid="jf-approval-item-1"><span class="jf-timeline__dot jf-timeline__dot--done"></span>
                       <div class="jf-timeline__content">
                         <div class="jf-timeline__head"><strong>部门审批</strong><span class="jf-muted">12/10 16:20</span></div>
-                        <div class="jf-timeline__meta"><span data-testid="jf-approval-item-operator-1">李四</span><span data-v-832ac01f="" class="jf-badge jf-badge--reject">拒绝</span><span class="jf-muted">材料不齐，退回补充</span></div><!-- 后加签账本（tf_addSignHistory）：附加信息行，不占 submitType 徽标的坑 -->
+                        <div class="jf-timeline__meta"><span data-testid="jf-approval-item-operator-1">李四</span><span data-v-832ac01f="" class="jf-badge jf-badge--reject"><i data-v-832ac01f="" class="jf-badge__dot" aria-hidden="true"></i>拒绝</span><span class="jf-muted">材料不齐，退回补充</span></div><!-- 后加签账本（tf_addSignHistory）：附加信息行，不占 submitType 徽标的坑 -->
                         <div class="jf-timeline__extra">加签加签给-<span> · 2026-12-10 16:20:00</span></div><!-- 动态协办账本（tf_aidantHistory，issues/253）：同族附加信息行，不占审批意见列 -->
                         <div class="jf-timeline__extra">协办协办给李四、王五<span> · 2026-12-10 16:20:00</span></div>
                       </div>
@@ -164,7 +164,7 @@
                     <li class="jf-timeline__item" data-testid="jf-approval-item-2"><span class="jf-timeline__dot jf-timeline__dot--reject"></span>
                       <div class="jf-timeline__content">
                         <div class="jf-timeline__head"><strong>人事备案</strong><span class="jf-muted"></span></div>
-                        <div class="jf-timeline__meta"><span data-testid="jf-approval-item-operator-2"></span><span data-v-832ac01f="" class="jf-badge jf-badge--info">协办（未办结，离开节点时已作废）</span>
+                        <div class="jf-timeline__meta"><span data-testid="jf-approval-item-operator-2"></span><span data-v-832ac01f="" class="jf-badge jf-badge--info"><i data-v-832ac01f="" class="jf-badge__dot" aria-hidden="true"></i>协办（未办结，离开节点时已作废）</span>
                           <!--v-if-->
                         </div><!-- 后加签账本（tf_addSignHistory）：附加信息行，不占 submitType 徽标的坑 -->
                         <!-- 动态协办账本（tf_aidantHistory，issues/253）：同族附加信息行，不占审批意见列 -->
@@ -185,21 +185,21 @@
                       <tr data-testid="jf-approval-table-row-0">
                         <td><strong>发起申请</strong></td>
                         <td data-testid="jf-approval-table-operator-0">张三</td>
-                        <td><span data-v-832ac01f="" class="jf-badge jf-badge--done">发起申请</span></td>
+                        <td><span data-v-832ac01f="" class="jf-badge jf-badge--done"><i data-v-832ac01f="" class="jf-badge__dot" aria-hidden="true"></i>发起申请</span></td>
                         <td class="jf-muted">同意，请部门跟进</td>
                         <td class="jf-muted">12/09 09:30</td>
                       </tr>
                       <tr data-testid="jf-approval-table-row-1">
                         <td><strong>部门审批</strong></td>
                         <td data-testid="jf-approval-table-operator-1">李四</td>
-                        <td><span data-v-832ac01f="" class="jf-badge jf-badge--reject">拒绝</span></td>
+                        <td><span data-v-832ac01f="" class="jf-badge jf-badge--reject"><i data-v-832ac01f="" class="jf-badge__dot" aria-hidden="true"></i>拒绝</span></td>
                         <td class="jf-muted">材料不齐，退回补充</td>
                         <td class="jf-muted">12/10 16:20</td>
                       </tr>
                       <tr data-testid="jf-approval-table-row-2">
                         <td><strong>人事备案</strong></td>
                         <td data-testid="jf-approval-table-operator-2"></td>
-                        <td><span data-v-832ac01f="" class="jf-badge jf-badge--info">协办（未办结，离开节点时已作废）</span></td>
+                        <td><span data-v-832ac01f="" class="jf-badge jf-badge--info"><i data-v-832ac01f="" class="jf-badge__dot" aria-hidden="true"></i>协办（未办结，离开节点时已作废）</span></td>
                         <td class="jf-muted">-</td>
                         <td class="jf-muted"></td>
                       </tr>

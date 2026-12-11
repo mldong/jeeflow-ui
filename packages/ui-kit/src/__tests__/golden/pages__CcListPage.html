@@ -1,50 +1,49 @@
 <div class="jf-page" data-testid="jf-cc-root">
-  <h2 class="jf-page-title">
-    <!-- 未知 name 降级为文本（兼容旧 emoji/字符图标） --><svg data-v-15d88cb8="" class="jf-icon" style="width: 18px; height: 18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path data-v-15d88cb8="" d="M22 2 11 13"></path>
-      <path data-v-15d88cb8="" d="M22 2 15 22l-4-9-9-4z"></path>
-    </svg> 我的抄送
-  </h2>
-  <div class="jf-searchbar" data-testid="jf-cc-searchbar">
-    <div class="jf-field"><label>显示名称</label><input data-testid="jf-cc-search" class="jf-input" placeholder="请输入显示名称"></div>
-    <div class="jf-field"><label>唯一编码</label><input data-testid="jf-cc-search-code" class="jf-input" placeholder="请输入唯一编码"></div><button class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-cc-search-btn">搜索</button><button class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-cc-search-reset">重置</button>
+  <div class="jf-page-head">
+    <div class="jf-page-head__titles"><span class="jf-page-head__icon"><!-- 未知 name 降级为文本（兼容旧 emoji/字符图标） --><svg data-v-15d88cb8="" class="jf-icon" style="width: 18px; height: 18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-v-15d88cb8="" d="M22 2 11 13"></path><path data-v-15d88cb8="" d="M22 2 15 22l-4-9-9-4z"></path></svg></span>
+      <h2 class="jf-page-head__title">我的抄送</h2><span class="jf-page-head__count">1</span>
+    </div>
+    <div class="jf-searchbar" data-testid="jf-cc-searchbar">
+      <div class="jf-search__field">
+        <!-- 未知 name 降级为文本（兼容旧 emoji/字符图标） --><svg data-v-15d88cb8="" class="jf-icon jf-search__icon" style="width: 14px; height: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path data-v-15d88cb8="" d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z"></path>
+          <path data-v-15d88cb8="" d="M21 21l-4.35-4.35"></path>
+        </svg><input data-testid="jf-cc-search" class="jf-input jf-search__input" placeholder="请输入显示名称">
+      </div>
+      <div class="jf-search__field">
+        <!-- 未知 name 降级为文本（兼容旧 emoji/字符图标） --><svg data-v-15d88cb8="" class="jf-icon jf-search__icon" style="width: 14px; height: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path data-v-15d88cb8="" d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z"></path>
+          <path data-v-15d88cb8="" d="M21 21l-4.35-4.35"></path>
+        </svg><input data-testid="jf-cc-search-code" class="jf-input jf-search__input" placeholder="请输入唯一编码">
+      </div><button class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-cc-search-btn">搜索</button><button class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-cc-search-reset">重置</button><button class="jf-icon-btn" data-testid="jf-cc-refresh" title="刷新">
+        <!-- 未知 name 降级为文本（兼容旧 emoji/字符图标） --><svg data-v-15d88cb8="" class="jf-icon" style="width: 15px; height: 15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path data-v-15d88cb8="" d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+          <path data-v-15d88cb8="" d="M21 3v6h-6"></path>
+        </svg>
+      </button>
+    </div>
   </div>
-  <div class="jf-tablebar"><span>共 1 条</span><button class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-cc-refresh">刷新</button></div>
-  <table class="jf-table" data-testid="jf-cc-table">
-    <thead>
-      <tr>
-        <th>标题</th>
-        <th>摘要</th>
-        <th>发起人</th>
-        <th>发起时间</th>
-        <th>发起部门</th>
-        <th>发起岗位</th>
-        <th>实例状态</th>
-        <th>阅读状态</th>
-        <th>操作</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr data-testid="jf-cc-row-i1">
-        <td class="jf-cell-ellipsis" title="张三的请假申请">张三的请假申请</td>
-        <td class="jf-muted">家中有事，需请假三天</td>
-        <td>张三</td>
-        <td class="jf-muted">2026-12-09 09:30:00</td>
-        <td class="jf-muted">研发部</td>
-        <td class="jf-muted">工程师</td>
-        <td><span data-v-832ac01f="" class="jf-badge jf-badge--info">已撤回</span></td>
-        <td><span data-v-832ac01f="" class="jf-badge jf-badge--doing">未读</span></td>
-        <td>
-          <div class="jf-link-row"><button class="jf-link-btn" data-testid="jf-cc-row-detail-i1">详情</button><button class="jf-link-btn" data-testid="jf-cc-row-cc-i1">抄送他人</button></div>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-  <div class="jf-pagination" data-testid="jf-cc-pagination"><button class="jf-btn jf-btn--ghost jf-btn--sm" disabled="" data-testid="jf-cc-page-prev">上一页</button><span class="jf-muted">1/1（共 1 条）</span><button class="jf-btn jf-btn--ghost jf-btn--sm" disabled="" data-testid="jf-cc-page-next">下一页</button><select class="jf-input jf-page-size" data-testid="jf-cc-page-size">
-      <option value="10">10 条/页</option>
-      <option value="20">20 条/页</option>
-      <option value="50">50 条/页</option>
-    </select></div>
+  <div class="jf-rows" data-testid="jf-cc-table">
+    <div data-v-3fc10c3b="" class="jf-arow jf-arow--clickable" data-testid="jf-cc-row-i1"><span data-v-70d4aa6d="" data-v-3fc10c3b="" class="jf-avatar jf-arow__avatar" style="width: 40px; height: 40px; font-size: 15px; background: #e9f9ef; color: #12a150;" title="张三">张</span>
+      <div data-v-3fc10c3b="" class="jf-arow__main">
+        <div data-v-3fc10c3b="" class="jf-arow__head">
+          <!--v-if--><span data-v-3fc10c3b="" class="jf-arow__title">张三的请假申请</span><span data-v-832ac01f="" class="jf-badge jf-badge--info"><i data-v-832ac01f="" class="jf-badge__dot" aria-hidden="true"></i>已撤回</span><span data-v-832ac01f="" class="jf-badge jf-badge--reject"><i data-v-832ac01f="" class="jf-badge__dot" aria-hidden="true"></i>未读</span>
+        </div>
+        <div data-v-3fc10c3b="" class="jf-arow__summary">家中有事，需请假三天</div>
+        <div data-v-3fc10c3b="" class="jf-arow__meta">
+          <!--v-if--><span data-v-3fc10c3b="" class="jf-arow__meta-item">张三</span><span data-v-3fc10c3b="" class="jf-arow__sep">·</span><span data-v-3fc10c3b="" class="jf-arow__meta-item">研发部</span><span data-v-3fc10c3b="" class="jf-arow__time" title="2026-12-09 09:30:00">1 天前</span><span data-v-3fc10c3b="" class="jf-arow__spacer"></span>
+          <div data-v-3fc10c3b="" class="jf-arow__actions"><button class="jf-link-btn" data-testid="jf-cc-row-detail-i1">详情</button><button class="jf-link-btn" data-testid="jf-cc-row-cc-i1">抄送他人</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="jf-pagination" data-testid="jf-cc-pagination"><span class="jf-pager__info">1/1（共 1 条）</span>
+    <div class="jf-pager__nav"><button class="jf-btn jf-btn--ghost jf-btn--sm" disabled="" data-testid="jf-cc-page-prev">上一页</button><button class="jf-btn jf-btn--ghost jf-btn--sm" disabled="" data-testid="jf-cc-page-next">下一页</button><select class="jf-input jf-page-size" data-testid="jf-cc-page-size">
+        <option value="10">10 条/页</option>
+        <option value="20">20 条/页</option>
+        <option value="50">50 条/页</option>
+      </select></div>
+  </div>
   <teleport-stub data-v-ed61a983="" data-v-fb25cd40="" to="body">
     <!--v-if-->
   </teleport-stub><!-- 手动抄送（行级：针对具体实例） -->

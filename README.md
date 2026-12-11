@@ -154,10 +154,11 @@ createJeeflowUi({
 
 ### 页面组件与页头开关（嵌入 vben5 宿主）
 
-- 9 个页面组件都接受 **`:show-header="false"`**：隐藏组件自带的标题行（图标＋标题），搜索栏/工具按钮保留。宿主已有自己的 `Page` 页头（如 mldong-vben5）时用它，避免标题重复。
-- 列表页采用与 vben5-wf 同构的形态：搜索栏（字段标签＋输入＋搜索/重置）、工具条（共 N 条＋刷新）、分页条（上/下页＋每页条数 10/20/50）；标题列超长单行省略（悬停看 title），摘要在无独立值时给 `-`，不与标题重复。
-- 行操作改为链接式：待办 `办理 / 委托 / 转办 / 协办 / 详情`，已办 `我的办理 / 撤回 / 详情`，我发起 `详情 / 撤回`，抄送 `详情 / 抄送他人`。委托→`processTask/surrogate`，转办→`processTask/transfer`（`fromActor` 取宿主 `getOperator()`），协办→`processTask/aidant`（可选「等待协办完成」开关）。
-- 列与搜索参数对齐 vben5-wf：待办/已办搜索走 `m_t_LIKE_displayName`（节点名）；我发起/抄送走 `m_pd_LIKE_displayName`＋`m_pd_LIKE_name`（显示名称/唯一编码）。部门、岗位、发起时间取行的 `instanceExt.u_deptName / u_postName` 与 `instanceCreateTime`；待办表不再展示原始 `formKey` 列。
+- 9 个页面组件都接受 **`:show-header="false"`**：隐藏组件自带的标题行（图标＋标题），搜索/工具按钮保留。宿主已有自己的 `Page` 页头（如 mldong-vben5）时用它，避免标题重复。
+- 审批列表页按主流 OA（飞书/钉钉审批中心）的卡片行形态重构：页头（图标块＋标题）右侧内联搜索（放大镜输入＋搜索/重置），下方「共 N 条＋刷新」工具条，主体是白色圆角行卡——左侧姓名首字头像，中间标题＋浅底状态 pill、业务摘要、`流程 · 发起人 · 部门` 元信息与相对时间（刚刚 / N 分钟前 / N 小时前 / N 天前，超 7 天回落日期，悬停看全量时间），右侧/底部为行内操作；空态是虚线卡片＋图标，加载态是三行骨架屏。
+- 行卡基件已导出：`JfApprovalRow`（标题/状态/摘要/头像/元信息/时间 + `actions` 插槽，整行可点开详情）与 `JfAvatar`（无头像资源时用姓氏首字 + 稳定配色），宿主可自行组合同款列表。
+- 行操作：待办 `办理 / 委托 / 转办 / 协办 / 详情`，已办 `我的办理 / 撤回 / 详情`，我发起 `详情 / 撤回`，抄送 `详情 / 抄送他人`。办理为主按钮，其余为链接式；委托→`processTask/surrogate`，转办→`processTask/transfer`（`fromActor` 取宿主 `getOperator()`），协办→`processTask/aidant`（可选「等待协办完成」开关）。
+- 列表搜索参数对齐引擎白名单：待办/已办走 `m_t_LIKE_displayName`（节点名）；我发起/抄送走 `m_pd_LIKE_displayName`＋`m_pd_LIKE_name`（显示名称/唯一编码）。发起部门取行的 `instanceExt.u_deptName`，发起时间取 `instanceCreateTime`；行卡不再展示原始 `formKey`。
 - `m_` 前缀查询由引擎侧按白名单过滤：**不被识别的键会被静默丢弃（不报错、返回未过滤全集）**。旧版组件传的 `m_LIKE_processDefineDisplayName` 在任务/实例列表上均不生效，升级后改传上面两组键。
 
 ## 开发

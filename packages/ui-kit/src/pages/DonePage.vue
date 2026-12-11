@@ -1,59 +1,62 @@
 <template>
   <div class="jf-page" data-testid="jf-done-root">
-    <h2 v-if="showHeader" class="jf-page-title"><JfIcon name="done" :size="18" /> {{ tr('jf.done.title') }}</h2>
-    <div class="jf-searchbar" data-testid="jf-done-searchbar">
-      <div class="jf-field">
-        <label>{{ tr('jf.done.search.nodeLabel') }}</label>
-        <input
-          v-model="keyword"
-          data-testid="jf-done-search" class="jf-input"
-          :placeholder="tr('jf.done.searchPlaceholder')"
-          @keyup.enter="goSearch"
-        />
+    <div class="jf-page-head">
+      <div v-if="showHeader" class="jf-page-head__titles">
+        <span class="jf-page-head__icon"><JfIcon name="done" :size="18" /></span>
+        <h2 class="jf-page-head__title">{{ tr('jf.done.title') }}</h2>
+        <span class="jf-page-head__count">{{ recordCount }}</span>
       </div>
-      <button class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-done-search-btn" @click="goSearch">{{ tr('jf.common.search') }}</button>
-      <button class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-done-search-reset" @click="resetSearch">{{ tr('jf.common.reset') }}</button>
+      <div class="jf-searchbar" data-testid="jf-done-searchbar">
+        <div class="jf-search__field">
+          <JfIcon name="search" :size="14" class="jf-search__icon" />
+          <input
+            v-model="keyword"
+            data-testid="jf-done-search" class="jf-input jf-search__input"
+            :placeholder="tr('jf.done.searchPlaceholder')"
+            @keyup.enter="goSearch"
+          />
+        </div>
+        <button class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-done-search-btn" @click="goSearch">{{ tr('jf.common.search') }}</button>
+        <button class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-done-search-reset" @click="resetSearch">{{ tr('jf.common.reset') }}</button>
+        <button class="jf-icon-btn" data-testid="jf-done-refresh" :title="tr('jf.common.refresh')" @click="reload"><JfIcon name="refresh" :size="15" /></button>
+      </div>
     </div>
-    <div v-if="loading" class="jf-loading">{{ tr('jf.done.loading') }}</div>
+
+    <div v-if="loading" class="jf-skeleton-list">
+      <div v-for="n in 3" :key="n" class="jf-skeleton"></div>
+    </div>
     <template v-else>
-      <div class="jf-tablebar">
-        <span>{{ tr('jf.common.total', { n: recordCount }) }}</span>
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-done-refresh" @click="reload">{{ tr('jf.common.refresh') }}</button>
+      <div v-if="rows.length" class="jf-rows" data-testid="jf-done-table">
+        <JfApprovalRow
+          v-for="t in rows" :key="t.id" :data-testid="`jf-done-row-${t.id}`"
+          :avatar="rowInitiator(t)" :title="rowTitle(t)"
+          :status="taskStateLabel(t.taskState, tr)" :status-type="taskStateBadgeType(t.taskState)"
+          :summary="rowSummary(t)"
+          :meta="[rowInitiator(t), rowDept(t)]"
+          :time="relTime(t.finishTime || t.createTime, tr)" :time-title="fmtTime(t.finishTime || t.createTime)"
+          @open="openDetail(t.processInstanceId)"
+        >
+          <template #actions>
+            <button class="jf-link-btn" :data-testid="`jf-done-row-task-${t.id}`" @click="openTask(t.id)">{{ tr('jf.done.myTask') }}</button>
+            <button v-if="can(['wf:processTask:execute'])" class="jf-link-btn jf-link-btn--danger" :disabled="recalling === t.id" :data-testid="`jf-done-row-recall-${t.id}`" @click="doRecall(t.id)">{{ tr('jf.done.recall') }}</button>
+            <button class="jf-link-btn" :data-testid="`jf-done-row-detail-${t.id}`" @click="openDetail(t.processInstanceId)">{{ tr('jf.done.detail') }}</button>
+          </template>
+        </JfApprovalRow>
       </div>
-      <table v-if="rows.length" class="jf-table" data-testid="jf-done-table">
-        <thead>
-          <tr><th>{{ tr('jf.done.col.title') }}</th><th>{{ tr('jf.done.col.summary') }}</th><th>{{ tr('jf.done.col.task') }}</th><th>{{ tr('jf.done.col.initiator') }}</th><th>{{ tr('jf.done.col.initiateTime') }}</th><th>{{ tr('jf.done.col.finishTime') }}</th><th>{{ tr('jf.done.col.dept') }}</th><th>{{ tr('jf.done.col.post') }}</th><th>{{ tr('jf.done.col.state') }}</th><th>{{ tr('jf.done.col.action') }}</th></tr>
-        </thead>
-        <tbody>
-          <tr v-for="t in rows" :key="t.id" :data-testid="`jf-done-row-${t.id}`">
-            <td class="jf-cell-ellipsis" :title="rowTitle(t)">{{ rowTitle(t) }}</td>
-            <td class="jf-muted">{{ rowSummary(t) }}</td>
-            <td><strong>{{ t.displayName }}</strong></td>
-            <td class="jf-muted">{{ rowInitiator(t) }}</td>
-            <td class="jf-muted">{{ fmtTime(rowInstanceTime(t)) }}</td>
-            <td class="jf-muted">{{ fmtTime(t.finishTime || t.createTime) }}</td>
-            <td class="jf-muted">{{ rowDept(t) }}</td>
-            <td class="jf-muted">{{ rowPost(t) }}</td>
-            <td><JfBadge :type="taskStateBadgeType(t.taskState)">{{ taskStateLabel(t.taskState, tr) }}</JfBadge></td>
-            <td>
-              <div class="jf-link-row">
-                <button class="jf-link-btn" :data-testid="`jf-done-row-task-${t.id}`" @click="openTask(t.id)">{{ tr('jf.done.myTask') }}</button>
-                <button v-if="can(['wf:processTask:execute'])" class="jf-link-btn jf-link-btn--danger" :disabled="recalling === t.id" :data-testid="`jf-done-row-recall-${t.id}`" @click="doRecall(t.id)">{{ tr('jf.done.recall') }}</button>
-                <button class="jf-link-btn" :data-testid="`jf-done-row-detail-${t.id}`" @click="openDetail(t.processInstanceId)">{{ tr('jf.done.detail') }}</button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <div v-else class="jf-empty" data-testid="jf-done-empty">{{ tr('jf.done.empty') }}</div>
+      <div v-else class="jf-empty-box" data-testid="jf-done-empty">
+        <span class="jf-empty-box__icon"><JfIcon name="done" :size="22" /></span>
+        <span>{{ tr('jf.done.empty') }}</span>
+      </div>
 
       <div v-if="recordCount > 0" class="jf-pagination" data-testid="jf-done-pagination">
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-done-page-prev" @click="go(pageNum - 1)">{{ tr('jf.done.page.prev') }}</button>
-        <span class="jf-muted">{{ pageNum }}/{{ totalPage }}{{ tr('jf.done.page.count', { n: recordCount }) }}</span>
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-done-page-next" @click="go(pageNum + 1)">{{ tr('jf.done.page.next') }}</button>
-        <select v-model.number="pageSize" class="jf-input jf-page-size" data-testid="jf-done-page-size" @change="go(1)">
-          <option v-for="n in PAGE_SIZES" :key="n" :value="n">{{ tr('jf.common.pageSize', { n }) }}</option>
-        </select>
+        <span class="jf-pager__info">{{ pageNum }}/{{ totalPage }}{{ tr('jf.done.page.count', { n: recordCount }) }}</span>
+        <div class="jf-pager__nav">
+          <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-done-page-prev" @click="go(pageNum - 1)">{{ tr('jf.done.page.prev') }}</button>
+          <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-done-page-next" @click="go(pageNum + 1)">{{ tr('jf.done.page.next') }}</button>
+          <select v-model.number="pageSize" class="jf-input jf-page-size" data-testid="jf-done-page-size" @change="go(1)">
+            <option v-for="n in PAGE_SIZES" :key="n" :value="n">{{ tr('jf.common.pageSize', { n }) }}</option>
+          </select>
+        </div>
       </div>
     </template>
 
@@ -66,12 +69,12 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import JfBadge from '../ui/JfBadge.vue'
 import JfIcon from '../ui/JfIcon.vue'
+import JfApprovalRow from '../ui/JfApprovalRow.vue'
 import InstanceDetailDrawer from '../drawers/InstanceDetailDrawer.vue'
 import ApproveDrawer from '../drawers/ApproveDrawer.vue'
 import { useJeeflowUi, useJfTranslate } from '../provider'
-import { fmtTime, taskStateLabel, taskStateBadgeType, rowTitle, rowSummary, rowInitiator, rowDept, rowPost, rowInstanceTime } from '../helpers'
+import { fmtTime, taskStateLabel, taskStateBadgeType, rowTitle, rowSummary, rowInitiator, rowDept, relTime } from '../helpers'
 import { toast } from '../toast'
 import type { TaskRow } from '../types'
 

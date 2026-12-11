@@ -37,6 +37,8 @@ export { default as JfUserPicker } from './ui/JfUserPicker.vue'
 export { default as JfIcon } from './ui/JfIcon.vue'
 export { default as JfTabs } from './ui/JfTabs.vue'
 export { default as JfApprovalRecord } from './ui/JfApprovalRecord.vue'
+export { default as JfApprovalRow } from './ui/JfApprovalRow.vue'
+export { default as JfAvatar } from './ui/JfAvatar.vue'
 export { default as JfInitiateExtras } from './ui/JfInitiateExtras.vue'
 
 // 布局

@@ -2,6 +2,18 @@
   <JfDrawer :visible="visible" :title="title" :width="width" fill @update:visible="emit('update:visible', $event)">
     <div v-if="loading" class="jf-loading">{{ tr('jf.approve.loading') }}</div>
     <template v-else-if="task">
+      <!-- 办理头部：先回答"在批哪条、谁提的、什么时候提的"，再进入表单/流程/记录 -->
+      <div class="jf-approve-hero" data-testid="jf-approve-hero">
+        <div class="jf-approve-hero__title-row">
+          <span class="jf-approve-hero__title">{{ approveTitle }}</span>
+          <JfBadge v-if="approveNode && approveNode !== approveTitle" type="info">{{ approveNode }}</JfBadge>
+        </div>
+        <div class="jf-approve-hero__meta">
+          <span v-if="approveInitiator && approveInitiator !== '-'">{{ tr('jf.instance.meta.initiator') }}<strong>{{ approveInitiator }}</strong></span>
+          <span v-if="approveDept && approveDept !== '-'">{{ approveDept }}</span>
+          <span v-if="approveTime">{{ tr('jf.instance.meta.time') }}<strong>{{ approveTime }}</strong></span>
+        </div>
+      </div>
       <JfTabs v-model="activeKey" :tabs="tabs" data-testid="jf-approve-root">
         <!-- 详情 -->
         <div v-show="activeKey === 'detail'">
@@ -230,6 +242,7 @@ import { ref, computed, watch } from 'vue'
 import type { Component } from 'vue'
 import JfDrawer from '../ui/JfDrawer.vue'
 import JfTabs from '../ui/JfTabs.vue'
+import JfBadge from '../ui/JfBadge.vue'
 import JfFlowViewer from '../ui/JfFlowViewer.vue'
 import JfUserPicker from '../ui/JfUserPicker.vue'
 import JfApprovalRecord from '../ui/JfApprovalRecord.vue'
@@ -243,6 +256,7 @@ import {
   resolveActionBtns, isBuiltinSchemaFormKey, resolveFormSource,
   schemaFieldLabels, extractBizFormData, extractTaskFormData,
   pickReapplyTarget, stripNextOperatorKeys, nodeAllowsAddSign,
+  fmtTime, stripTimeSuffix, rowTitle, rowInitiator, rowDept, rowInstanceTime,
   type ActionBtnKey, type FormSource,
 } from '../helpers'
 import { toast } from '../toast'
@@ -266,6 +280,8 @@ const tr = useJfTranslate()
 
 const loading = ref(false)
 const task = ref<TaskDetail | null>(null)
+/** 实例级上下文（标题/发起人/部门/时间）：任务详情出口不一定带 instanceExt，best-effort 补一份 */
+const instCtx = ref<Record<string, any> | null>(null)
 const highLight = ref<HighLightData | null>(null)
 const records = ref<ApprovalRecordRow[]>([])
 const assigneeRows = ref<AssigneeTextRow[]>([])
@@ -306,6 +322,31 @@ const tabs = computed(() => [
 ])
 
 const title = computed(() => (task.value ? tr('jf.approve.title.withName', { name: task.value.displayName }) : tr('jf.approve.title')))
+const heroVars = computed<Record<string, any>>(() => {
+  const d = instCtx.value
+  for (const cand of [d?.ext, d?.instanceExt, d?.variables]) {
+    if (cand && typeof cand === 'object' && Object.keys(cand).length) return cand
+  }
+  return {}
+})
+const approveTitle = computed(() => {
+  if (!task.value) return ''
+  const t = heroVars.value.autoGenTitle || heroVars.value.f_title
+  return t ? stripTimeSuffix(String(t)) : rowTitle(task.value)
+})
+const approveNode = computed(() => (task.value ? String(task.value.displayName || '') : ''))
+const approveInitiator = computed(() => {
+  const name = heroVars.value.u_realName
+  return name ? String(name) : task.value ? rowInitiator(task.value) : ''
+})
+const approveDept = computed(() => {
+  const dept = heroVars.value.u_deptName
+  return dept ? String(dept) : task.value ? rowDept(task.value) : ''
+})
+const approveTime = computed(() => {
+  const t = instCtx.value?.createTime || (task.value ? rowInstanceTime(task.value) : null)
+  return t ? fmtTime(t) : ''
+})
 const graph = computed(() => (task.value?.jsonObject as Record<string, any>) || null)
 const isDoing = computed(() => task.value?.taskState === 10)
 const isFirstTaskNode = computed(() => {
@@ -453,6 +494,7 @@ watch(() => [props.visible, props.taskId] as const, async ([v, id]) => {
   if (!v || !id) return
   loading.value = true
   task.value = null
+  instCtx.value = null
   highLight.value = null
   records.value = []
   assigneeRows.value = []
@@ -482,18 +524,16 @@ watch(() => [props.visible, props.taskId] as const, async ([v, id]) => {
       api.processInstance.highLight(instId).then((hl) => { highLight.value = hl }).catch(() => { highLight.value = null }),
       api.processInstance.approvalRecord(instId).then((rec) => { records.value = rec }).catch(() => { records.value = [] }),
       api.processInstance.getAssigneeTextData(instId).then((rows) => { assigneeRows.value = rows }).catch(() => { assigneeRows.value = [] }),
+      // 头部上下文与表单兜底同源：任务详情不带 instanceExt 的栈（如 Go demo）靠它补标题/发起人
+      api.processInstance.detail(instId).then((d) => {
+        instCtx.value = d as unknown as Record<string, any>
+        if (!task.value?.jsonObject && d.jsonObject) {
+          (task.value as any).jsonObject = d.jsonObject
+        }
+        const more = extractBizFormData(d)
+        if (Object.keys(more).length) bizFormData.value = more
+      }).catch(() => { instCtx.value = null }),
     ]
-    if (!Object.keys(bizFormData.value).length) {
-      jobs.push(
-        api.processInstance.detail(instId).then((d) => {
-          if (!task.value?.jsonObject && d.jsonObject) {
-            (task.value as any).jsonObject = d.jsonObject
-          }
-          const more = extractBizFormData(d)
-          if (Object.keys(more).length) bizFormData.value = more
-        }).catch(() => {}),
-      )
-    }
     await Promise.all(jobs)
   } finally {
     loading.value = false

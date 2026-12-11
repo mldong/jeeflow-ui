@@ -20,7 +20,7 @@ registerJeeflowBuiltinMessages('zh-CN', {
   'jf.mine.col.state': '状态',
   'jf.mine.col.time': '发起时间',
   'jf.mine.col.actions': '操作',
-  'jf.mine.row.detail': '详情 →',
+  'jf.mine.row.detail': '详情',
   'jf.mine.row.withdraw': '撤回',
   'jf.mine.empty': '暂无记录',
   'jf.mine.page.prev': '上一页',

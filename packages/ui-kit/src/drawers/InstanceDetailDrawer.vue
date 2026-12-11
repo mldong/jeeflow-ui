@@ -12,6 +12,22 @@
             <span v-if="assigneeText">{{ tr('jf.instance.meta.assignee') }}<strong>{{ assigneeText }}</strong></span>
           </div>
 
+          <!-- 实例级次要操作放头部右侧，避免夹在表单中段、下方留大片空白 -->
+          <div class="jf-detail-actions" data-testid="jf-detail-actions">
+            <button
+              v-if="can(['wf:processInstance:withdraw']) && data.state === 10 && activeTaskList.length"
+              class="jf-btn jf-btn--ghost jf-btn--sm"
+              :disabled="acting"
+              data-testid="jf-detail-btn-withdraw"
+              @click="withdraw"
+            >{{ tr('jf.instance.btn.withdraw') }}</button>
+            <button
+              v-if="can(['wf:processInstance:createCCInstance'])"
+              class="jf-btn jf-btn--ghost jf-btn--sm"
+              data-testid="jf-detail-btn-cc" @click="ccVisible = true"
+            >{{ tr('jf.instance.btn.cc') }}</button>
+          </div>
+
           <div v-if="progressNodes.length" class="jf-progress-panel" data-testid="jf-detail-progress-panel">
             <div v-for="p in progressNodes" :key="p.node" class="jf-progress-block">
               <div class="jf-progress-title">
@@ -24,6 +40,7 @@
                   :key="m.id"
                   class="jf-progress-member"
                   :class="{ 'jf-progress-member--done': m.done, 'jf-progress-member--active': m.active }"
+                  :title="m.done ? tr('jf.state.task.done') : m.active ? tr('jf.state.task.todo') : undefined"
                 >
                   {{ m.name || m.id }}{{ m.done ? ' ✓' : '' }}
                 </span>
@@ -51,21 +68,6 @@
             :empty-hint="tr('jf.instance.formEmpty')"
           />
           <div v-else class="jf-muted jf-form-hint" data-testid="jf-detail-hint-biz">{{ bizHint }}</div>
-
-          <div class="jf-detail-actions" data-testid="jf-detail-actions">
-            <button
-              v-if="can(['wf:processInstance:withdraw']) && data.state === 10 && activeTaskList.length"
-              class="jf-btn jf-btn--ghost"
-              :disabled="acting"
-              data-testid="jf-detail-btn-withdraw"
-              @click="withdraw"
-            >{{ tr('jf.instance.btn.withdraw') }}</button>
-            <button
-              v-if="can(['wf:processInstance:createCCInstance'])"
-              class="jf-btn jf-btn--ghost"
-              data-testid="jf-detail-btn-cc" @click="ccVisible = true"
-            >{{ tr('jf.instance.btn.cc') }}</button>
-          </div>
 
           <!-- 申请待办：并行分支可能退回出多条，每条各自一个返回目标、各自提交（提交选中的那条任务 id） -->
           <div v-if="applyTasks.length" class="jf-reapply-panel" data-testid="jf-detail-reapply-panel">
@@ -128,7 +130,7 @@ import JfApprovalRecord from '../ui/JfApprovalRecord.vue'
 import { SchemaForm } from '../form-registry'
 import { useJeeflowUi, useJfTranslate } from '../provider'
 import {
-  fmtTime, stateLabel, parseSchema, buildPermissionMap, firstTaskNode,
+  fmtTime, stateLabel, stripTimeSuffix, parseSchema, buildPermissionMap, firstTaskNode,
   schemaFieldLabels, extractBizFormData, firstTaskFormKey, isBuiltinSchemaFormKey,
   resolveFormSource, pickExt, pickInstanceExt, pickReapplyTarget, stripNextOperatorKeys,
   type FormSource,
@@ -201,7 +203,7 @@ const instVars = computed<Record<string, any>>(() => {
   return {}
 })
 const instanceTitle = computed(() =>
-  String(instVars.value.autoGenTitle || instVars.value.f_title || data.value?.displayName || '-'))
+  stripTimeSuffix(String(instVars.value.autoGenTitle || instVars.value.f_title || data.value?.displayName || '-')))
 const initiatorName = computed(() =>
   String(instVars.value.u_realName || data.value?.operator || '-'))
 const applyFormKey = computed(() => firstTaskFormKey(graph.value))
@@ -352,6 +354,11 @@ async function doCc() {
 </script>
 
 <style scoped>
+/* 头部元信息：轻量「标签 值」文本，不做灰底块（灰底会被误读成禁用输入框） */
+.jf-detail-meta { gap: 6px 18px; margin: 0 0 14px; font-size: 12px; color: #98a2b3; }
+.jf-detail-meta > span { display: inline; background: none; border: 0; padding: 0; }
+.jf-detail-meta strong { font-weight: 500; color: var(--jf-text, #344054); margin-left: 4px; }
+.jf-detail-actions { justify-content: flex-end; margin: -6px 0 12px; }
 .jf-progress-panel {
   border: 1px solid var(--jf-border, #f0f0f0); border-radius: 8px;
   padding: 10px 12px; background: var(--jf-hover-bg, #fafbfc);

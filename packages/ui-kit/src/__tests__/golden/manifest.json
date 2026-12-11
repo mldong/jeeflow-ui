@@ -1,64 +1,64 @@
 {
-  "sourceCommit": "6faf3c6275ba19b66e7def64c6687d466ae6560a",
-  "sealedBy": "i18n Wave 0 pre-baseline；Wave1 迁移后仅重签 vueTree；12-11 页头/列对齐重录 4 枚；12-11 晚按 vben5-wf 形态重构列表（搜索栏/工具条/链接操作/摘要列）再重录 4 枚",
+  "sourceCommit": "3f76b7925a4ec4c6868d5e129c8456fecdbe3e00",
+  "sealedBy": "12-11 晚按主流 OA（飞书/钉钉审批中心）形态重构：页头/内联搜索/卡片行/相对时间/发起卡/办理抽屉头部；金样增补 JfAvatar、JfApprovalRow",
   "harness": "createJeeflowUi(cfg) + app.provide(JeeflowUiKey, ctx); cfg carries NO i18n key; stubs.teleport=true",
-  "vueCount": 22,
-  "vueTree": "f662e15d35215d1a5817f63ef36a46d93da9e56e26a43397609e0197b94c50e3",
+  "vueCount": 24,
+  "vueTree": "ba7e9f1b404537085da7205c57caa49c7d2b4bf0f7d307dd6ba9c5feaaa3bca8",
   "files": {
     "pages__ApplyListPage": {
       "source": "src/pages/ApplyListPage.vue",
-      "sha256": "774dd388dbb0da184772484d48ce5f3253bbacc3afcaffb39f47b8fb9c07c258",
-      "bytes": 3306
+      "sha256": "a7b0c71a030b8c4ce5c7ae7c383c5b7ee2a770bc7e6dd1de1e8dca01fd36117f",
+      "bytes": 2976
     },
     "pages__CcListPage": {
       "source": "src/pages/CcListPage.vue",
-      "sha256": "dc693521d6794de21fb5274316769bfe5072bfecb0f50c1952f32f58a6a5160d",
-      "bytes": 3178
+      "sha256": "c85673155e401d7d02d72a4a77cc247213225e8091066aa13a890b327d50d653",
+      "bytes": 5167
     },
     "pages__DonePage": {
       "source": "src/pages/DonePage.vue",
-      "sha256": "da64abde108bb9a7906bcd7d5258aa983a0d3e6866f65fe6814455d493f6801f",
-      "bytes": 5022
+      "sha256": "f00a64561dac0d7436b22b3b9e333bdcde8be0f2068ec91d182e77373de0ced0",
+      "bytes": 7310
     },
     "pages__MyInstancePage": {
       "source": "src/pages/MyInstancePage.vue",
-      "sha256": "e2a2e18e935cf09f767c42989da2faebb33cf8c7b0f622ac057153e33142413f",
-      "bytes": 3716
+      "sha256": "87ac45b7a89b7f33206d11fe5aad1314d1f6dbdf8850d437daefe0cfd26d1a9e",
+      "bytes": 6519
     },
     "pages__ProcessDefinePage": {
       "source": "src/pages/ProcessDefinePage.vue",
-      "sha256": "7747264c9c56d897ec0ae6aa74cead0f294c3a3cde750eba620faf49553fa58f",
-      "bytes": 3561
+      "sha256": "23d6a41699e7925214df508e25713913bc04e6378b0797d65fdb22f2f5424c51",
+      "bytes": 3695
     },
     "pages__ProcessDesignPage": {
       "source": "src/pages/ProcessDesignPage.vue",
-      "sha256": "0d16a94de61d234294918a84e980f40a27faf1be23417e6d5be285536551ab57",
-      "bytes": 3724
+      "sha256": "fe01cc6d41520675022e93b2babb386ba7b07c90a4d1917dc3b270e213ec3e7e",
+      "bytes": 3858
     },
     "pages__SurrogatePage": {
       "source": "src/pages/SurrogatePage.vue",
-      "sha256": "c31ace6e4603877d8fefc9f74ffd4795b8160a1a52073d708148d978f9235501",
-      "bytes": 1825
+      "sha256": "b69033ebb264a4aee5870bad00fd7f679f069697403d1d8bdf5e44154893d361",
+      "bytes": 1892
     },
     "pages__TodoPage": {
       "source": "src/pages/TodoPage.vue",
-      "sha256": "460593eab08775f70bfc10c39a3b442e477a50bd65b6dddde1382b380568412a",
-      "bytes": 4658
+      "sha256": "4444e5d0deb4f0f5b7fa198fc62bdcdf7fa881bc86f50729df43c2c1b2f22991",
+      "bytes": 6832
     },
     "pages__WorkbenchPage": {
       "source": "src/pages/WorkbenchPage.vue",
-      "sha256": "cc237c4ffc5d7329eefffeb45084c9d37fe754911159d41623ec1b8281971537",
-      "bytes": 3950
+      "sha256": "26bd906a7dbc27edbf79241169d57962c9d8d28271ad398270c31c016c24773f",
+      "bytes": 7745
     },
     "drawers__ApproveDrawer": {
       "source": "src/drawers/ApproveDrawer.vue",
-      "sha256": "79c80d01499b1f05a94bd0ae36312a4fea5ba5e3d217fd69b2db0fdc53472617",
-      "bytes": 16220
+      "sha256": "17a59393cf4562487f00211f323cf421ed7e20c87ba78b5b384e5ffacbd72979",
+      "bytes": 17479
     },
     "drawers__InstanceDetailDrawer": {
       "source": "src/drawers/InstanceDetailDrawer.vue",
-      "sha256": "0413d35bd6fe9997a4a7a95084a937984f95c69148a7a6189194de46f5952ee9",
-      "bytes": 17186
+      "sha256": "47488626a671925dae9eb10276bf7c7c5146fd8f1cafe6600c0d98e949eeff8d",
+      "bytes": 17721
     },
     "drawers__StartDrawer": {
       "source": "src/drawers/StartDrawer.vue",
@@ -72,13 +72,23 @@
     },
     "ui__JfApprovalRecord": {
       "source": "src/ui/JfApprovalRecord.vue",
-      "sha256": "3383e98291fc982b3c61773f7841aee6a7e3ebd2e68e4f4006df457ec715b8ca",
-      "bytes": 3968
+      "sha256": "e15642668ab95819759f1a3e71abc4ab63e4cdd369e5abed8f0b61f8b280021b",
+      "bytes": 4370
+    },
+    "ui__JfApprovalRow": {
+      "source": "src/ui/JfApprovalRow.vue",
+      "sha256": "f363ea93d9220910074408c0d5c1e2169e4491f1a647cbd8378b60f060c56d86",
+      "bytes": 1439
+    },
+    "ui__JfAvatar": {
+      "source": "src/ui/JfAvatar.vue",
+      "sha256": "f19c033f0608fd6cba82ef9df40433a5b8f891e2e3d8333982455daa88d8044a",
+      "bytes": 157
     },
     "ui__JfBadge": {
       "source": "src/ui/JfBadge.vue",
-      "sha256": "701b845733c3b52a39ee31e8f8c1597a64d9cf75a2f632fef2b9721ebb12600b",
-      "bytes": 74
+      "sha256": "e583bbdb6ef58045fff701af75d14edd6a837eac303597732c514d84c48e505c",
+      "bytes": 141
     },
     "ui__JfDrawer": {
       "source": "src/ui/JfDrawer.vue",

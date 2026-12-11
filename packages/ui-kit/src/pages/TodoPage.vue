@@ -1,60 +1,66 @@
 <template>
   <div class="jf-page" data-testid="jf-todo-root">
-    <h2 v-if="showHeader" class="jf-page-title"><JfIcon name="todo" :size="18" /> {{ tr('jf.todo.title') }}</h2>
-    <div class="jf-searchbar" data-testid="jf-todo-searchbar">
-      <div class="jf-field">
-        <label>{{ tr('jf.todo.search.nodeLabel') }}</label>
-        <input
-          v-model="keyword"
-          data-testid="jf-todo-search" class="jf-input"
-          :placeholder="tr('jf.todo.search.placeholder')"
-          @keyup.enter="goSearch"
-        />
+    <div class="jf-page-head">
+      <div v-if="showHeader" class="jf-page-head__titles">
+        <span class="jf-page-head__icon"><JfIcon name="todo" :size="18" /></span>
+        <h2 class="jf-page-head__title">{{ tr('jf.todo.title') }}</h2>
+        <span class="jf-page-head__count">{{ recordCount }}</span>
       </div>
-      <button class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-todo-search-btn" @click="goSearch">{{ tr('jf.common.search') }}</button>
-      <button class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-todo-search-reset" @click="resetSearch">{{ tr('jf.common.reset') }}</button>
+      <div class="jf-searchbar" data-testid="jf-todo-searchbar">
+        <div class="jf-search__field">
+          <JfIcon name="search" :size="14" class="jf-search__icon" />
+          <input
+            v-model="keyword"
+            data-testid="jf-todo-search" class="jf-input jf-search__input"
+            :placeholder="tr('jf.todo.search.placeholder')"
+            @keyup.enter="goSearch"
+          />
+        </div>
+        <button class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-todo-search-btn" @click="goSearch">{{ tr('jf.common.search') }}</button>
+        <button class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-todo-search-reset" @click="resetSearch">{{ tr('jf.common.reset') }}</button>
+        <button class="jf-icon-btn" data-testid="jf-todo-refresh" :title="tr('jf.common.refresh')" @click="reload"><JfIcon name="refresh" :size="15" /></button>
+      </div>
     </div>
-    <div v-if="loading" class="jf-loading">{{ tr('jf.todo.loading') }}</div>
+
+    <div v-if="loading" class="jf-skeleton-list">
+      <div v-for="n in 3" :key="n" class="jf-skeleton"></div>
+    </div>
     <template v-else>
-      <div class="jf-tablebar">
-        <span>{{ tr('jf.common.total', { n: recordCount }) }}</span>
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-todo-refresh" @click="reload">{{ tr('jf.common.refresh') }}</button>
+      <div v-if="rows.length" class="jf-rows" data-testid="jf-todo-table">
+        <JfApprovalRow
+          v-for="t in rows" :key="t.id" :data-testid="`jf-todo-row-${t.id}`"
+          :avatar="rowInitiator(t)" :title="rowTitle(t)"
+          :status="t.displayName" status-type="info"
+          :summary="rowSummary(t)"
+          :meta="[rowInitiator(t), rowDept(t)]"
+          :time="relTime(rowInstanceTime(t), tr)" :time-title="fmtTime(rowInstanceTime(t))"
+          :active="highlight === t.id"
+          @open="openDetail(t.processInstanceId)"
+        >
+          <template #actions>
+            <button v-if="can(['wf:processTask:execute'])" class="jf-btn jf-btn--primary jf-btn--sm" :data-testid="`jf-todo-row-execute-${t.id}`" @click="openApprove(t.id)">{{ tr('jf.todo.row.execute') }}</button>
+            <button v-if="can(['wf:processTask:surrogate'])" class="jf-link-btn" :data-testid="`jf-todo-row-surrogate-${t.id}`" @click="openSurrogate(t.id)">{{ tr('jf.todo.row.surrogate') }}</button>
+            <button v-if="can(['wf:processTask:transfer'])" class="jf-link-btn" :data-testid="`jf-todo-row-transfer-${t.id}`" @click="openTransfer(t.id)">{{ tr('jf.todo.row.transfer') }}</button>
+            <button v-if="can(['wf:processTask:execute'])" class="jf-link-btn" :data-testid="`jf-todo-row-aidant-${t.id}`" @click="openAidant(t.id)">{{ tr('jf.todo.row.aidant') }}</button>
+            <button class="jf-link-btn" :data-testid="`jf-todo-row-detail-${t.id}`" @click="openDetail(t.processInstanceId)">{{ tr('jf.todo.row.detail') }}</button>
+          </template>
+        </JfApprovalRow>
       </div>
-      <table v-if="rows.length" class="jf-table" data-testid="jf-todo-table">
-        <thead>
-          <tr><th>{{ tr('jf.todo.col.title') }}</th><th>{{ tr('jf.todo.col.summary') }}</th><th>{{ tr('jf.todo.col.task') }}</th><th>{{ tr('jf.todo.col.initiator') }}</th><th>{{ tr('jf.todo.col.time') }}</th><th>{{ tr('jf.todo.col.dept') }}</th><th>{{ tr('jf.todo.col.post') }}</th><th>{{ tr('jf.todo.col.actions') }}</th></tr>
-        </thead>
-        <tbody>
-          <tr v-for="t in rows" :key="t.id" :data-testid="`jf-todo-row-${t.id}`" :class="{ 'jf-row-flash': highlight === t.id }">
-            <td class="jf-cell-ellipsis" :title="rowTitle(t)">{{ rowTitle(t) }}</td>
-            <td class="jf-muted">{{ rowSummary(t) }}</td>
-            <td><strong>{{ t.displayName }}</strong></td>
-            <td class="jf-muted">{{ rowInitiator(t) }}</td>
-            <td class="jf-muted">{{ fmtTime(rowInstanceTime(t)) }}</td>
-            <td class="jf-muted">{{ rowDept(t) }}</td>
-            <td class="jf-muted">{{ rowPost(t) }}</td>
-            <td>
-              <div class="jf-link-row">
-                <button v-if="can(['wf:processTask:execute'])" class="jf-link-btn" :data-testid="`jf-todo-row-execute-${t.id}`" @click="openApprove(t.id)">{{ tr('jf.todo.row.execute') }}</button>
-                <button v-if="can(['wf:processTask:surrogate'])" class="jf-link-btn" :data-testid="`jf-todo-row-surrogate-${t.id}`" @click="openSurrogate(t.id)">{{ tr('jf.todo.row.surrogate') }}</button>
-                <button v-if="can(['wf:processTask:transfer'])" class="jf-link-btn" :data-testid="`jf-todo-row-transfer-${t.id}`" @click="openTransfer(t.id)">{{ tr('jf.todo.row.transfer') }}</button>
-                <button v-if="can(['wf:processTask:execute'])" class="jf-link-btn" :data-testid="`jf-todo-row-aidant-${t.id}`" @click="openAidant(t.id)">{{ tr('jf.todo.row.aidant') }}</button>
-                <button class="jf-link-btn" :data-testid="`jf-todo-row-detail-${t.id}`" @click="openDetail(t.processInstanceId)">{{ tr('jf.todo.row.detail') }}</button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <div v-else class="jf-empty" data-testid="jf-todo-empty">{{ tr('jf.todo.empty') }}</div>
+      <div v-else class="jf-empty-box" data-testid="jf-todo-empty">
+        <span class="jf-empty-box__icon"><JfIcon name="todo" :size="22" /></span>
+        <span>{{ tr('jf.todo.empty') }}</span>
+      </div>
 
       <!-- 分页 -->
       <div v-if="recordCount > 0" class="jf-pagination" data-testid="jf-todo-pagination">
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-todo-page-prev" @click="go(pageNum - 1)">{{ tr('jf.todo.page.prev') }}</button>
-        <span class="jf-muted">{{ tr('jf.todo.page.summary', { page: pageNum, total: totalPage, n: recordCount }) }}</span>
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-todo-page-next" @click="go(pageNum + 1)">{{ tr('jf.todo.page.next') }}</button>
-        <select v-model.number="pageSize" class="jf-input jf-page-size" data-testid="jf-todo-page-size" @change="go(1)">
-          <option v-for="n in PAGE_SIZES" :key="n" :value="n">{{ tr('jf.common.pageSize', { n }) }}</option>
-        </select>
+        <span class="jf-pager__info">{{ tr('jf.todo.page.summary', { page: pageNum, total: totalPage, n: recordCount }) }}</span>
+        <div class="jf-pager__nav">
+          <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-todo-page-prev" @click="go(pageNum - 1)">{{ tr('jf.todo.page.prev') }}</button>
+          <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-todo-page-next" @click="go(pageNum + 1)">{{ tr('jf.todo.page.next') }}</button>
+          <select v-model.number="pageSize" class="jf-input jf-page-size" data-testid="jf-todo-page-size" @change="go(1)">
+            <option v-for="n in PAGE_SIZES" :key="n" :value="n">{{ tr('jf.common.pageSize', { n }) }}</option>
+          </select>
+        </div>
       </div>
     </template>
 
@@ -117,10 +123,11 @@ import { ref, onMounted } from 'vue'
 import JfIcon from '../ui/JfIcon.vue'
 import JfDrawer from '../ui/JfDrawer.vue'
 import JfUserPicker from '../ui/JfUserPicker.vue'
+import JfApprovalRow from '../ui/JfApprovalRow.vue'
 import ApproveDrawer from '../drawers/ApproveDrawer.vue'
 import InstanceDetailDrawer from '../drawers/InstanceDetailDrawer.vue'
 import { useJeeflowUi, useJfTranslate } from '../provider'
-import { fmtTime, rowTitle, rowSummary, rowInitiator, rowDept, rowPost, rowInstanceTime } from '../helpers'
+import { fmtTime, rowTitle, rowSummary, rowInitiator, rowDept, rowInstanceTime, relTime } from '../helpers'
 import { toast } from '../toast'
 import type { TaskRow } from '../types'
 

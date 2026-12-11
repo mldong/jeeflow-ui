@@ -64,6 +64,26 @@ export function fmtTime(t: string | null | undefined, short = false): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
 }
 
+/**
+ * 列表相对时间（OA 列表口径：刚刚 / N 分钟前 / N 小时前 / N 天前）。
+ * 7 天以上回落到日期（yyyy-MM-dd），避免"第 38 天前"这种没人读的文案；非法时间原样返回。
+ */
+export function relTime(t: string | null | undefined, tr: JfTranslate = builtinT): string {
+  if (!t) return ''
+  const d = new Date(t)
+  if (isNaN(d.getTime())) return t
+  const diff = Date.now() - d.getTime()
+  if (diff < 0) return fmtTime(t, true)
+  const minutes = Math.floor(diff / 60000)
+  if (minutes < 1) return tr('jf.time.justNow')
+  if (minutes < 60) return tr('jf.time.minutesAgo', { n: minutes })
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return tr('jf.time.hoursAgo', { n: hours })
+  const days = Math.floor(hours / 24)
+  if (days < 7) return tr('jf.time.daysAgo', { n: days })
+  return fmtTime(t, false).slice(0, 10)
+}
+
 /** 是否任务节点（snaker:task / task） */
 function isTaskType(type: unknown): boolean {
   return type === 'snaker:task' || type === 'task'
@@ -493,10 +513,16 @@ function rowVarSources(row: any): Record<string, any>[] {
  * 列表行流程标题（vben5-wf 口径：列读 ext.autoGenTitle / ext.f_title，
  * 任务行上的实例变量叫 instanceExt）。取不到再回落流程定义显示名。
  */
+/** 自动生成标题常带 `-2026-12-09 11:14:18` 尾巴；列表展示剥掉时间戳，悬停原值不再重复给出 */
+export function stripTimeSuffix(s: string): string {
+  const out = s.replace(/\s*[-—–]?\s*\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}\s*$/, '').trim()
+  return out || s
+}
+
 export function rowTitle(row: any): string {
   for (const src of rowVarSources(row)) {
     const t = src.autoGenTitle || src.f_title
-    if (t) return String(t)
+    if (t) return stripTimeSuffix(String(t))
   }
   return String(row?.displayName || row?.processDefineDisplayName || '-')
 }

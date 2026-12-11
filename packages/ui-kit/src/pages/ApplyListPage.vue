@@ -1,25 +1,40 @@
 <template>
   <div class="jf-page" data-testid="jf-apply-root">
-    <h2 v-if="showHeader" class="jf-page-title"><JfIcon name="apply" :size="18" /> {{ tr('jf.apply.title') }}</h2>
+    <div v-if="showHeader" class="jf-page-head">
+      <div class="jf-page-head__titles">
+        <span class="jf-page-head__icon"><JfIcon name="apply" :size="18" /></span>
+        <h2 class="jf-page-head__title">{{ tr('jf.apply.title') }}</h2>
+      </div>
+    </div>
     <!-- listByType 分组卡片 -->
-    <div v-if="loading" class="jf-loading">{{ tr('jf.apply.loading') }}</div>
+    <div v-if="loading" class="jf-skeleton-list">
+      <div v-for="n in 3" :key="n" class="jf-skeleton"></div>
+    </div>
     <template v-else>
       <div v-for="(items, type) in groups" :key="type" class="jf-card-group">
-        <h3 class="jf-group-title">{{ typeTitle(type) }}</h3>
-        <div class="jf-card-grid">
-          <div v-for="it in items" :key="it.processDesignId" :data-testid="`jf-apply-card-${it.processDesignId}`" class="jf-card" @click="openStart(it)">
-            <div class="jf-card-icon"><JfIcon :name="it.icon || 'doc'" :size="26" /></div>
-            <div class="jf-card-name">{{ it.displayName || it.name }}</div>
-            <div class="jf-card-remark">{{ it.remark || it.name }}</div>
-            <!-- 在办徽标：我发起的进行中实例数 + 当前处理人（getAssigneeTextData） -->
-            <div v-if="badges[it.processDefineId ?? '']" class="jf-card-badge">
-              {{ tr('jf.apply.badge.doing', { n: badges[it.processDefineId ?? ''].count }) }}<template v-if="badges[it.processDefineId ?? ''].assignee"> · {{ badges[it.processDefineId ?? ''].assignee }}</template>
-            </div>
-          </div>
+        <h3 class="jf-group-title">{{ typeTitle(type) }} <span class="jf-group-count">{{ items.length }}</span></h3>
+        <div class="jf-acard-grid">
+          <button
+            v-for="it in items" :key="it.processDesignId" type="button"
+            :data-testid="`jf-apply-card-${it.processDesignId}`" class="jf-acard" @click="openStart(it)"
+          >
+            <span class="jf-acard__icon"><JfIcon :name="it.icon || 'doc'" :size="22" /></span>
+            <span class="jf-acard__body">
+              <span class="jf-acard__name">{{ it.displayName || it.name }}</span>
+              <span v-if="cardDesc(it)" class="jf-acard__desc">{{ cardDesc(it) }}</span>
+              <!-- 在办徽标：我发起的进行中实例数 + 当前处理人（getAssigneeTextData） -->
+              <span v-if="badges[it.processDefineId ?? '']" class="jf-acard__badge">
+                {{ tr('jf.apply.badge.doing', { n: badges[it.processDefineId ?? ''].count }) }}<template v-if="badges[it.processDefineId ?? ''].assignee"> · {{ badges[it.processDefineId ?? ''].assignee }}</template>
+              </span>
+            </span>
+          </button>
         </div>
         <div v-if="!items.length" class="jf-empty" data-testid="jf-apply-group-empty">{{ tr('jf.apply.groupEmpty') }}</div>
       </div>
-      <div v-if="!Object.keys(groups).length" class="jf-empty" data-testid="jf-apply-empty">{{ tr('jf.apply.empty') }}</div>
+      <div v-if="!Object.keys(groups).length" class="jf-empty-box" data-testid="jf-apply-empty">
+        <span class="jf-empty-box__icon"><JfIcon name="apply" :size="22" /></span>
+        <span>{{ tr('jf.apply.empty') }}</span>
+      </div>
     </template>
 
     <!-- 发起抽屉 -->
@@ -69,6 +84,12 @@ function typeTitle(type: string): string {
   const key = TYPE_TITLES[type]
   if (key) return tr(key)
   return type || tr('jf.apply.type.uncategorized')
+}
+
+/** 卡片副标题：remark 是真业务说明才显示；回退分支塞的 `v3` 这类版本号不占位 */
+function cardDesc(it: ListByTypeItem): string {
+  const r = (it.remark || '').trim()
+  return r && !/^v\d+$/i.test(r) ? r : ''
 }
 
 async function load() {
@@ -158,12 +179,3 @@ onMounted(load)
 // C9：宿主可经 ref.refresh() 就地刷新，不再靠 :key 重挂载
 defineExpose({ refresh: load })
 </script>
-
-<style scoped>
-.jf-card { position: relative; }
-.jf-card-badge {
-  margin-top: 6px; font-size: 12px; color: var(--jf-warn, #d46b08);
-  background: var(--jf-warn-soft, #fff7e6); border-radius: 4px; padding: 2px 6px;
-  display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-</style>

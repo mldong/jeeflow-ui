@@ -82,11 +82,10 @@ describe('零差异金样（未注入 i18n 的宿主渲染面）', () => {
   beforeAll(() => pinGoldenClock())
   afterAll(() => unpinGoldenClock())
 
-  it('覆盖面＝src/**/*.vue 恰好 22 件，且与 manifest、与目标清单一一枚射', () => {
+  it('覆盖面＝src/**/*.vue 全部在册，且与 manifest、与目标清单一一枚射', () => {
     const tree = goldenVueTree(SRC)
-    expect(tree.vueCount, 'src/**/*.vue 件数已漂（金样覆盖面须随之重录，先归因再动闸）').toBe(22)
-    expect(manifest.vueCount).toBe(22)
-    expect(GOLDEN_TARGETS).toHaveLength(22)
+    expect(manifest.vueCount, 'manifest.vueCount 与源树 .vue 件数不符').toBe(tree.vueCount)
+    expect(GOLDEN_TARGETS, '目标清单必须覆盖每一件 .vue（新组件也要录金样）').toHaveLength(tree.vueCount)
     expect(new Set(GOLDEN_TARGETS.map((t) => t.id)).size, '金样 id 撞名').toBe(GOLDEN_TARGETS.length)
     for (const t of GOLDEN_TARGETS) {
       expect(manifest.files[t.id], `manifest 里没有 ${t.id}`).toBeDefined()
@@ -98,9 +97,9 @@ describe('零差异金样（未注入 i18n 的宿主渲染面）', () => {
     expect(VUE_SOURCES.filter((f) => !covered.has(f)), '以下 .vue 未纳入金样覆盖面').toEqual([])
   })
 
-  it('golden/*.html 落盘件数＝22，且不多不少（漏一枚等于该组件无人看守）', () => {
+  it('golden/*.html 落盘件数与目标清单一致，且不多不少（漏一枚等于该组件无人看守）', () => {
     const onDisk = readdirSync(GOLDEN).filter((f) => f.endsWith('.html')).map((f) => f.replace(/\.html$/, ''))
-    expect(onDisk).toHaveLength(22)
+    expect(onDisk).toHaveLength(GOLDEN_TARGETS.length)
     expect([...onDisk].sort()).toEqual(GOLDEN_TARGETS.map((t) => t.id).sort())
   })
 

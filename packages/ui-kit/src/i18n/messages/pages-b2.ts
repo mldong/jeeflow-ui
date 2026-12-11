@@ -32,6 +32,8 @@ registerJeeflowBuiltinMessages('zh-CN', {
   // 概览三块面板
   'jf.workbench.panel.trend': '近 7 天趋势',
   'jf.workbench.panel.trendSeries': '发起 / 办结',
+  'jf.workbench.legend.started': '发起',
+  'jf.workbench.legend.finished': '办结',
   'jf.workbench.panel.topDefine': '流程 Top 5',
   'jf.workbench.panel.state': '状态分布',
   'jf.workbench.trend.barTitle': '{bucket}：发起 {started} / 办结 {finished}',
