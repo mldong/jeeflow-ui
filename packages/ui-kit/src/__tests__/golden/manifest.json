@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "56944733b3dddd5f5ba33be9a72353624250b919",
+  "sourceCommit": "01c6992d8632752eca201b001718e650ddd8399b",
   "sealedBy": "zz-record 2026-12-11 detail view/reapply gate + designer extension",
   "harness": "src/__tests__/fixtures/render-fixtures.ts",
   "vueCount": 24,
