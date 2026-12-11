@@ -10,6 +10,17 @@
         rel="noopener noreferrer"
         title="含权限、低代码、完整 mldong 框架栈"
       >完整版演示 →</a>
+      <!-- 界面语言：演示组件包 i18n 通道（?locale= / localStorage） -->
+      <div class="demo-segment">
+        <button
+          v-for="l in locales"
+          :key="l.value"
+          class="demo-segment__item"
+          :class="{ active: locale === l.value }"
+          :title="l.label"
+          @click="switchLocale(l.value)"
+        >{{ l.short }}</button>
+      </div>
       <!-- 后端切换：分段控件（SPA 热切换，不 reload） -->
       <div class="demo-segment">
         <button
@@ -50,14 +61,14 @@
       </div>
     </template>
 
-    <!-- 内容区：按菜单渲染页面组件（refreshTick 变化 → 重挂载刷新数据） -->
-    <component :is="currentComponent" :key="`${currentKey}:${refreshTick}`" @goto="onSelect" />
+    <!-- 内容区：按菜单渲染页面组件；刷新走组件暴露的 refresh()，不再靠 :key 重挂载（C9） -->
+    <component :is="currentComponent" :key="currentKey" ref="pageRef" @goto="onSelect" />
   </JfLayout>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { JfLayout } from '@mldong/jeeflow-ui'
+import { inject, ref, computed, onMounted, onUnmounted } from 'vue'
+import { JfLayout, JeeflowUiKey } from '@mldong/jeeflow-ui'
 import {
   JfWorkbenchPage, JfApplyListPage, JfMyInstancePage, JfTodoPage, JfDonePage, JfCcListPage,
   JfProcessDefinePage, JfProcessDesignPage, JfSurrogatePage,
@@ -95,7 +106,41 @@ if (langBackend && backends.some(b => b.value === langBackend && !b.disabled)) {
 }
 const currentUser = ref(localStorage.getItem('jeeflow_user') || 'userA')
 const userOpen = ref(false)
-const refreshTick = ref(0)
+const pageRef = ref(null)
+const jeeflowUi = inject(JeeflowUiKey)
+
+// ── 界面语言（?locale= 优先，其次 localStorage；zh-CN 为内建兜底）──
+const LOCALE_KEY = 'jeeflow_locale'
+const locales = [
+  { value: 'zh-CN', short: '中', label: '简体中文' },
+  { value: 'en-US', short: 'EN', label: 'English' },
+]
+function normalizeLocale(v) {
+  if (!v) return ''
+  const s = String(v).toLowerCase()
+  if (s.startsWith('en')) return 'en-US'
+  if (s.startsWith('zh')) return 'zh-CN'
+  return ''
+}
+const urlLocale = normalizeLocale(new URLSearchParams(location.search).get('locale'))
+const locale = ref(urlLocale || normalizeLocale(localStorage.getItem(LOCALE_KEY)) || 'zh-CN')
+if (urlLocale) localStorage.setItem(LOCALE_KEY, urlLocale)
+
+function switchLocale(v) {
+  if (locale.value === v) return
+  locale.value = v
+  localStorage.setItem(LOCALE_KEY, v)
+  jeeflowUi?.setLocale(v)
+  const url = new URL(location.href)
+  if (v === 'zh-CN') url.searchParams.delete('locale')
+  else url.searchParams.set('locale', v)
+  history.replaceState(null, '', url.toString())
+}
+
+/** C9：切后端 / 切用户后就地刷新当前页，不再靠 :key 重挂载 */
+function refreshCurrent() {
+  pageRef.value?.refresh?.()
+}
 
 function userOf(userId) {
   return DEMO_USERS.find((u) => u.userId === userId) || { realName: userId, postName: '-', deptName: '-' }
@@ -122,13 +167,13 @@ function switchBackend(v) {
   const url = new URL(location.href)
   if (entry) url.searchParams.set('lang', entry[0]); else url.searchParams.delete('lang')
   history.replaceState(null, '', url.toString())
-  refreshTick.value++
+  refreshCurrent()
 }
 function switchUser(userId) {
   currentUser.value = userId
   localStorage.setItem('jeeflow_user', userId)
   userOpen.value = false
-  refreshTick.value++
+  refreshCurrent()
 }
 
 function onClickOutside() {

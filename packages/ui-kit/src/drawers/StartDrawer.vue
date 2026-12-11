@@ -21,7 +21,7 @@
           />
           <div class="jf-drawer-actions" data-testid="jf-start-actions">
             <button class="jf-btn jf-btn--ghost" data-testid="jf-start-btn-cancel" @click="emit('update:visible', false)">{{ tr('jf.start.btn.cancel') }}</button>
-            <button class="jf-btn jf-btn--primary" :disabled="starting" data-testid="jf-start-btn-start" @click="doStart">
+            <button v-if="can(['wf:processDefine:startAndExecute'])" class="jf-btn jf-btn--primary" :disabled="starting" data-testid="jf-start-btn-start" @click="doStart">
               {{ starting ? tr('jf.start.btn.starting') : tr('jf.start.btn.start') }}
             </button>
           </div>
@@ -66,7 +66,7 @@ const emit = defineEmits<{
   started: [instanceId: string]
 }>()
 
-const { api, getForm } = useJeeflowUi()
+const { api, getForm, can } = useJeeflowUi()
 const tr = useJfTranslate()
 
 const loading = ref(false)

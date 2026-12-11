@@ -2,6 +2,19 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import { createJeeflowUi, JeeflowUiKey } from '@mldong/jeeflow-ui'
 import '@mldong/jeeflow-ui/dist/style.css'
+import { EN_US } from './locales/en-US.js'
+
+// ?locale= 优先，其次 localStorage；zh-CN 为内建兜底（T6）
+function normalizeLocale(v) {
+  if (!v) return ''
+  const s = String(v).toLowerCase()
+  if (s.startsWith('en')) return 'en-US'
+  if (s.startsWith('zh')) return 'zh-CN'
+  return ''
+}
+const initialLocale = normalizeLocale(new URLSearchParams(location.search).get('locale'))
+  || normalizeLocale(localStorage.getItem('jeeflow_locale'))
+  || 'zh-CN'
 
 // 演示用户（与四后端同一套 8 个具名用户）
 export const DEMO_USERS = [
@@ -50,6 +63,8 @@ const jeeflowUi = createJeeflowUi({
   getOperator: () => localStorage.getItem('jeeflow_user') || 'userA',
   getToken: () => null,
   hasPermission: () => true, // demo 无权限体系：全放行（宿主接入时按 wf:{action} 权限码判断）
+  // 整包译文字典：en-US 由 demo 自带，zh-CN 走包内建表；切语言用 ctx.setLocale（不重挂载）
+  i18n: { locale: initialLocale, messages: { 'en-US': EN_US } },
   adapters: {
     listUsers: async (keyword) => filterByKw(DEMO_USERS, keyword, ['userId', 'realName']),
     getUsersByIds: async (ids) => DEMO_USERS.filter((u) => ids.includes(u.userId)),

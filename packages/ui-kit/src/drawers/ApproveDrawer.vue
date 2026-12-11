@@ -82,18 +82,18 @@
                 v-model:next-operators="nextOperators"
               />
               <div class="jf-approve-actions">
-                <button v-if="hasBtn('AGREE')" class="jf-btn jf-btn--primary" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-agree" @click="doExecute(SubmitType.AGREE)">{{ tr('jf.approve.btn.agree') }}</button>
-                <button v-if="hasBtn('REJECT')" class="jf-btn jf-btn--danger" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-reject" @click="doExecute(SubmitType.REJECT)">{{ tr('jf.approve.btn.reject') }}</button>
-                <button v-if="hasBtn('ROLLBACK')" class="jf-btn jf-btn--ghost" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-rollback" @click="doExecute(SubmitType.ROLLBACK)">{{ tr('jf.approve.btn.rollback') }}</button>
-                <button v-if="hasBtn('ROLLBACK_TO_OPERATOR')" class="jf-btn jf-btn--ghost" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-rollback-operator" @click="doExecute(SubmitType.ROLLBACK_TO_OPERATOR)">{{ tr('jf.approve.btn.rollbackOperator') }}</button>
-                <button v-if="hasBtn('COUNTERSIGN_DISAGREE')" class="jf-btn jf-btn--danger" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-countersign-disagree" @click="doCountersignDisagree">{{ tr('jf.approve.btn.countersignDisagree') }}</button>
-                <button v-if="hasBtn('JUMP')" class="jf-btn jf-btn--ghost" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-jump" @click="openJump">{{ tr('jf.approve.btn.jump') }}</button>
-                <button class="jf-btn jf-btn--ghost" :disabled="submitting" data-testid="jf-approve-btn-transfer" @click="transferVisible = true">{{ tr('jf.approve.btn.transfer') }}</button>
+                <button v-if="hasBtn('AGREE') && can(['wf:processTask:execute'])" class="jf-btn jf-btn--primary" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-agree" @click="doExecute(SubmitType.AGREE)">{{ tr('jf.approve.btn.agree') }}</button>
+                <button v-if="hasBtn('REJECT') && can(['wf:processTask:execute'])" class="jf-btn jf-btn--danger" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-reject" @click="doExecute(SubmitType.REJECT)">{{ tr('jf.approve.btn.reject') }}</button>
+                <button v-if="hasBtn('ROLLBACK') && can(['wf:processTask:execute'])" class="jf-btn jf-btn--ghost" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-rollback" @click="doExecute(SubmitType.ROLLBACK)">{{ tr('jf.approve.btn.rollback') }}</button>
+                <button v-if="hasBtn('ROLLBACK_TO_OPERATOR') && can(['wf:processTask:execute'])" class="jf-btn jf-btn--ghost" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-rollback-operator" @click="doExecute(SubmitType.ROLLBACK_TO_OPERATOR)">{{ tr('jf.approve.btn.rollbackOperator') }}</button>
+                <button v-if="hasBtn('COUNTERSIGN_DISAGREE') && can(['wf:processTask:execute'])" class="jf-btn jf-btn--danger" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-countersign-disagree" @click="doCountersignDisagree">{{ tr('jf.approve.btn.countersignDisagree') }}</button>
+                <button v-if="hasBtn('JUMP') && can(['wf:processTask:execute'])" class="jf-btn jf-btn--ghost" :disabled="submitting || countersignWaiting || aidantWaiting" data-testid="jf-approve-btn-jump" @click="openJump">{{ tr('jf.approve.btn.jump') }}</button>
+                <button v-if="can(['wf:processTask:transfer'])" class="jf-btn jf-btn--ghost" :disabled="submitting" data-testid="jf-approve-btn-transfer" @click="transferVisible = true">{{ tr('jf.approve.btn.transfer') }}</button>
                 <!-- 协办（issues/253）：独立入口，不寄生在办理动作里。权限码复用 execute（规范 06 §2.6 B 案 OR） -->
                 <button v-if="can(['wf:processTask:execute'])" class="jf-btn jf-btn--ghost" :disabled="submitting" data-testid="jf-approve-btn-aidant" @click="aidantVisible = true">{{ tr('jf.approve.btn.aidant') }}</button>
-                <button v-if="hasBtn('ADD_CANDIDATE')" class="jf-btn jf-btn--ghost" :disabled="submitting" data-testid="jf-approve-btn-add-candidate" @click="addCandidateVisible = true">{{ tr('jf.approve.btn.addCandidate') }}</button>
+                <button v-if="hasBtn('ADD_CANDIDATE') && can(['wf:processTask:execute'])" class="jf-btn jf-btn--ghost" :disabled="submitting" data-testid="jf-approve-btn-add-candidate" @click="addCandidateVisible = true">{{ tr('jf.approve.btn.addCandidate') }}</button>
                 <!-- 征询中（无论收齐与否）都给出唯一恢复出口；未收齐时它是这儿唯一能点的 -->
-                <button v-if="countersignActive" class="jf-btn jf-btn--danger" :disabled="submitting" data-testid="jf-approve-btn-countersign-revoke" @click="doRevokeCountersign">{{ tr('jf.approve.btn.revokeCountersign') }}</button>
+                <button v-if="countersignActive && can(['wf:processTask:execute'])" class="jf-btn jf-btn--danger" :disabled="submitting" data-testid="jf-approve-btn-countersign-revoke" @click="doRevokeCountersign">{{ tr('jf.approve.btn.revokeCountersign') }}</button>
               </div>
             </template>
           </template>

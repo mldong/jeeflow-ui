@@ -67,21 +67,24 @@ await api.processTask.execute(taskId, SubmitType.AGREE, { tf_approvalComment: '�
 
 ### 权限码清单（选 `permissionMode: 'closed'` 前必读）
 
-包内查询的是 **三段码 `wf:{模块}:{方法}`**，**不是**门面的 action URL：同一个入口，action 写作 `processTask/execute`、码写作 `wf:processTask:execute`（`api.ts` 里 `JeeflowApiConfig.hasPermission` 的注释就是这条，别按 URL 拼码）。当前组件实际会问这 **9 枚**，现读口径＝组件源文件里 `can([...])` 的码集（`grep -rhoP --include=*.vue --include=*.ts --exclude-dir=__tests__ "wf:[a-zA-Z]+:[a-zA-Z]+" packages/ui-kit/src | sort -u`——限定 `.vue`/`.ts` 且排除 `__tests__`，否则测试里顺手写到的码也算进码集；本小节与源码同代由 `src/__tests__/packaging.spec.ts` 的门禁断言钉住，改组件的码集必须同步这张表）：
+包内查询的是 **三段码 `wf:{模块}:{方法}`**，**不是**门面的 action URL：同一个入口，action 写作 `processTask/execute`、码写作 `wf:processTask:execute`（`api.ts` 里 `JeeflowApiConfig.hasPermission` 的注释就是这条，别按 URL 拼码）。当前组件实际会问这 **12 枚**，现读口径＝组件源文件里 `can([...])` 的码集（`grep -rhoP --include=*.vue --include=*.ts --exclude-dir=__tests__ "wf:[a-zA-Z]+:[a-zA-Z]+" packages/ui-kit/src | sort -u`——限定 `.vue`/`.ts` 且排除 `__tests__`，否则测试里顺手写到的码也算进码集；本小节与源码同代由 `src/__tests__/packaging.spec.ts` 的门禁断言钉住，改组件的码集必须同步这张表）：
 
 | 权限码 | 控制的入口 |
 |--------|-----------|
 | `wf:processDefine:remove` | 流程定义「删除」 |
 | `wf:processDefine:upAndDown` | 流程定义「启用/停用」 |
+| `wf:processDefine:startAndExecute` | 发起抽屉「发起」 |
 | `wf:processDesign:save` | 设计稿「新建流程」「导入 JSON」 |
 | `wf:processDesign:deploy` | 设计稿「发布」 |
 | `wf:processDesign:remove` | 设计稿「删除」 |
 | `wf:processInstance:withdraw` | 我的申请 / 实例详情「撤回」 |
 | `wf:processInstance:createCCInstance` | 抄送列表 / 实例详情「抄送」 |
 | `wf:processSurrogate:save` | 委托代理「新增委托」 |
-| `wf:processTask:execute` | 审批抽屉「协办」入口——**唯一被权限码拦的按钮**；同意/驳回办理（`api.processTask.execute`）不做 `can()` 判定 |
+| `wf:processSurrogate:remove` | 委托代理「删除」 |
+| `wf:processTask:execute` | 待办「办理」、已办「撤回」、审批抽屉的同意/拒绝/退回/退回发起人/会签拒绝/跳转/加签/协办/撤回动态会签 |
+| `wf:processTask:transfer` | 审批抽屉「转办」 |
 
-**组件内不做 `can()` 判定的入口**（现读 `.vue` 里 `can([...])` 之外的那几处调用点，本轮实测）：转办（`drawers/ApproveDrawer.vue:637`）、撤回动态会签（`:596`）、已办撤回（`pages/DonePage.vue:92`）、以及同意/驳回等所有 `processTask/execute` 办理入口（`ApproveDrawer.vue:565`）——这些的显隐由流程定义配置与引擎侧裁决决定，宿主的码集里有没有它们都不影响按钮出现。
+**已闭合的判定面**（C6）：待办办理入口、已办撤回、发起提交、委托删除、转办、全部 `processTask/execute` 办理动作都已走 `can()`；缺省 `permissionMode: 'open'` 时一律放行，所以 demo/embed 行为不变。`JfLayout` 侧边菜单的 `perms` 仍由宿主自定义（包内只负责 `can(m.perms)` 过滤，不约定格式）。
 
 `JfLayout.vue` 侧边菜单的 `perms` 由**宿主自己定义**（包内只负责 `can(m.perms)` 过滤，不约定格式，见 `layout/JfLayout.vue:83`）。宿主权限体系里没有上面这些码就选 `'closed'` 的话，结果是**所有按钮消失**——尤其**照门面 URL 猜码形**（把 `wf:processTask/execute` 之类写进自己的码集）时，判定会全数落空；要么按三段码补齐码集，要么保持缺省 `'open'`。
 
@@ -123,7 +126,30 @@ ui-kit **不调用**宿主 REST（无 `/sys/user/select`）。选人 / 字典 / 
 
 另：包内还有 `--jf-chip-bg` / `--jf-done-soft` / `--jf-warn-soft` 三枚同样只读不声明的变量（各一处调用点、兜底单一），本轮未动。
 
-ui-kit **当前没有 i18n 机制**：组件文案全部硬编码中文，无语言包、无 locale 注入点（demo 站 URL 上的 `?lang=` 是**后端栈**切换，与界面语言无关，见 `apps/demo/src/App.vue:84` 的 `LANG_MAP` 声明、`:86` 的首次使用）。
+### i18n（界面语言）
+
+组件文案全部走 `ctx.t(key, params)`，内建 zh-CN 表兜底；**未注入 i18n 的宿主渲染与 1.1.0 逐字节相同**（`zero-diff` 金样守）。
+
+```ts
+createJeeflowUi({
+  // ...
+  i18n: {
+    locale: 'en-US',            // 当前语言
+    fallbackLocale: 'zh-CN',    // 可省，默认 zh-CN
+    messages: { 'en-US': { 'jf.todo.title': 'My To-dos' /* ... */ } },
+    // 整包委托宿主 $t（优先级最高）：
+    // translate: (key, params) => i18n.global.t(key, params),
+  },
+})
+```
+
+- 回落链：`translate → messages[locale] → messages[fallbackLocale] → builtin[locale] → builtin[fallbackLocale] → key`。
+- `ctx.t` 是稳定引用；切语言用 **`ctx.setLocale(locale)`**——只替换 locale 浅拷贝，不重建门面、不清 `adapters`、不重挂载组件。下一次 `update(config)` 以 `config.i18n` 为准。
+- 内建只有 zh-CN（**不随包发 en**），宿主自带字典；`translate` 可直接传宿主 `$t`，不必合并字典（`jf.*` 前缀天然不撞宿主的 `wf.*`）。
+- helpers 的 `stateLabel` / `taskStateLabel` / `submitTypeLabel` / `addSignHistoryLabel` / `aidantHistoryLabel` 均接受可选第二参 `tr`，不传则走内建表。
+- 键前缀：`jf.state.*` / `jf.submitType.*` / `jf.<页面或组件>.*`。
+- 已知 residual（不参与翻译）：`api.ts` 的 3 条开发期错误文案；`JfLayout` 品牌名「jeeflow 流程中心」（Q-7）；`JfFlowViewer` 图例 3 枚（改插值会改变静态 vnode 属性顺序、破金样字节基线，是否重录待定）。
+- demo 站：`?locale=en-US` 或右上角「中/EN」切换（写 `localStorage.jeeflow_locale`）。注意 `?lang=` 是**后端栈**切换，与界面语言无关。
 
 ## 开发
 

@@ -151,6 +151,9 @@ function onStarted() {
 }
 
 onMounted(load)
+
+// C9：宿主可经 ref.refresh() 就地刷新，不再靠 :key 重挂载
+defineExpose({ refresh: load })
 </script>
 
 <style scoped>

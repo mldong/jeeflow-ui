@@ -25,7 +25,7 @@
             <td class="jf-muted">{{ fmtTime(t.createTime, true) }}</td>
             <td>
               <div class="jf-btn-row">
-                <button class="jf-btn jf-btn--primary jf-btn--sm" :data-testid="`jf-todo-row-execute-${t.id}`" @click="openApprove(t.id)">{{ tr('jf.todo.row.execute') }}</button>
+                <button v-if="can(['wf:processTask:execute'])" class="jf-btn jf-btn--primary jf-btn--sm" :data-testid="`jf-todo-row-execute-${t.id}`" @click="openApprove(t.id)">{{ tr('jf.todo.row.execute') }}</button>
                 <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-todo-row-detail-${t.id}`" @click="openDetail(t.processInstanceId)">{{ tr('jf.todo.row.detail') }}</button>
               </div>
             </td>
@@ -61,7 +61,7 @@ import type { TaskRow } from '../types'
 
 defineOptions({ name: 'JfTodoPage' })
 
-const { api, getForm } = useJeeflowUi()
+const { api, getForm, can } = useJeeflowUi()
 const tr = useJfTranslate()
 
 /** 表单列：宿主注册过的才只显 formKey，未注册要标出来——否则满列裸 key，看不出能不能办理 */
@@ -123,6 +123,9 @@ function openDetail(instanceId: string) {
 }
 
 onMounted(reload)
+
+// C9：宿主可经 ref.refresh() 就地刷新，不再靠 :key 重挂载
+defineExpose({ refresh: reload })
 </script>
 
 <style scoped>

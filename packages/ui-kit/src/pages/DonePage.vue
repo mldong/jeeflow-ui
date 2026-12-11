@@ -24,7 +24,7 @@
             <td>
               <div class="jf-btn-row">
                 <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-done-row-task-${t.id}`" @click="openTask(t.id)">{{ tr('jf.done.myTask') }}</button>
-                <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="recalling === t.id" :data-testid="`jf-done-row-recall-${t.id}`" @click="doRecall(t.id)">{{ tr('jf.done.recall') }}</button>
+                <button v-if="can(['wf:processTask:execute'])" class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="recalling === t.id" :data-testid="`jf-done-row-recall-${t.id}`" @click="doRecall(t.id)">{{ tr('jf.done.recall') }}</button>
                 <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-done-row-detail-${t.id}`" @click="openDetail(t.processInstanceId)">{{ tr('jf.done.detail') }}</button>
               </div>
             </td>
@@ -60,7 +60,7 @@ import type { TaskRow } from '../types'
 
 defineOptions({ name: 'JfDonePage' })
 
-const { api } = useJeeflowUi()
+const { api, can } = useJeeflowUi()
 const tr = useJfTranslate()
 
 const loading = ref(false)
@@ -134,6 +134,9 @@ function openDetail(instanceId: string) {
 }
 
 onMounted(reload)
+
+// C9：宿主可经 ref.refresh() 就地刷新，不再靠 :key 重挂载
+defineExpose({ refresh: reload })
 </script>
 
 <style scoped>

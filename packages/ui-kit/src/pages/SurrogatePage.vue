@@ -19,7 +19,7 @@
               <div class="jf-btn-row">
                 <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-surrogate-row-toggle-${s.id}`" @click="toggleEnabled(s)">{{ s.enabled === 1 ? tr('jf.surrogate.opt.disabled') : tr('jf.surrogate.opt.enabled') }}</button>
                 <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-surrogate-row-edit-${s.id}`" @click="openForm(s)">{{ tr('jf.surrogate.row.edit') }}</button>
-                <button class="jf-btn jf-btn--danger jf-btn--sm" :data-testid="`jf-surrogate-row-remove-${s.id}`" @click="remove(s)">{{ tr('jf.surrogate.row.remove') }}</button>
+                <button v-if="can(['wf:processSurrogate:remove'])" class="jf-btn jf-btn--danger jf-btn--sm" :data-testid="`jf-surrogate-row-remove-${s.id}`" @click="remove(s)">{{ tr('jf.surrogate.row.remove') }}</button>
               </div>
             </td>
           </tr>
@@ -191,4 +191,7 @@ async function remove(s: SurrogateRow) {
 }
 
 onMounted(reload)
+
+// C9：宿主可经 ref.refresh() 就地刷新，不再靠 :key 重挂载
+defineExpose({ refresh: reload })
 </script>

@@ -114,6 +114,9 @@ async function withdraw(row: InstanceRow) {
 }
 
 onMounted(reload)
+
+// C9：宿主可经 ref.refresh() 就地刷新，不再靠 :key 重挂载
+defineExpose({ refresh: reload })
 </script>
 
 <style scoped>

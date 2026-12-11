@@ -3,7 +3,7 @@
   "sealedBy": "i18n Wave 0 pre-baseline；Wave1 迁移后仅重签 vueTree（22 枚 html 逐字节未变，渲染等价）",
   "harness": "createJeeflowUi(cfg) + app.provide(JeeflowUiKey, ctx); cfg carries NO i18n key; stubs.teleport=true",
   "vueCount": 22,
-  "vueTree": "e5372a54c5977a193e7412954df1cbfac2a5520b64c3525b47e7fff28598a8c0",
+  "vueTree": "2141dbde3a4f0aad946ad71edde9599b36042be5bd286690f32980dba1d59aca",
   "files": {
     "pages__ApplyListPage": {
       "source": "src/pages/ApplyListPage.vue",
