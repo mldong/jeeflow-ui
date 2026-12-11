@@ -3,17 +3,23 @@
  */
 
 import type { ReapplyTarget } from './types'
+import { resolveJeeflowMessage } from './i18n'
+import type { JeeflowI18nParams } from './i18n'
+
+/** 宿主译文函数（传 ctx.t）；不传时走内建 zh-CN 表，未注入 i18n 的宿主渲染不变 */
+export type JfTranslate = (key: string, params?: JeeflowI18nParams) => string
+const builtinT: JfTranslate = (key, params) => resolveJeeflowMessage(key, params, undefined)
 
 /** 实例状态 → 展示标签 */
-export function stateLabel(s: number | string | null | undefined): string {
+export function stateLabel(s: number | string | null | undefined, tr: JfTranslate = builtinT): string {
   const v = String(s)
-  if (v === '10' || v === 'DOING') return '进行中'
-  if (v === '20' || v === 'DONE' || v === 'FINISHED') return '已完成'
-  if (v === '30' || v === 'WITHDRAW') return '已撤回'
-  if (v === '40' || v === 'INTERRUPT') return '已终止'
-  if (v === '45' || v === 'REJECT') return '已拒绝'
-  if (v === '50' || v === 'PENDING') return '挂起'
-  if (v === '99' || v === 'ABANDON') return '已废弃'
+  if (v === '10' || v === 'DOING') return tr('jf.state.instance.doing')
+  if (v === '20' || v === 'DONE' || v === 'FINISHED') return tr('jf.state.instance.done')
+  if (v === '30' || v === 'WITHDRAW') return tr('jf.state.instance.withdraw')
+  if (v === '40' || v === 'INTERRUPT') return tr('jf.state.instance.terminate')
+  if (v === '45' || v === 'REJECT') return tr('jf.state.instance.reject')
+  if (v === '50' || v === 'PENDING') return tr('jf.state.instance.pending')
+  if (v === '99' || v === 'ABANDON') return tr('jf.state.instance.abandon')
   return s != null ? String(s) : '-'
 }
 
@@ -27,13 +33,13 @@ export function stateBadgeType(s: number | string | null | undefined): 'doing' |
 }
 
 /** 任务状态 → 展示标签 */
-export function taskStateLabel(s: number | string | null | undefined): string {
+export function taskStateLabel(s: number | string | null | undefined, tr: JfTranslate = builtinT): string {
   const v = String(s)
-  if (v === '10' || v === 'DOING') return '待办'
-  if (v === '20' || v === 'FINISHED') return '已完成'
-  if (v === '99' || v === 'ABANDON') return '已废弃'
-  if (v === '30' || v === 'WITHDRAW') return '已撤回'
-  if (v === '40' || v === 'INTERRUPT') return '已终止'
+  if (v === '10' || v === 'DOING') return tr('jf.state.task.todo')
+  if (v === '20' || v === 'FINISHED') return tr('jf.state.task.done')
+  if (v === '99' || v === 'ABANDON') return tr('jf.state.task.abandon')
+  if (v === '30' || v === 'WITHDRAW') return tr('jf.state.task.withdraw')
+  if (v === '40' || v === 'INTERRUPT') return tr('jf.state.task.terminate')
   return s != null ? String(s) : '-'
 }
 
@@ -231,20 +237,11 @@ export function resolveActionBtns(taskNode: any, performType?: unknown): ActionB
   return ['AGREE', 'REJECT', 'ROLLBACK', 'ROLLBACK_TO_OPERATOR', 'JUMP']
 }
 
-/** submitType → 中文（无字典服务，写死对照表） */
-export function submitTypeLabel(n: number | string | null | undefined): string {
-  const map: Record<string, string> = {
-    '0': '发起申请',
-    '1': '同意',
-    '2': '拒绝',
-    '3': '退回上一步',
-    '4': '跳转',
-    '5': '重新提交',
-    '6': '退回发起人',
-    '7': '转办',
-    '20': '会签拒绝',
-  }
-  return map[String(n)] ?? (n != null ? String(n) : '-')
+/** submitType → 展示标签（键在内建表；未知档回落原始数字） */
+export function submitTypeLabel(n: number | string | null | undefined, tr: JfTranslate = builtinT): string {
+  const key = `jf.submitType.${String(n)}`
+  const label = tr(key)
+  return label !== key ? label : (n != null ? String(n) : '-')
 }
 
 /** jsonObject 上的发起附加项开关 */
@@ -325,13 +322,16 @@ export function addSignHistoryOf(source: any): Array<Record<string, any>> {
   return list.filter((item: any) => item && typeof item === 'object')
 }
 
-/** 账本一行的展示文案：`第 N 轮加签给 X、Y`（无字典服务，与 submitTypeLabel 同族写死） */
-export function addSignHistoryLabel(entry: Record<string, any>): string {
+/** 账本一行的展示文案：`第 N 轮加签给 X、Y`（键与插值在内建表） */
+export function addSignHistoryLabel(entry: Record<string, any>, tr: JfTranslate = builtinT): string {
+  const sep = tr('jf.list.sep')
   const toActors = Array.isArray(entry.toActors)
-    ? entry.toActors.join('、')
-    : String(entry.toActors ?? '').split(',').filter(Boolean).join('、')
-  const round = entry.round != null ? `第${entry.round}轮` : '加签'
-  return `${round}加签给${toActors || '-'}`
+    ? entry.toActors.join(sep)
+    : String(entry.toActors ?? '').split(',').filter(Boolean).join(sep)
+  const round = entry.round != null
+    ? tr('jf.history.addSign.round', { round: entry.round })
+    : tr('jf.history.addSign.any')
+  return tr('jf.history.addSign.line', { round, actors: toActors || '-' })
 }
 
 /**
@@ -361,16 +361,19 @@ export function aidantHistoryOf(source: any): Array<Record<string, any>> {
 export function aidantHistoryLabel(
   entry: Record<string, any>,
   nameOf?: (id: string) => string,
+  tr: JfTranslate = builtinT,
 ): string {
   const abandoned = entry.abandoned === true || String(entry.abandoned) === 'true'
-  const round = entry.round != null ? `第${entry.round}轮` : '协办'
+  const round = entry.round != null
+    ? tr('jf.history.aidant.round', { round: entry.round })
+    : tr('jf.history.aidant.any')
   const raw = Array.isArray(entry.toActors)
     ? entry.toActors
     : String(entry.toActors ?? '').split(',').filter(Boolean)
-  const actors = raw.map((id: any) => (nameOf ? nameOf(String(id)) : String(id))).join('、')
+  const actors = raw.map((id: any) => (nameOf ? nameOf(String(id)) : String(id))).join(tr('jf.list.sep'))
   return abandoned
-    ? `${round}协办给${actors || '-'}，已作废（离开节点时未办结）`
-    : `${round}协办给${actors || '-'}`
+    ? tr('jf.history.aidant.lineAbandoned', { round, actors: actors || '-' })
+    : tr('jf.history.aidant.line', { round, actors: actors || '-' })
 }
 
 /**

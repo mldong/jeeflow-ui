@@ -137,6 +137,7 @@ check('Jf* 页面/抽屉/基件可达 ≥ 8', jfReachable.length >= 8, \`\${jfRe
 const ctx = esm.createJeeflowUi({ baseUrl: '/api', getOperator: () => 'user1', getToken: () => 't', hasPermission: () => true })
 check('createJeeflowUi 返回 context', ctx != null)
 check('context.update 可达', typeof ctx?.update === 'function')
+check('context.setLocale 可达', typeof ctx?.setLocale === 'function')
 check('context.api/can/registerForm/adapters 可达', ['api', 'can', 'registerForm', 'adapters'].every((k) => ctx?.[k] != null))
 check('context.config 是只读壳（写它抛 TypeError）', (() => { try { ctx.config = {}; return false } catch (e) { return e instanceof TypeError } })())
 

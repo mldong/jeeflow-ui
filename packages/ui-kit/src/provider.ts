@@ -64,6 +64,11 @@ export interface JeeflowUiContext {
    * 组件实例不重挂载（C5）。切换译文须换 config 对象（update / 换 :config），就地改 i18n 字段不触发。
    */
   t: JeeflowT
+  /**
+   * 只切语言：替换内部 i18n 配置的 locale 浅拷贝，api/adapters 身份不变（不重建门面、
+   * 不清注册表）。下一次 update(config) 以 config.i18n 为准。
+   */
+  setLocale: (locale: string) => void
   /** 换配置就地刷新门面（注册表内容保留）；Provider 在 :config 被换成另一对象时调用 */
   update: (config: JeeflowUiProviderConfig) => void
 }
@@ -187,6 +192,14 @@ export function createJeeflowUi(
   const i18nRef = shallowRef<JeeflowI18nConfig | undefined>(current.i18n)
   const t: JeeflowT = (key, params) => resolveJeeflowMessage(key, params, i18nRef.value)
 
+  // 切语言不复用 update()：update 会重建门面并 delete+assign 清空 adapters（provider.ts:173-180
+  // 的既有语义），切文案不该有这种副作用。只换 i18n 的浅拷贝即可让 shallowRef 触发重渲染。
+  function setLocale(locale: string) {
+    const base = i18nRef.value
+    if (base?.locale === locale) return
+    i18nRef.value = base ? { ...base, locale } : { locale }
+  }
+
   function update(next: JeeflowUiProviderConfig) {
     if (!next || next === current) return
     current = next
@@ -205,6 +218,7 @@ export function createJeeflowUi(
     getForm: registry.get.bind(registry),
     adapters,
     t,
+    setLocale,
     update,
     get config() { return stableConfig },
   }

@@ -196,6 +196,35 @@ describe('ctx.t 身份稳定 × locale 响应式（C5：不重挂载）', () => 
     kit.unmount()
   })
 
+  it('setLocale 只换语言：api/adapters 身份不变、t 引用不变、译文就地更新', async () => {
+    const counts = { setups: 0, mounts: 0, renders: 0 }
+    const Probe = makeProbe(counts)
+    let ctx!: JeeflowUiContext
+    const Holder = defineComponent({
+      setup() {
+        ctx = useJeeflowUi()
+        return () => h(Probe)
+      },
+    })
+    const w = mount(JeeflowUiProvider, {
+      props: { config: cfg({ i18n: { locale: 'zh-CN', messages: MESSAGES } }) },
+      slots: { default: () => h(Holder) },
+    })
+    const apiRef = ctx.api
+    const adaptersRef = ctx.adapters
+    const tRef = ctx.t
+    expect(w.text()).toBe('你好 1')
+    ctx.setLocale('en-US')
+    await nextTick()
+    expect(w.text(), 'setLocale 必须就地更新文本').toBe('hi 1')
+    expect(ctx.api, 'setLocale 不许重建门面').toBe(apiRef)
+    expect(ctx.adapters, 'setLocale 不许清空 adapters').toBe(adaptersRef)
+    expect(ctx.t).toBe(tRef)
+    expect(counts.setups).toBe(1)
+    expect(counts.mounts).toBe(1)
+    w.unmount()
+  })
+
   it('update 传同一对象是 no-op（既有 update 语义），t 引用与译文都不动', () => {
     const one = cfg({ i18n: { locale: 'zh-CN', messages: MESSAGES } })
     const ctx = createJeeflowUi(one)
