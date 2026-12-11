@@ -3,6 +3,8 @@
   <!-- 后加签（可重复）：节点 properties.allowAddSign 为真才出现，是「同意」的附属效果，不是新按钮 -->
   <div class="jf-form-item" data-testid="jf-extras-add-sign"><label class="jf-form-label jf-checkbox"><input type="checkbox" checked=""> 加签给下一位 </label>
     <div data-v-14a340aa="" class="jup">
+      <!-- 树模式：宿主注入 listDepts 时启用（引擎候选场景仍走平铺，避免树筛选对引擎参数无效） -->
+      <!-- 平铺模式：原有内联联想（未注入 listDepts 或引擎候选场景） -->
       <!-- 选择框：已选 chips + 搜索输入 -->
       <div data-v-14a340aa="" class="jup-box"><span data-v-14a340aa="" class="jup-chip">李四 <i data-v-14a340aa="" class="jup-chip-x">×</i></span><input data-v-14a340aa="" data-testid="jf-userpicker-input" class="jup-input" placeholder=""></div><!-- 搜索结果下拉 -->
       <!--v-if-->

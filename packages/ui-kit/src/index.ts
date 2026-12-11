@@ -21,6 +21,9 @@ export type {
   JeeflowDictItem,
   JeeflowListUsersContext,
   JeeflowUserPickerScene,
+  JeeflowDeptRow,
+  JeeflowPageUsersQuery,
+  JeeflowUserPage,
 } from './adapters'
 export { resolveAdapters } from './adapters'
 export * from './provider'

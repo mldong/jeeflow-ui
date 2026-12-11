@@ -115,7 +115,7 @@ function select(key: string) {
 .jf-layout__logo {
   display: inline-flex; align-items: center; justify-content: center;
   width: 32px; height: 32px; border-radius: 8px;
-  background: var(--jf-primary, #1677ff); color: #fff;
+  background: var(--jf-primary, #1677ff); color: var(--jf-on-primary, #fff);
 }
 .jf-layout__title { font-size: 16px; font-weight: 600; }
 .jf-layout__header-right { display: flex; align-items: center; gap: 12px; }

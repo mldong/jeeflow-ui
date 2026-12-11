@@ -200,7 +200,7 @@ describe('发布面 / 口径契约', () => {
     expect(iface.match(/\n\s*readonly\s+api\s*:/), '发射面丢了 readonly api（源码写了但没落到 .d.ts）').not.toBeNull()
   })
 
-  it('主题 token 的层叠面：866b918 补的三枚走 :where(:root)，原有 14 枚留在 :root', () => {
+  it('主题 token 的层叠面：白标两枚走 :where(:root)，默认浅色在 :root，深色块覆盖同一批表面 token', () => {
     const css = readFileSync(`${SRC}style.css`, 'utf8')
     const block = (sel: string) =>
       [...css.matchAll(new RegExp(`(?:^|\\n)\\s*${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([\\s\\S]*?)\\}`, 'g'))]
@@ -208,18 +208,21 @@ describe('发布面 / 口径契约', () => {
         .join('\n')
     const whereRoot = block(':where(:root)')
     const plainRoot = block(':root')
+    const darkRoot = block("html.dark, html[data-theme='dark']")
 
     // 零特异度：宿主自己 :root 的重定义无论引入先后都压得过，白标机制不被引入顺序左右
     for (const [token, value] of Object.entries({
       '--jf-primary-soft-border': '#bae0ff',
-      '--jf-text-muted': '#999',
       '--jf-mask-bg': 'rgba(0, 0, 0, .35)',
     })) {
       expect(whereRoot, `${token} 未声明在 :where(:root) 下`).toContain(`${token}: ${value};`)
       expect(plainRoot, `${token} 仍在普通 :root 里，宿主覆盖会被引入顺序左右`).not.toContain(token)
     }
-    // 14 枚原有 token 的层叠行为是既有设计，本用例只保证它们没被顺手挪走
-    expect([...plainRoot.matchAll(/--jf-[\w-]+\s*:/g)]).toHaveLength(14)
+    // 浅色默认面在 :root；深色块（vben5 同口径 html.dark）必须覆盖同一批表面/文本 token
+    for (const token of ['--jf-bg', '--jf-content-bg', '--jf-input-bg', '--jf-text', '--jf-border']) {
+      expect(plainRoot, `:root 缺默认浅色 token ${token}`).toContain(token)
+      expect(darkRoot, `深色块缺 ${token}——切 .dark 会留下浅色面`).toContain(token)
+    }
   })
 
   it('旧口径「40 action」不得在门面文档里复活', () => {

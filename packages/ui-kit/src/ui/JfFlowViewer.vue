@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import FlowDesigner from 'mldong-flow-designer-dingtalk'
 import 'mldong-flow-designer-dingtalk/lib/style.css'
 import { useJfTranslate } from '../provider'
@@ -53,17 +53,29 @@ const hasHighLight = computed(() =>
   Boolean(props.highLight?.activeNodeNames?.length || props.highLight?.historyNodeNames?.length)
 )
 
+// 设计器主题只认字面色值（canvas 侧解析），故深浅画布底色在此成对维护；
+// 跟随宿主 <html class="dark"> / data-theme="dark" 切换（vben5 同口径）
+const dark = ref(false)
+let themeObserver: MutationObserver | null = null
+
 const theme = computed(() => ({
   primaryColor: props.primaryColor,
   edgePrimaryColor: props.primaryColor,
   activeColor: '#fa8c16',
   historyColor: '#52c41a',
-  backgroundColor: '#fafbfc',
+  backgroundColor: dark.value ? '#12151b' : '#fafbfc',
 }))
 
 onMounted(() => {
+  const read = () => document.documentElement.classList.contains('dark')
+    || document.documentElement.dataset.theme === 'dark'
+  dark.value = read()
+  themeObserver = new MutationObserver(() => { dark.value = read() })
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] })
   setTimeout(() => (ready.value = true), 100)
 })
+
+onBeforeUnmount(() => themeObserver?.disconnect())
 </script>
 
 <style scoped>
@@ -83,16 +95,16 @@ onMounted(() => {
 .jf-viewer-loading, .jf-viewer-empty {
   position: absolute; inset: 0;
   display: flex; align-items: center; justify-content: center;
-  color: #999; font-size: 14px;
+  color: var(--jf-text-muted, #999); font-size: 14px;
 }
 .jf-viewer-legend {
   display: flex; gap: 18px; justify-content: center;
-  padding: 8px 0 2px; font-size: 13px; color: #666;
+  padding: 8px 0 2px; font-size: 13px; color: var(--jf-text-2, #666);
   flex-shrink: 0;
 }
 .lg { display: inline-flex; align-items: center; gap: 6px; }
 .lg-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-.lg-active { background: #fa8c16; }
-.lg-history { background: #52c41a; }
-.lg-idle { background: #d9d9d9; }
+.lg-active { background: var(--jf-warn, #fa8c16); }
+.lg-history { background: var(--jf-success, #52c41a); }
+.lg-idle { background: var(--jf-timeline-dot, #d9d9d9); }
 </style>

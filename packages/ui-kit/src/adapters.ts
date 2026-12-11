@@ -7,9 +7,11 @@
  * 设计器侧角色指派归后续轮，别把它当可用能力。
  *
  * 选人优先级（JfUserPicker）：
- *  1. scene=candidate 且有 taskId → 门面 processTask/candidatePage
- *  2. adapters.listUsers(keyword, ctx)
- *  3. 提示注入 listUsers
+ *  1. scene=candidate 且有 taskId → 门面 processTask/candidatePage（平铺，不走部门树）
+ *  2. 注入了 adapters.listDepts → 树模式抽屉：左部门树 + 右用户表；
+ *     用户数据优先 adapters.pageUsers（带 deptIds/keyword/分页），否则回落 listUsers
+ *  3. adapters.listUsers(keyword, ctx) 平铺联想
+ *  4. 提示注入 listUsers
  *
  * 流程 JSON 里的 selectUserApi 只作为 ctx.apiHint 传给宿主，ui-kit 不直接 fetch。
  */
@@ -50,11 +52,46 @@ export interface JeeflowListUsersContext {
   taskId?: string | null
   /** 流程 JSON selectUserApi，仅 hint */
   apiHint?: string
+  /** 树模式选中的部门（含子部门由宿主决定）；平铺模式不传 */
+  deptIds?: string[]
+}
+
+/** 部门树节点（宿主按自己的组织接口映射成这个形状即可） */
+export interface JeeflowDeptRow {
+  id: string
+  name: string
+  parentId?: string | null
+  children?: JeeflowDeptRow[]
+  [key: string]: unknown
+}
+
+/** 树模式用户查询（宿主 pageUsers 按此收参） */
+export interface JeeflowPageUsersQuery {
+  keyword?: string
+  /** 选中的部门；空数组/不传表示全部部门 */
+  deptIds?: string[]
+  pageNum?: number
+  pageSize?: number
+  scene?: JeeflowUserPickerScene
+  taskId?: string | null
+  apiHint?: string
+}
+
+export interface JeeflowUserPage {
+  rows: JeeflowUserRow[]
+  recordCount: number
+  pageNum?: number
+  pageSize?: number
+  totalPage?: number
 }
 
 export interface JeeflowHostAdapters {
   /** 无任务候选池时的选人（抄送/转办/委托/指定下一处理人/设计器指派） */
   listUsers?: (keyword: string, ctx: JeeflowListUsersContext) => Promise<JeeflowUserRow[]>
+  /** 部门树；注入后 JfUserPicker 自动切到「部门树 + 用户表」抽屉（引擎候选场景仍走平铺） */
+  listDepts?: () => Promise<JeeflowDeptRow[]>
+  /** 树模式的用户分页；不传则回落 listUsers（宿主需自行处理 ctx.deptIds，分页由组件前端切） */
+  pageUsers?: (query: JeeflowPageUsersQuery) => Promise<JeeflowUserPage>
   /** 已选 id → 姓名（chips 回显；不传则显示 userId） */
   getUsersByIds?: (ids: string[]) => Promise<JeeflowUserRow[]>
   /** 设计器按角色指派——**已声明未接线**（本包零调用点）；传与不传当前都无差异，勿依赖 */

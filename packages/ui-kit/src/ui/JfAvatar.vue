@@ -17,14 +17,11 @@ const props = withDefaults(defineProps<{
   size?: number
 }>(), { name: '', size: 36 })
 
-const TONES = [
-  { bg: '#e8f1ff', fg: '#1677ff' },
-  { bg: '#e9f9ef', fg: '#12a150' },
-  { bg: '#fff3e6', fg: '#d46b08' },
-  { bg: '#f3ecff', fg: '#7a3ff2' },
-  { bg: '#ffecee', fg: '#d9363e' },
-  { bg: '#e6f7f7', fg: '#08979c' },
-]
+// 色值走 CSS token（style.css），深色主题由 html.dark 统一覆盖，无需 JS 感知主题
+const TONES = [1, 2, 3, 4, 5, 6].map((n) => ({
+  bg: `var(--jf-avatar-${n}-bg)`,
+  fg: `var(--jf-avatar-${n}-fg)`,
+}))
 
 const initial = computed(() => {
   const n = (props.name || '').trim()

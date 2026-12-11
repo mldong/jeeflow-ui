@@ -273,28 +273,28 @@ defineExpose({ refresh: reload })
   border-radius: 12px; padding: 16px; cursor: pointer;
   font: inherit; color: inherit; transition: border-color .15s, box-shadow .15s, transform .15s;
 }
-.wb-card:hover { box-shadow: 0 8px 20px rgba(16, 24, 40, .08); border-color: var(--jf-primary, #1677ff); transform: translateY(-1px); }
+.wb-card:hover { box-shadow: var(--jf-shadow-card-hover, 0 8px 20px rgba(16, 24, 40, .08)); border-color: var(--jf-primary, #1677ff); transform: translateY(-1px); }
 .wb-card__icon {
   width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
   background: var(--jf-primary-soft, #e8f1ff); color: var(--jf-primary, #1677ff);
 }
-.wb-card__icon--todo { background: #fff7e6; color: #d46b08; }
-.wb-card__icon--done { background: #ecfdf3; color: #12a150; }
-.wb-card__icon--cc { background: #f3ecff; color: #7a3ff2; }
+.wb-card__icon--todo { background: var(--jf-warn-soft, #fff7e6); color: var(--jf-warn-text, #d46b08); }
+.wb-card__icon--done { background: var(--jf-success-soft, #ecfdf3); color: var(--jf-success-text, #12a150); }
+.wb-card__icon--cc { background: var(--jf-violet-soft, #f3ecff); color: var(--jf-violet-text, #7a3ff2); }
 .wb-card__main { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .wb-card__num { font-size: 24px; font-weight: 700; color: var(--jf-text, #1f2937); line-height: 1.2; }
 .wb-card__label { font-size: 13px; color: var(--jf-text-2, #4b5563); }
 .wb-card--plain { display: block; cursor: default; padding: 14px 16px; }
 .wb-card--plain .wb-card__num { color: var(--jf-primary, #1677ff); font-size: 22px; }
-.wb-card--plain .wb-card__label { margin-top: 4px; color: #666; }
+.wb-card--plain .wb-card__label { margin-top: 4px; color: var(--jf-text-2, #666); }
 .jf-section-title { display: flex; align-items: center; gap: 12px; }
 
 /* 全局概览 */
 .wb-cards--stats { margin-bottom: 12px; }
 .wb-card--plain { cursor: default; }
 .wb-card--plain:hover { border-color: var(--jf-border, #f0f0f0); box-shadow: none; }
-.wb-card__num--warn { color: #fa8c16; }
+.wb-card__num--warn { color: var(--jf-warn, #fa8c16); }
 .wb-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-bottom: 16px; }
 .wb-panel {
   background: var(--jf-bg, #fff); border: 1px solid var(--jf-border, #f0f0f0);
@@ -304,7 +304,7 @@ defineExpose({ refresh: reload })
 .wb-legend { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 400; color: var(--jf-muted, #98a2b3); }
 .wb-legend__dot { width: 7px; height: 7px; border-radius: 2px; display: inline-block; }
 .wb-legend__dot--s { background: var(--jf-primary, #1677ff); }
-.wb-legend__dot--f { background: #52c41a; margin-left: 6px; }
+.wb-legend__dot--f { background: var(--jf-success, #52c41a); margin-left: 6px; }
 .wb-table-sm td { padding: 4px 6px; }
 .jf-num { text-align: right; font-variant-numeric: tabular-nums; }
 /* 趋势双序列柱状（纯 CSS） */
@@ -313,13 +313,13 @@ defineExpose({ refresh: reload })
 .wb-trend__bars { flex: 1; display: flex; align-items: flex-end; gap: 2px; width: 100%; justify-content: center; }
 .wb-trend__bar { width: 9px; border-radius: 2px 2px 0 0; min-height: 2px; }
 .wb-trend__bar--s { background: var(--jf-primary, #1677ff); }
-.wb-trend__bar--f { background: #52c41a; }
-.wb-trend__label { font-size: 11px; color: #999; margin-top: 4px; }
+.wb-trend__bar--f { background: var(--jf-success, #52c41a); }
+.wb-trend__label { font-size: 11px; color: var(--jf-text-muted, #999); margin-top: 4px; }
 /* 状态分布横向条 */
 .wb-dist { display: flex; flex-direction: column; gap: 8px; }
 .wb-dist__row { display: grid; grid-template-columns: 70px 1fr 40px; align-items: center; gap: 8px; font-size: 13px; }
-.wb-dist__label { color: #555; }
-.wb-dist__track { background: #f5f5f5; border-radius: 4px; height: 12px; overflow: hidden; }
+.wb-dist__label { color: var(--jf-text-2, #555); }
+.wb-dist__track { background: var(--jf-hover, #f5f5f5); border-radius: 4px; height: 12px; overflow: hidden; }
 .wb-dist__bar { display: block; height: 100%; background: var(--jf-primary, #1677ff); border-radius: 4px; }
 .wb-dist__num { text-align: right; font-variant-numeric: tabular-nums; }
 </style>

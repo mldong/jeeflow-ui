@@ -172,7 +172,7 @@ defineExpose({ refresh: reload })
 .jf-define-meta {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 10px 20px; padding: 14px 16px;
-  background: #fafbfc; border: 1px solid var(--jf-border, #f0f0f0); border-radius: 8px;
+  background: var(--jf-canvas-bg, #fafbfc); border: 1px solid var(--jf-border, #f0f0f0); border-radius: 8px;
 }
 .jf-define-meta-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 .jf-define-meta-item > .jf-muted { min-width: 42px; }

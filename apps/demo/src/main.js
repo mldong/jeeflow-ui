@@ -18,15 +18,45 @@ const initialLocale = normalizeLocale(new URLSearchParams(location.search).get('
 
 // 演示用户（与四后端同一套 8 个具名用户）
 export const DEMO_USERS = [
-  { userId: 'user1', realName: '张三', deptName: '研发部', postName: '工程师' },
-  { userId: 'userA', realName: '孙倩', deptName: '研发部', postName: '工程师' },
-  { userId: 'userB', realName: '周明', deptName: '研发部', postName: '工程师' },
-  { userId: 'userC', realName: '吴婷', deptName: '研发部', postName: '工程师' },
-  { userId: 'leader', realName: '李四', deptName: '研发部', postName: '组长' },
-  { userId: 'manager', realName: '王五', deptName: '研发部', postName: '经理' },
-  { userId: 'director', realName: '赵六', deptName: '研发部', postName: '总监' },
-  { userId: 'boss', realName: '钱七', deptName: '研发部', postName: '总经理' },
+  { userId: 'user1', realName: '张三', deptId: 'd12', deptName: '后端组', postName: '工程师' },
+  { userId: 'userA', realName: '孙倩', deptId: 'd11', deptName: '前端组', postName: '工程师' },
+  { userId: 'userB', realName: '周明', deptId: 'd12', deptName: '后端组', postName: '工程师' },
+  { userId: 'userC', realName: '吴婷', deptId: 'd11', deptName: '前端组', postName: '工程师' },
+  { userId: 'leader', realName: '李四', deptId: 'd1', deptName: '研发部', postName: '组长' },
+  { userId: 'manager', realName: '王五', deptId: 'd1', deptName: '研发部', postName: '经理' },
+  { userId: 'director', realName: '赵六', deptId: 'd1', deptName: '研发部', postName: '总监' },
+  { userId: 'boss', realName: '钱七', deptId: 'd1', deptName: '研发部', postName: '总经理' },
 ]
+
+// 演示部门树（树模式选人：左树右表）
+const DEMO_DEPTS = [
+  {
+    id: 'd1',
+    name: '研发部',
+    children: [
+      { id: 'd11', name: '前端组', parentId: 'd1' },
+      { id: 'd12', name: '后端组', parentId: 'd1' },
+    ],
+  },
+  { id: 'd2', name: '产品部', children: [] },
+]
+
+function deptWithChildren(id, tree = DEMO_DEPTS, acc = new Set()) {
+  acc.add(id)
+  const walk = (nodes) => {
+    for (const n of nodes) {
+      if (n.id === id) {
+        const fill = (children) => {
+          for (const c of children || []) { acc.add(c.id); fill(c.children) }
+        }
+        fill(n.children)
+      }
+      walk(n.children || [])
+    }
+  }
+  walk(tree)
+  return acc
+}
 
 const DEMO_ROLES = [
   { roleId: 'engineer', roleName: '工程师' },
@@ -67,6 +97,22 @@ const jeeflowUi = createJeeflowUi({
   i18n: { locale: initialLocale, messages: { 'en-US': EN_US } },
   adapters: {
     listUsers: async (keyword) => filterByKw(DEMO_USERS, keyword, ['userId', 'realName']),
+    // 树模式：左部门树 + 右分页用户表（形状对齐宿主 /sys/dept/tree + /sys/user/page）
+    // 注入 listDepts 后 JfUserPicker 默认走树抽屉；去掉这两个适配器即回落平铺联想
+    listDepts: async () => DEMO_DEPTS,
+    pageUsers: async ({ keyword = '', deptIds = [], pageNum = 1, pageSize = 10 } = {}) => {
+      const scope = new Set()
+      for (const id of deptIds) deptWithChildren(id, DEMO_DEPTS, scope)
+      const inScope = deptIds.length ? DEMO_USERS.filter((u) => scope.has(u.deptId)) : DEMO_USERS
+      const matched = filterByKw(inScope, keyword, ['userId', 'realName'])
+      const start = (pageNum - 1) * pageSize
+      return {
+        rows: matched.slice(start, start + pageSize),
+        recordCount: matched.length,
+        pageNum,
+        pageSize,
+      }
+    },
     getUsersByIds: async (ids) => DEMO_USERS.filter((u) => ids.includes(u.userId)),
     listRoles: async (keyword) => filterByKw(DEMO_ROLES, keyword, ['roleId', 'roleName']),
     getDict: async (code) => DEMO_DICTS[code] || [],

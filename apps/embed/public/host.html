@@ -30,6 +30,8 @@
       <button onclick="setOperator('user1')">切换为 张三</button>
       <button onclick="retheme('#722ed1')">紫主题</button>
       <button onclick="retheme('#1677ff')">蓝主题</button>
+      <button onclick="setDark(true)">深色</button>
+      <button onclick="setDark(false)">浅色</button>
     </div>
   </header>
   <div class="body">
@@ -62,6 +64,10 @@
     // 宿主 → embed：白标热更新（主题色/站点名）
     function retheme(primary) {
       iframe.contentWindow.postMessage({ type: 'jeeflow:init', theme: { primary, siteName: 'Acme OA' } }, '*')
+    }
+    // 宿主 → embed：深浅主题（embed 侧切 <html class="dark">，组件 token 自动适配）
+    function setDark(dark) {
+      iframe.contentWindow.postMessage({ type: 'jeeflow:init', theme: { dark } }, '*')
     }
   </script>
 </body>

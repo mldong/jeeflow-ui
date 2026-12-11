@@ -3,22 +3,65 @@
  * 宿主引入一次：import '@mldong/jeeflow-ui/dist/style.css'
  */
 
-/* 主题 tokens（钉钉风浅色办公风）——宿主可重定义覆盖（白标/主题色） */
+/* 主题 tokens（默认浅色；深色覆盖见下方 html.dark）——宿主可重定义覆盖（白标/主题色） */
 :root {
+  color-scheme: light;
+  /* 品牌色 */
   --jf-primary: #1677ff;
   --jf-primary-soft: #e8f1ff;
+  /* 语义色 */
   --jf-success: #52c41a;
   --jf-danger: #ff4d4f;
   --jf-warn: #faad14;
+  /* 文本 */
   --jf-text: #1f2937;
   --jf-text-2: #4b5563;
   --jf-muted: #9ca3af;
+  --jf-text-muted: #999;
+  --jf-field-label: #667085;
+  --jf-disabled-text: #bbb;
+  --jf-on-primary: #fff;
+  /* 表面 */
   --jf-bg: #fff;
+  --jf-input-bg: #fff;
+  --jf-th-bg: #fafafa;
   --jf-content-bg: #f5f7fa;
   --jf-header-bg: #fff;
   --jf-sider-bg: #fff;
   --jf-hover: #f5f7fa;
+  --jf-hover-bg: #f5f7fa;
   --jf-border: #e8eaed;
+  --jf-border-strong: #d0d5dd;
+  --jf-canvas-bg: #fafbfc;
+  --jf-skeleton-bg: linear-gradient(90deg, #f2f4f7 25%, #fafbfc 37%, #f2f4f7 63%);
+  /* 语义软底（badge / 图标底 / 提示块） */
+  --jf-success-soft: #ecfdf3;
+  --jf-success-text: #12a150;
+  --jf-warn-soft: #fff7e6;
+  --jf-warn-text: #d46b08;
+  --jf-danger-soft: #fff1f0;
+  --jf-danger-text: #cf1322;
+  --jf-danger-border: #ffccc7;
+  --jf-info-soft: #f0f5ff;
+  --jf-info-text: #2f54eb;
+  --jf-violet-soft: #f3ecff;
+  --jf-violet-text: #7a3ff2;
+  --jf-row-flash: #fffbe6;
+  --jf-timeline-dot: #d9d9d9;
+  --jf-toast-bg: rgba(0, 0, 0, .75);
+  /* 阴影 */
+  --jf-shadow-sm: 0 1px 3px rgba(0, 0, 0, .1);
+  --jf-shadow-md: 0 4px 14px rgba(0, 0, 0, .08);
+  --jf-shadow-lg: 0 8px 24px rgba(0, 0, 0, .12);
+  --jf-shadow-card-hover: 0 10px 24px rgba(16, 24, 40, .08);
+  --jf-shadow-drawer: -8px 0 32px rgba(16, 24, 40, .16);
+  /* 头像配色（JfAvatar 以内联 var 引用，深色另有覆盖） */
+  --jf-avatar-1-bg: #e8f1ff; --jf-avatar-1-fg: #1677ff;
+  --jf-avatar-2-bg: #e9f9ef; --jf-avatar-2-fg: #12a150;
+  --jf-avatar-3-bg: #fff3e6; --jf-avatar-3-fg: #d46b08;
+  --jf-avatar-4-bg: #f3ecff; --jf-avatar-4-fg: #7a3ff2;
+  --jf-avatar-5-bg: #ffecee; --jf-avatar-5-fg: #d9363e;
+  --jf-avatar-6-bg: #e6f7f7; --jf-avatar-6-fg: #08979c;
 }
 
 /* 866b918 补的三枚 token 走 :where(:root)（零特异度）：宿主自己 :root 的重定义无论引入先后
@@ -26,9 +69,61 @@
    README 写明的白标机制，不能被引入顺序左右。上面 :root 那 14 枚的层叠行为是既有设计，不动 */
 :where(:root) {
   --jf-primary-soft-border: #bae0ff;
-  /* 与 --jf-muted 是两枚不同色值的 token（此处对齐 JfDrawer 原内联兜底 #999），不是重复定义，勿合并 */
-  --jf-text-muted: #999;
   --jf-mask-bg: rgba(0, 0, 0, .35);
+}
+
+/* 深色主题：宿主在 <html> 上挂 .dark（vben5 同口径），也认 data-theme="dark"。
+   JS 一个类名即可切换，组件零改动；--jf-primary 在深色下默认提亮到 #4096ff，
+   要钉死品牌值的宿主在包样式之后写 html.dark { --jf-primary: … } 覆盖。 */
+html.dark, html[data-theme='dark'] {
+  color-scheme: dark;
+  --jf-primary: #4096ff;
+  --jf-primary-soft: #16283f;
+  --jf-primary-soft-border: #24446b;
+  --jf-text: #e6e9ef;
+  --jf-text-2: #a8b0bd;
+  --jf-muted: #7d8694;
+  --jf-text-muted: #8b93a1;
+  --jf-field-label: #9aa4b2;
+  --jf-disabled-text: #6b7280;
+  --jf-bg: #171a21;
+  --jf-input-bg: #1d222b;
+  --jf-th-bg: #1f242d;
+  --jf-content-bg: #0f1216;
+  --jf-header-bg: #171a21;
+  --jf-sider-bg: #171a21;
+  --jf-hover: #232833;
+  --jf-hover-bg: #232833;
+  --jf-border: #2b313c;
+  --jf-border-strong: #3a4250;
+  --jf-canvas-bg: #12151b;
+  --jf-skeleton-bg: linear-gradient(90deg, #1c212a 25%, #242a34 37%, #1c212a 63%);
+  --jf-success-soft: #15291a;
+  --jf-success-text: #73d13d;
+  --jf-warn-soft: #2e2413;
+  --jf-warn-text: #ffc069;
+  --jf-danger-soft: #33191b;
+  --jf-danger-text: #ff7875;
+  --jf-danger-border: #5c2b2f;
+  --jf-info-soft: #1a2340;
+  --jf-info-text: #85a5ff;
+  --jf-violet-soft: #241b33;
+  --jf-violet-text: #b37feb;
+  --jf-row-flash: #3a3420;
+  --jf-timeline-dot: #4a5260;
+  --jf-toast-bg: rgba(40, 44, 52, .95);
+  --jf-shadow-sm: 0 1px 3px rgba(0, 0, 0, .5);
+  --jf-shadow-md: 0 4px 14px rgba(0, 0, 0, .45);
+  --jf-shadow-lg: 0 8px 24px rgba(0, 0, 0, .5);
+  --jf-shadow-card-hover: 0 10px 24px rgba(0, 0, 0, .5);
+  --jf-shadow-drawer: -8px 0 32px rgba(0, 0, 0, .55);
+  --jf-mask-bg: rgba(0, 0, 0, .6);
+  --jf-avatar-1-bg: #1b2c44; --jf-avatar-1-fg: #69a3ff;
+  --jf-avatar-2-bg: #15291a; --jf-avatar-2-fg: #4ade80;
+  --jf-avatar-3-bg: #2e2413; --jf-avatar-3-fg: #ffa940;
+  --jf-avatar-4-bg: #241b33; --jf-avatar-4-fg: #b37feb;
+  --jf-avatar-5-bg: #33191b; --jf-avatar-5-fg: #ff7875;
+  --jf-avatar-6-bg: #12292b; --jf-avatar-6-fg: #36cfc9;
 }
 
 .jf-page { padding: 20px 24px; }
@@ -46,7 +141,7 @@
   border-radius: 8px; padding: 12px 16px; margin-bottom: 12px;
 }
 .jf-searchbar .jf-field { display: flex; align-items: center; gap: 8px; }
-.jf-searchbar .jf-field label { font-size: 13px; color: #666; white-space: nowrap; }
+.jf-searchbar .jf-field label { font-size: 13px; color: var(--jf-field-label, #666); white-space: nowrap; }
 .jf-searchbar .jf-input { width: 220px; }
 .jf-searchbar .jf-btn { margin-left: 0; }
 .jf-searchbar .jf-btn--primary { margin-left: 4px; }
@@ -65,46 +160,46 @@
   color: var(--jf-primary, #1677ff); font-size: 13px; line-height: 20px;
 }
 .jf-link-btn:hover { opacity: .8; }
-.jf-link-btn:disabled { color: #bbb; cursor: not-allowed; }
+.jf-link-btn:disabled { color: var(--jf-disabled-text, #bbb); cursor: not-allowed; }
 .jf-link-btn--danger { color: var(--jf-danger, #ff4d4f); }
 
 /* 分页条上的每页条数 */
 .jf-pagination .jf-page-size { width: 104px; padding: 4px 6px; }
 
 /* 复选框行（协办等待开关等） */
-.jf-check { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #555; margin: 4px 0 10px; }
+.jf-check { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--jf-text-2, #555); margin: 4px 0 10px; }
 
 /* 标题列超长截断（vben5 同口径：单行省略，悬停看 title） */
 .jf-cell-ellipsis { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.jf-group-title { font-size: 15px; font-weight: 600; color: #666; margin: 18px 0 10px; }.jf-card-group { margin-bottom: 8px; }
+.jf-group-title { font-size: 15px; font-weight: 600; color: var(--jf-text-2, #666); margin: 18px 0 10px; }.jf-card-group { margin-bottom: 8px; }
 .jf-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
 .jf-card {
   background: var(--jf-bg, #fff); border: 1px solid var(--jf-border, #f0f0f0);
   border-radius: 10px; padding: 14px; cursor: pointer; transition: all .15s;
 }
-.jf-card:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, .08); border-color: var(--jf-primary, #1677ff); }
+.jf-card:hover { box-shadow: var(--jf-shadow-md, 0 4px 14px rgba(0, 0, 0, .08)); border-color: var(--jf-primary, #1677ff); }
 .jf-card-icon { font-size: 26px; margin-bottom: 8px; color: var(--jf-primary, #1677ff); display: flex; }
 .jf-card-name { font-size: 14px; font-weight: 600; color: var(--jf-text, #333); }
-.jf-card-remark { font-size: 12px; color: #999; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jf-card-remark { font-size: 12px; color: var(--jf-text-muted, #999); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* 表格 */
 .jf-table { width: 100%; border-collapse: collapse; background: var(--jf-bg, #fff); border-radius: 8px; overflow: hidden; }
 .jf-table th, .jf-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--jf-border, #f0f0f0); font-size: 14px; }
 .jf-table th { background: var(--jf-hover, #fafafa); font-weight: 600; color: var(--jf-text-2, #555); }
 .jf-table tbody tr:hover { background: var(--jf-primary-soft, #fafcff); }
-.jf-row-flash { background: #fffbe6; }
+.jf-row-flash { background: var(--jf-row-flash, #fffbe6); }
 
 /* 按钮 */
 .jf-btn {
   padding: 6px 14px; border-radius: 6px; border: 1px solid var(--jf-border, #d9d9d9);
-  background: #fff; color: var(--jf-text, #333); font-size: 13px; cursor: pointer; transition: all .15s;
+  background: var(--jf-bg, #fff); color: var(--jf-text, #333); font-size: 13px; cursor: pointer; transition: all .15s;
 }
 .jf-btn:hover { border-color: var(--jf-primary, #1677ff); color: var(--jf-primary, #1677ff); }
 .jf-btn:disabled { opacity: .5; cursor: not-allowed; }
-.jf-btn--primary { background: var(--jf-primary, #1677ff); border-color: var(--jf-primary, #1677ff); color: #fff; }
-.jf-btn--primary:hover { opacity: .85; color: #fff; }
-.jf-btn--danger { color: #cf1322; border-color: #ffccc7; }
-.jf-btn--danger:hover { background: #fff1f0; color: #cf1322; border-color: #cf1322; }
+.jf-btn--primary { background: var(--jf-primary, #1677ff); border-color: var(--jf-primary, #1677ff); color: var(--jf-on-primary, #fff); }
+.jf-btn--primary:hover { opacity: .85; color: var(--jf-on-primary, #fff); }
+.jf-btn--danger { color: var(--jf-danger-text, #cf1322); border-color: var(--jf-danger-border, #ffccc7); }
+.jf-btn--danger:hover { background: var(--jf-danger-soft, #fff1f0); color: var(--jf-danger-text, #cf1322); border-color: var(--jf-danger-text, #cf1322); }
 .jf-btn--ghost { background: transparent; }
 .jf-btn--sm { padding: 3px 10px; font-size: 12px; }
 .jf-btn-row { display: flex; gap: 6px; }
@@ -112,13 +207,13 @@
 /* 输入 */
 .jf-input {
   width: 100%; padding: 7px 10px; border: 1px solid var(--jf-border, #d9d9d9);
-  border-radius: 6px; font-size: 13px; background: #fff; outline: none;
+  border-radius: 6px; font-size: 13px; background: var(--jf-input-bg, #fff); outline: none;
 }
 .jf-input:focus { border-color: var(--jf-primary, #1677ff); }
 .jf-form-item { margin-bottom: 14px; }
 .jf-form-row { display: flex; gap: 12px; }
 .jf-form-row .jf-form-item { flex: 1; }
-.jf-form-label { display: block; font-size: 13px; color: #555; margin-bottom: 6px; }
+.jf-form-label { display: block; font-size: 13px; color: var(--jf-text-2, #555); margin-bottom: 6px; }
 
 /* 抽屉内动作栏 */
 .jf-drawer-actions {
@@ -130,16 +225,16 @@
 .jf-detail-body { display: flex; flex-direction: column; height: 100%; min-height: 0; gap: 12px; }
 .jf-detail-body > .jf-tabs { flex: 1; min-height: 0; }
 .jf-detail-graph { flex: 1; min-height: 300px; border: 1px solid var(--jf-border, #f0f0f0); border-radius: 8px; overflow: hidden; }
-.jf-detail-meta { display: flex; gap: 20px; font-size: 13px; color: #666; margin: 12px 0; flex-wrap: wrap; }
+.jf-detail-meta { display: flex; gap: 20px; font-size: 13px; color: var(--jf-text-2, #666); margin: 12px 0; flex-wrap: wrap; }
 .jf-detail-actions { display: flex; gap: 8px; margin-bottom: 14px; }
-.jf-section-title { font-size: 14px; font-weight: 600; color: #555; margin: 16px 0 8px; }
+.jf-section-title { font-size: 14px; font-weight: 600; color: var(--jf-text-2, #555); margin: 16px 0 8px; }
 
 /* 状态 */
-.jf-loading { text-align: center; padding: 40px; color: #888; }
-.jf-empty { text-align: center; padding: 32px; color: #999; font-size: 13px; }
-.jf-muted { color: #888; font-size: 13px; }
+.jf-loading { text-align: center; padding: 40px; color: var(--jf-muted, #888); }
+.jf-empty { text-align: center; padding: 32px; color: var(--jf-text-muted, #999); font-size: 13px; }
+.jf-muted { color: var(--jf-muted, #888); font-size: 13px; }
 /* 表单区无可渲染内容时的可读提示（替代此前的整段静默消失） */
-.jf-form-hint { padding: 10px 12px; border: 1px dashed #ddd; border-radius: 6px; margin: 4px 0 8px; font-size: 13px; color: #888; }
+.jf-form-hint { padding: 10px 12px; border: 1px dashed var(--jf-border, #ddd); border-radius: 6px; margin: 4px 0 8px; font-size: 13px; color: var(--jf-muted, #888); }
 /* 退回修改·重提直返：返回节点只读提示（不可改，隐藏下一节点处理人） */
 .jf-reapply-hint {
   padding: 8px 12px; margin: 4px 0 10px; border-radius: 6px; font-size: 13px;
@@ -153,7 +248,7 @@
   padding: 10px 12px; border: 1px solid var(--jf-border, #f0f0f0); border-radius: 8px;
   background: var(--jf-hover-bg, #fafbfc);
 }
-.jf-reapply-row-info { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #666; }
+.jf-reapply-row-info { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--jf-text-2, #666); }
 .jf-reapply-row-node { font-weight: 600; color: var(--jf-text, #1f1f1f); }
 .jf-reapply-row-target { color: var(--jf-primary, #1677ff); }
 
@@ -164,7 +259,7 @@
 .jf-list { display: flex; flex-direction: column; gap: 8px; }
 .jf-list-item {
   padding: 10px 14px; border: 1px solid var(--jf-border, #f0f0f0); border-radius: 8px;
-  background: #fff; cursor: pointer; text-align: left; font-size: 14px; transition: all .15s;
+  background: var(--jf-bg, #fff); cursor: pointer; text-align: left; font-size: 14px; transition: all .15s;
 }
 .jf-list-item:hover { border-color: var(--jf-primary, #1677ff); color: var(--jf-primary, #1677ff); }
 
@@ -180,7 +275,7 @@
   flex-shrink: 0;
 }
 .jf-designer-body {
-  flex: 1; min-height: 0; background: #fafbfc; position: relative;
+  flex: 1; min-height: 0; background: var(--jf-canvas-bg, #fafbfc); position: relative;
   display: flex; flex-direction: column;
 }
 .jf-designer-body > * { flex: 1; min-height: 0; height: 100%; }
@@ -193,12 +288,12 @@
 }
 .jf-toast {
   padding: 8px 18px; border-radius: 8px; font-size: 13px; line-height: 1.5;
-  color: #fff; background: rgba(0, 0, 0, .75); box-shadow: 0 4px 14px rgba(0, 0, 0, .15);
+  color: var(--jf-on-primary, #fff); background: var(--jf-toast-bg, rgba(0, 0, 0, .75)); box-shadow: var(--jf-shadow-md, 0 4px 14px rgba(0, 0, 0, .15));
   animation: jf-toast-in .18s ease-out;
 }
 .jf-toast--success { background: var(--jf-success, #52c41a); }
 .jf-toast--error { background: var(--jf-danger, #ff4d4f); }
-.jf-toast--info { background: rgba(0, 0, 0, .75); }
+.jf-toast--info { background: var(--jf-toast-bg, rgba(0, 0, 0, .75)); }
 @keyframes jf-toast-in {
   from { opacity: 0; transform: translateY(-8px); }
   to { opacity: 1; transform: translateY(0); }
@@ -259,12 +354,12 @@ textarea.jf-input { resize: vertical; font-family: inherit; }
 .jf-timeline__item:last-child { border-left-color: transparent; padding-bottom: 0; }
 .jf-timeline__dot {
   position: absolute; left: -7px; top: 4px; width: 12px; height: 12px;
-  border-radius: 50%; background: #d9d9d9; border: 2px solid #fff;
+  border-radius: 50%; background: var(--jf-timeline-dot, #d9d9d9); border: 2px solid var(--jf-bg, #fff);
 }
-.jf-timeline__dot--doing { background: #faad14; }
-.jf-timeline__dot--done { background: #52c41a; }
-.jf-timeline__dot--reject { background: #ff4d4f; }
-.jf-timeline__dot--info { background: #1677ff; }
+.jf-timeline__dot--doing { background: var(--jf-warn, #faad14); }
+.jf-timeline__dot--done { background: var(--jf-success, #52c41a); }
+.jf-timeline__dot--reject { background: var(--jf-danger, #ff4d4f); }
+.jf-timeline__dot--info { background: var(--jf-primary, #1677ff); }
 .jf-timeline__head { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
 .jf-timeline__meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px; font-size: 13px; }
 .jf-timeline__extra { margin-top: 4px; font-size: 12px; color: var(--jf-text-2, #888); }
@@ -310,12 +405,12 @@ textarea.jf-input { resize: vertical; font-family: inherit; }
   background: transparent; border: 0; border-radius: 0; padding: 0; margin: 0;
 }
 .jf-searchbar .jf-field { display: flex; align-items: center; gap: 8px; }
-.jf-searchbar .jf-field label { font-size: 13px; color: #667085; white-space: nowrap; }
+.jf-searchbar .jf-field label { font-size: 13px; color: var(--jf-field-label, #667085); white-space: nowrap; }
 .jf-search__field { position: relative; display: flex; align-items: center; }
 .jf-search__icon { position: absolute; left: 11px; color: var(--jf-muted, #98a2b3); pointer-events: none; }
 .jf-searchbar .jf-search__input {
   width: 230px; height: 34px; padding: 0 12px 0 32px; border-radius: 8px;
-  border: 1px solid var(--jf-border-strong, #d0d5dd); background: var(--jf-bg, #fff);
+  border: 1px solid var(--jf-border-strong, #d0d5dd); background: var(--jf-input-bg, #fff);
   font-size: 13px; transition: border-color .15s, box-shadow .15s;
 }
 .jf-searchbar .jf-search__input:focus {
@@ -353,12 +448,12 @@ textarea.jf-input { resize: vertical; font-family: inherit; }
 .jf-empty-box__icon {
   width: 44px; height: 44px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  background: var(--jf-content-bg, #f5f7fa); color: #98a2b3;
+  background: var(--jf-content-bg, #f5f7fa); color: var(--jf-muted, #98a2b3);
 }
 .jf-skeleton-list { display: flex; flex-direction: column; gap: 10px; }
 .jf-skeleton {
   height: 88px; border-radius: 12px; border: 1px solid var(--jf-border, #eef0f3);
-  background: linear-gradient(90deg, #f2f4f7 25%, #fafbfc 37%, #f2f4f7 63%);
+  background: var(--jf-skeleton-bg, linear-gradient(90deg, #f2f4f7 25%, #fafbfc 37%, #f2f4f7 63%));
   background-size: 400% 100%; animation: jf-shimmer 1.2s ease infinite;
 }
 @keyframes jf-shimmer {
@@ -376,7 +471,7 @@ textarea.jf-input { resize: vertical; font-family: inherit; }
 /* 链接式行操作：hover 给淡底，避免一排蓝字糊成一片 */
 .jf-link-btn { border-radius: 6px; padding: 2px 8px; line-height: 22px; }
 .jf-link-btn:hover { background: var(--jf-primary-soft, #e8f1ff); opacity: 1; }
-.jf-link-btn--danger:hover { background: #fff1f0; }
+.jf-link-btn--danger:hover { background: var(--jf-danger-soft, #fff1f0); }
 
 /* 发起申请：图标卡（浅色图标底 + 悬浮上浮） */
 .jf-acard-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
@@ -389,7 +484,7 @@ textarea.jf-input { resize: vertical; font-family: inherit; }
 }
 .jf-acard:hover {
   border-color: var(--jf-primary, #1677ff);
-  box-shadow: 0 10px 24px rgba(16, 24, 40, .08);
+  box-shadow: var(--jf-shadow-card-hover, 0 10px 24px rgba(16, 24, 40, .08));
   transform: translateY(-1px);
 }
 .jf-acard__icon {
@@ -407,7 +502,7 @@ textarea.jf-input { resize: vertical; font-family: inherit; }
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .jf-acard__badge {
-  font-size: 12px; color: #d46b08; background: #fff7e6; border-radius: 6px;
+  font-size: 12px; color: var(--jf-warn-text, #d46b08); background: var(--jf-warn-soft, #fff7e6); border-radius: 6px;
   padding: 1px 8px; margin-top: 3px; align-self: flex-start; max-width: 100%;
   line-height: 1.5; white-space: normal; word-break: normal; overflow-wrap: anywhere;
 }
@@ -435,5 +530,5 @@ textarea.jf-input { resize: vertical; font-family: inherit; }
   font-size: 17px; font-weight: 600; color: var(--jf-text, #1f2937);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.jf-approve-hero__meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 6px; font-size: 12px; color: #98a2b3; }
+.jf-approve-hero__meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 6px; font-size: 12px; color: var(--jf-muted, #98a2b3); }
 .jf-approve-hero__meta strong { font-weight: 500; color: var(--jf-text, #344054); }

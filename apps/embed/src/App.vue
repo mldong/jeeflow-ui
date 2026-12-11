@@ -47,6 +47,9 @@ function onSelect(key) {
 </script>
 
 <style>
+/* iframe 壳自身兜底：宿主页面样式进不来，铺满 + 跟随深浅主题 */
+html, body, #app { height: 100%; margin: 0; background: var(--jf-content-bg, #f5f7fa); }
+
 .embed-tag {
   padding: 2px 8px; border-radius: 4px; font-size: 11px;
   background: var(--jf-primary-soft, #e8f1ff); color: var(--jf-primary, #1677ff);

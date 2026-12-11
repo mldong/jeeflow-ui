@@ -1,9 +1,9 @@
 {
-  "sourceCommit": "17026a2373c3ee2944caa6d0a03837a05717f3fd",
-  "sealedBy": "12-11 晚按主流 OA（飞书/钉钉审批中心）形态重构：页头/内联搜索/卡片行/相对时间/发起卡/办理抽屉头部；金样增补 JfAvatar、JfApprovalRow",
-  "harness": "createJeeflowUi(cfg) + app.provide(JeeflowUiKey, ctx); cfg carries NO i18n key; stubs.teleport=true",
+  "sourceCommit": "5d820c3d2ced40a94471415bb2bb14b3104a07c2",
+  "sealedBy": "zz-record 2026-12-11 dark theme tokens + dept-tree picker",
+  "harness": "src/__tests__/fixtures/render-fixtures.ts",
   "vueCount": 24,
-  "vueTree": "ba7e9f1b404537085da7205c57caa49c7d2b4bf0f7d307dd6ba9c5feaaa3bca8",
+  "vueTree": "533fe1a6cfef9c914e2c8829d8f7b4cfa9178691ddf0ac6904d61a04f6547d6d",
   "files": {
     "pages__ApplyListPage": {
       "source": "src/pages/ApplyListPage.vue",
@@ -12,18 +12,18 @@
     },
     "pages__CcListPage": {
       "source": "src/pages/CcListPage.vue",
-      "sha256": "c85673155e401d7d02d72a4a77cc247213225e8091066aa13a890b327d50d653",
-      "bytes": 5167
+      "sha256": "656ae0025824f9d8fb15979593af8b590d6b3452f0e85c139f5426cb472a3792",
+      "bytes": 5195
     },
     "pages__DonePage": {
       "source": "src/pages/DonePage.vue",
-      "sha256": "f00a64561dac0d7436b22b3b9e333bdcde8be0f2068ec91d182e77373de0ced0",
-      "bytes": 7310
+      "sha256": "38340b4941f491426f043c2f663fe1d3630330a8c2cafb65ba7ea92fe4baa396",
+      "bytes": 7394
     },
     "pages__MyInstancePage": {
       "source": "src/pages/MyInstancePage.vue",
-      "sha256": "87ac45b7a89b7f33206d11fe5aad1314d1f6dbdf8850d437daefe0cfd26d1a9e",
-      "bytes": 6519
+      "sha256": "34d683ddc4ed0704fe4b8f333b80e81705f8080b3d61ab08b679a5a2a7a99ff7",
+      "bytes": 6575
     },
     "pages__ProcessDefinePage": {
       "source": "src/pages/ProcessDefinePage.vue",
@@ -42,13 +42,13 @@
     },
     "pages__TodoPage": {
       "source": "src/pages/TodoPage.vue",
-      "sha256": "4444e5d0deb4f0f5b7fa198fc62bdcdf7fa881bc86f50729df43c2c1b2f22991",
-      "bytes": 6832
+      "sha256": "c0d21694b782052e819ae19710428f6e43b2b70fc7a909bd6a403459ffee925e",
+      "bytes": 6888
     },
     "pages__WorkbenchPage": {
       "source": "src/pages/WorkbenchPage.vue",
-      "sha256": "26bd906a7dbc27edbf79241169d57962c9d8d28271ad398270c31c016c24773f",
-      "bytes": 7745
+      "sha256": "77fc7fb5479d086238e7ad67a0d3407eccf6d9a6d5fdc9e1b6bab7f21f932de1",
+      "bytes": 7801
     },
     "drawers__ApproveDrawer": {
       "source": "src/drawers/ApproveDrawer.vue",
@@ -77,13 +77,13 @@
     },
     "ui__JfApprovalRow": {
       "source": "src/ui/JfApprovalRow.vue",
-      "sha256": "f363ea93d9220910074408c0d5c1e2169e4491f1a647cbd8378b60f060c56d86",
-      "bytes": 1439
+      "sha256": "dc4c1922ea16ec9aa4c0c81b7eca3356eb81a3c6c92f854feb408814899db907",
+      "bytes": 1467
     },
     "ui__JfAvatar": {
       "source": "src/ui/JfAvatar.vue",
-      "sha256": "f19c033f0608fd6cba82ef9df40433a5b8f891e2e3d8333982455daa88d8044a",
-      "bytes": 157
+      "sha256": "b7764d17451b65d68ae268b2c76e6e03a8a3a9d2dbd542ba65e64f64c4170d6f",
+      "bytes": 185
     },
     "ui__JfBadge": {
       "source": "src/ui/JfBadge.vue",
@@ -107,8 +107,8 @@
     },
     "ui__JfInitiateExtras": {
       "source": "src/ui/JfInitiateExtras.vue",
-      "sha256": "3ed2258c8e7193a459a1f03308baee79f6415c12f1628fb05410203d25e55784",
-      "bytes": 826
+      "sha256": "9773d29b57fc41ba6bb8e4d441f661f358bf88e35ef64e579ccfecfac33b7698",
+      "bytes": 1057
     },
     "ui__JfSchemaForm": {
       "source": "src/ui/JfSchemaForm.vue",
@@ -122,8 +122,8 @@
     },
     "ui__JfUserPicker": {
       "source": "src/ui/JfUserPicker.vue",
-      "sha256": "0e2f43e0aee4a6607acf91665b66518c22786e1ba541cc396daf264f7073f837",
-      "bytes": 483
+      "sha256": "1f3c8b9b8badbc28ad0593a59b177c3c27ca4fcd00ac6cad6cfe43c8d8285968",
+      "bytes": 706
     }
   }
 }

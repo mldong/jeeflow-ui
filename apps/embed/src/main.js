@@ -8,9 +8,10 @@ import '@mldong/jeeflow-ui/dist/style.css'
  * jeeflow embed 壳——异栈系统（若依等）iframe 即插即用样板
  *
  * 注入通道（双通道，postMessage 可覆盖 URL）：
- *  1. URL 参数：?token=&backend=&operator=&theme=&site=&logo=
+ *  1. URL 参数：?token=&backend=&operator=&theme=&site=&logo=&dark=1
  *  2. 宿主 postMessage：{ type:'jeeflow:init', token?, backend?, operator?,
- *                        theme?: { primary?, siteName?, logo? } }
+ *                        theme?: { primary?, siteName?, logo?, dark? } }
+ *     dark: true/false 切 <html class="dark">（不传则不改既有主题）
  *
  * 上报协议（embed → 宿主）：
  *  { type:'jeeflow:ready' }                          壳挂载完成
@@ -27,12 +28,14 @@ const store = reactive({
   siteName: params.get('site') || 'jeeflow 流程中心',
   logo: params.get('logo') || '',
   primary: params.get('theme') || '',
+  dark: params.get('dark') === '1',
 })
 
 function applyTheme() {
   if (store.primary) {
     document.documentElement.style.setProperty('--jf-primary', store.primary)
   }
+  document.documentElement.classList.toggle('dark', !!store.dark)
   document.title = store.siteName
 }
 applyTheme()
@@ -109,6 +112,7 @@ window.addEventListener('message', (e) => {
       if (d.theme.primary) store.primary = d.theme.primary
       if (d.theme.siteName) store.siteName = d.theme.siteName
       if (d.theme.logo != null) store.logo = d.theme.logo
+      if (d.theme.dark != null) store.dark = !!d.theme.dark
     }
     applyTheme()
     pollTodoCount(true)

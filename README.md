@@ -95,37 +95,43 @@ ui-kit **不调用**宿主 REST（无 `/sys/user/select`）。选人 / 字典 / 
 
 | adapter | 用途 | 不传时 |
 |---------|------|--------|
-| `listUsers(keyword, ctx)` | 抄送 / 转办 / 委托 / 指定下一处理人 / 设计器指派 | 选人提示「请注入 listUsers」 |
+| `listUsers(keyword, ctx)` | 抄送 / 转办 / 委托 / 指定下一处理人 / 设计器指派；树模式作为 `pageUsers` 的回退（宿主自行处理 `ctx.deptIds`） | 选人提示「请注入 listUsers」 |
+| `listDepts()` | 部门树（`{ id, name, parentId?, children? }` 嵌套或宿主自行组树）；**注入后选人自动切「左树右表」抽屉** | 选人保持平铺联想 |
+| `pageUsers(query)` | 树模式右表分页：`{ keyword, deptIds, pageNum, pageSize, scene, taskId, apiHint }` → `{ rows, recordCount, pageNum?, pageSize? }`；部门含子部门由宿主自行展开 | 回落 `listUsers`，组件前端分页 |
 | `getUsersByIds(ids)` | 已选用户 chips 回显姓名 | 显示 userId |
 | `listRoles(keyword)` | 设计器按角色指派——⚠️ **已声明未接线**：包内无任何调用点 | 无影响（当前包不消费） |
 | `getDict(code)` | SchemaForm `ApiDict` | 空下拉 |
 | `upload(file)` | 发起附件 / SchemaForm `Upload` | 只存文件名 |
 
-接线现状（现读 `packages/ui-kit/src/ui/` 三个组件）：`upload` → `JfSchemaForm.vue:207-215`（调用 `:209`）＋ `JfInitiateExtras.vue:127-135`（调用 `:129`），`getDict` → `JfSchemaForm.vue:222-236` 那个 `watch(columns, ...)`（读 `adapters.getDict` 在 `:223`、调用在 `:231`），`listUsers` / `getUsersByIds` → `JfUserPicker.vue:120-142`，均为真实消费。`listRoles` 只在 `adapters.ts` 的 `JeeflowHostAdapters` 上有类型声明（`JeeflowRoleRow` 亦仅服务于它），全包零调用点——注入它目前不产生任何效果；按角色指派要等设计器能力定档后再接（不在本文承诺范围）。另 `listUsers` 的「设计器指派」这一路，包内组件最高只传到 `scene="assignee"` 的类型定义，实际由宿主自挂 `JfUserPicker scene="assignee"` 才会走到。
+接线现状（现读 `packages/ui-kit/src/`）：`upload` / `getDict` 在 `JfSchemaForm.vue` 与 `JfInitiateExtras.vue` 内真实消费；`listUsers` / `listDepts` / `pageUsers` / `getUsersByIds` 由 `ui/JfUserPicker.vue` 消费。`listRoles` 只在 `adapters.ts` 的 `JeeflowHostAdapters` 上有类型声明（`JeeflowRoleRow` 亦仅服务于它），全包零调用点——注入它目前不产生任何效果；按角色指派要等设计器能力定档后再接（不在本文承诺范围）。另 `listUsers` 的「设计器指派」这一路，包内组件最高只传到 `scene="assignee"` 的类型定义，实际由宿主自挂 `JfUserPicker scene="assignee"` 才会走到。
 
-选人优先级：`scene=candidate` 且有 `taskId` → 门面 `processTask/candidatePage`；否则 `adapters.listUsers`。流程 JSON 的 `selectUserApi` 只作为 `ctx.apiHint`，ui-kit 不直接 fetch。
+选人优先级：`scene=candidate` 且有 `taskId` → 门面 `processTask/candidatePage`（**强制平铺**，引擎候选池不认部门参数）；否则注入 `listDepts` 时走树抽屉（用户数据优先 `pageUsers`，缺省回落 `listUsers`）；再否则平铺 `adapters.listUsers`。树模式可由 `<JfUserPicker :show-dept-tree="false">` 强制关闭；单选场景传 `single`（转办这类一对一交接）。流程 JSON 的 `selectUserApi` 只作为 `ctx.apiHint`，ui-kit 不直接 fetch。
 
 顶层 `listUsers` 仍可用（已废弃），会自动并入 `adapters.listUsers`。
 
-### 宿主主题变量
+### 宿主主题变量（含深色）
 
-组件全量走 `--jf-*` CSS 变量换肤。**变量全集现读 `packages/ui-kit/src/style.css` 的两个声明块**（`:root` 那 14 枚在 `:7-22`，`:where(:root)` 那 3 枚在 `:27-32`；本文不逐条抄录，避免与源码脱节），宿主在自己样式里重定义即可。重定义能不能压过来，判据顺序是**先分层、再特异度、最后引入顺序**，所以分三种情况：
+组件全量走 `--jf-*` CSS 变量换肤，**不再有裸色值**（`__tests__/theme-tokens.spec.ts` 静态守卫）。变量全集现读 `packages/ui-kit/src/style.css`；本文不逐条抄录，避免与源码脱节。
 
-- 落在 `:where(:root)` 的 3 枚（`--jf-primary-soft-border` / `--jf-text-muted` / `--jf-mask-bg`）：`:where()` 把特异度压成 0，**宿主未分层**的 `:root`（或更高特异度）重定义都压得过，**与引入先后无关**。
-- 落在 `:root` 的 14 枚原有 token：特异度照常是 0-1-0，宿主同样未分层、选择器又同为 `:root` 时才轮到引入顺序说话（后者胜）——重定义这些**仍需宿主样式晚于 `dist/style.css` 引入**（或自带更高特异度选择器，如 `html:root` / `#app`）。
-- ⚠️ 但**宿主把 `--jf-*` 写在 `@layer …` 里，上面两条一律失效**：层叠排序里层级在前、特异度在后，未分层的普通声明整体优先于任何分层声明，而本包 `dist/style.css` 通篇不声明 `@layer`——于是宿主 `@layer` 里的重定义**无论引入顺序、无论特异度多高都压不过包内默认值**。这不是假想坑：**Tailwind v4 以及 vben5 那条线（v4 派生）的构建默认就把用户样式整套放进 `@layer`**，这类宿主接本包时踩的正是这一条；要压过就得把重定义写在 layer 之外。
+**深浅切换（与 vben5 同口径）**：在 `<html>` 上加 `.dark` 即切深色（也认 `data-theme="dark"`）：
 
-以下几枚此前**只读不声明**（靠调用点内联兜底生效），本轮起的处置：
+```js
+document.documentElement.classList.toggle('dark', isDark)
+```
 
-| 变量 | 唯一/各调用点内联兜底 | 处置 |
-|------|----------------------|------|
-| `--jf-mask-bg` | `rgba(0, 0, 0, .35)`（`ui/JfDrawer.vue:80`） | 已补 `:where(:root)` 声明（`style.css:31`），值与兜底逐字相同 → 渲染零变化 |
-| `--jf-text-muted` | `#999`（`ui/JfDrawer.vue:96`） | 已补 `:where(:root)` 声明（`style.css:30`），同上；与既有的 `--jf-muted: #9ca3af` 是两枚不同色值的变量，非重复 |
-| `--jf-primary-soft-border` | `#bae0ff`（`style.css:108`） | 已补 `:where(:root)` 声明（`style.css:28`），同上 |
-| `--jf-hover-bg` | **四处调用点、三种互不一致的取值**：`#f5f7fa`（`ui/JfUserPicker.vue:199`）/ `#f5f5f5`（`ui/JfDrawer.vue:98`）/ `#fafbfc`（`style.css:115`、`drawers/InstanceDetailDrawer.vue:356`） | **不声明**——补任何单一值都会让其余至少两处调用点的观感改变，需 owner 先定基准再收敛 |
-| `--jf-text-3` | `#9ca3af`（`apps/demo/src/App.vue:196`） | **不声明**——唯一消费点在 demo 壳里，不在发布包内，宿主拿不到 |
+深色块 `html.dark, html[data-theme='dark']` 已覆盖全部表面/文本/语义软底/阴影 token（`--jf-bg` / `--jf-content-bg` / `--jf-text` / `--jf-border` / `--jf-primary-soft` / `--jf-input-bg` / `--jf-canvas-bg` …），组件无需任何改动；`color-scheme` 一并切换，原生下拉/滚动条跟随。`JfFlowViewer` 的画布底色跟随同一类名（设计器内部节点配色由 `mldong-flow-designer-dingtalk` 自带样式决定，不在本包换肤范围）。
 
-另：包内还有 `--jf-chip-bg` / `--jf-done-soft` / `--jf-warn-soft` 三枚同样只读不声明的变量（各一处调用点、兜底单一），本轮未动。
+- **demo**：页头「深色/浅色」按钮，`?theme=dark` 优先，其次 `localStorage.jeeflow_theme`，否则跟随 `prefers-color-scheme`；`index.html` 有首屏前置脚本防闪白。
+- **embed**：URL `?dark=1`，或宿主 `postMessage({ type:'jeeflow:init', theme:{ dark:true } })`。
+- **白标主色**：深色块把 `--jf-primary` 默认提亮到 `#4096ff`。要钉死品牌色，在包样式之后写 `html.dark { --jf-primary: … }`（与包同特异度、后者胜）。
+
+重定义能不能压过包默认值，判据顺序是**先分层、再特异度、最后引入顺序**：
+
+- `:where(:root)` 里的 `--jf-primary-soft-border` / `--jf-mask-bg`：`:where()` 把特异度压成 0，**宿主未分层**的 `:root`（或更高特异度）重定义都压得过，**与引入先后无关**。
+- `:root` 里的其余 token：特异度 0-1-0，宿主同样未分层、选择器又同为 `:root` 时按引入顺序（后者胜）——**仍需宿主样式晚于 `dist/style.css` 引入**，或自带更高特异度选择器。
+- `html.dark` 块特异度 0-1-1：宿主只写 `:root` 压不过深色默认值（这是刻意的——否则深色下会黑底黑字）；白标请按上面的 `html.dark` 入口覆盖。
+- ⚠️ **宿主把 `--jf-*` 写在 `@layer …` 里，上面几条一律失效**：未分层声明整体优先于任何分层声明，而本包 `dist/style.css` 通篇不声明 `@layer`——宿主 `@layer` 里的重定义无论顺序、特异度都压不过包默认值。Tailwind v4 / vben5（v4 派生）默认就把用户样式放进 `@layer`，要压过就得写在 layer 之外。
+- 包内不再有"只读不声明"的 `--jf-*`：`--jf-hover-bg`、`--jf-text-muted`、`--jf-primary-soft-border`、`--jf-mask-bg` 均已在 token 表声明，调用点兜底仅是防御。
 
 ### i18n（界面语言）
 

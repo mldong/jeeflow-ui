@@ -355,7 +355,7 @@ async function doCc() {
 
 <style scoped>
 /* 头部元信息：轻量「标签 值」文本，不做灰底块（灰底会被误读成禁用输入框） */
-.jf-detail-meta { gap: 6px 18px; margin: 0 0 14px; font-size: 12px; color: #98a2b3; }
+.jf-detail-meta { gap: 6px 18px; margin: 0 0 14px; font-size: 12px; color: var(--jf-muted, #98a2b3); }
 .jf-detail-meta > span { display: inline; background: none; border: 0; padding: 0; }
 .jf-detail-meta strong { font-weight: 500; color: var(--jf-text, #344054); margin-left: 4px; }
 .jf-detail-actions { justify-content: flex-end; margin: -6px 0 12px; }
@@ -368,8 +368,8 @@ async function doCc() {
 .jf-progress-members { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .jf-progress-member {
   padding: 2px 10px; border-radius: 12px; font-size: 12px;
-  background: #fff; border: 1px solid var(--jf-border, #e5e5e5); color: #666;
+  background: var(--jf-bg, #fff); border: 1px solid var(--jf-border, #e5e5e5); color: var(--jf-text-2, #666);
 }
 .jf-progress-member--active { border-color: var(--jf-primary, #1677ff); color: var(--jf-primary, #1677ff); }
-.jf-progress-member--done { background: var(--jf-done-soft, #f6ffed); border-color: #b7eb8f; color: #389e0d; }
+.jf-progress-member--done { background: var(--jf-success-soft, #f6ffed); border-color: var(--jf-success, #b7eb8f); color: var(--jf-success-text, #389e0d); }
 </style>

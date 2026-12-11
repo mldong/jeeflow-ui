@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>jeeflow · 工作流引擎</title>
+  <script>
+    // 首屏前定主题，避免浅色闪一下：?theme= > localStorage > 系统偏好
+    try {
+      var q = new URLSearchParams(location.search).get('theme')
+      var t = (q === 'dark' || q === 'light') ? q
+        : (localStorage.getItem('jeeflow_theme')
+          || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
+      if (t === 'dark') document.documentElement.classList.add('dark')
+    } catch (e) { /* 隐私模式等场景忽略 */ }
+  </script>
 </head>
 <body>
   <div id="app"></div>

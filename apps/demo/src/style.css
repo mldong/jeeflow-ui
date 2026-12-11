@@ -1,5 +1,5 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body { font: 16px/1.7 system-ui, -apple-system, sans-serif; background: #f0f2f5; color: #333; }
+body { font: 16px/1.7 system-ui, -apple-system, sans-serif; background: var(--jf-content-bg, #f0f2f5); color: var(--jf-text, #333); }
 main { max-width: 1280px; margin: 24px auto; padding: 0 16px; }
 
 /* Cards */

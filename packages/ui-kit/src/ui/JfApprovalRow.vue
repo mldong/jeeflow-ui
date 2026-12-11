@@ -81,7 +81,7 @@ const shownMeta = computed(() => props.meta.filter((m) => m && m !== '-'))
 .jf-arow--clickable { cursor: pointer; }
 .jf-arow--clickable:hover {
   border-color: var(--jf-border-strong, #dbe3ef);
-  box-shadow: 0 6px 18px rgba(16, 24, 40, .07);
+  box-shadow: var(--jf-shadow-md, 0 6px 18px rgba(16, 24, 40, .07));
 }
 .jf-arow--active { border-color: var(--jf-primary, #1677ff); box-shadow: 0 0 0 1px var(--jf-primary, #1677ff) inset; }
 .jf-arow__avatar { margin-top: 2px; }
@@ -103,7 +103,7 @@ const shownMeta = computed(() => props.meta.filter((m) => m && m !== '-'))
   display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
   margin-top: 2px; font-size: 12px; color: var(--jf-muted, #98a2b3);
 }
-.jf-arow__sep { color: #d0d5dd; }
+.jf-arow__sep { color: var(--jf-border-strong, #d0d5dd); }
 .jf-arow__time { margin-left: 4px; color: var(--jf-muted, #98a2b3); white-space: nowrap; }
 .jf-arow__spacer { flex: 1 1 8px; }
 .jf-arow__actions { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }

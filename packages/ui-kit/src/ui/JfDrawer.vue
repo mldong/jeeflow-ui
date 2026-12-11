@@ -81,7 +81,7 @@ onBeforeUnmount(() => { document.removeEventListener('keydown', handleKeydown); 
 .jf-drawer {
   position: absolute; top: 0; right: 0; bottom: 0;
   background: var(--jf-bg, #fff);
-  box-shadow: -8px 0 32px rgba(16, 24, 40, .16); display: flex; flex-direction: column;
+  box-shadow: var(--jf-shadow-drawer, -8px 0 32px rgba(16, 24, 40, .16)); display: flex; flex-direction: column;
   transform: translateX(100%); transition: transform .25s cubic-bezier(.4, 0, .2, 1);
 }
 .jf-drawer--open { transform: translateX(0); }

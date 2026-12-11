@@ -10,6 +10,15 @@
         rel="noopener noreferrer"
         title="含权限、低代码、完整 mldong 框架栈"
       >完整版演示 →</a>
+      <!-- 主题：与 vben5 同口径，切 <html class="dark">（?theme=dark / localStorage / 跟随系统） -->
+      <div class="demo-segment">
+        <button
+          class="demo-segment__item"
+          data-testid="demo-theme-toggle"
+          :title="dark ? '切换到浅色主题' : '切换到深色主题'"
+          @click="toggleTheme"
+        >{{ dark ? '浅色' : '深色' }}</button>
+      </div>
       <!-- 界面语言：演示组件包 i18n 通道（?locale= / localStorage） -->
       <div class="demo-segment">
         <button
@@ -137,6 +146,31 @@ function switchLocale(v) {
   history.replaceState(null, '', url.toString())
 }
 
+// ── 主题（深浅）：与 vben5 同口径，只切 <html class="dark">，组件靠 --jf-* token 自适应 ──
+const THEME_KEY = 'jeeflow_theme'
+function initialTheme() {
+  const q = new URLSearchParams(location.search).get('theme')
+  if (q === 'dark' || q === 'light') return q
+  const saved = localStorage.getItem(THEME_KEY)
+  if (saved === 'dark' || saved === 'light') return saved
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+}
+const theme = ref(initialTheme())
+const dark = computed(() => theme.value === 'dark')
+function applyTheme() {
+  document.documentElement.classList.toggle('dark', dark.value)
+}
+applyTheme()
+function toggleTheme() {
+  theme.value = dark.value ? 'light' : 'dark'
+  localStorage.setItem(THEME_KEY, theme.value)
+  const url = new URL(location.href)
+  if (theme.value === 'dark') url.searchParams.set('theme', 'dark')
+  else url.searchParams.delete('theme')
+  history.replaceState(null, '', url.toString())
+  applyTheme()
+}
+
 /** C9：切后端 / 切用户后就地刷新当前页，不再靠 :key 重挂载 */
 function refreshCurrent() {
   pageRef.value?.refresh?.()
@@ -233,7 +267,7 @@ function onSelect(key) {
 }
 .demo-segment__item:hover { color: var(--jf-primary, #1677ff); }
 .demo-segment__item.active {
-  background: #fff; color: var(--jf-primary, #1677ff); font-weight: 500;
+  background: var(--jf-bg, #fff); color: var(--jf-primary, #1677ff); font-weight: 500;
   box-shadow: 0 1px 3px rgba(0, 0, 0, .1);
 }
 .demo-segment__item.disabled {
@@ -245,11 +279,11 @@ function onSelect(key) {
 .demo-userbox { position: relative; }
 .demo-avatar {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 28px; height: 28px; border-radius: 50%; color: #fff; font-size: 13px; flex-shrink: 0;
+  width: 28px; height: 28px; border-radius: 50%; color: var(--jf-on-primary, #fff); font-size: 13px; flex-shrink: 0;
 }
 .demo-usercard {
   display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 6px;
-  border: 1px solid var(--jf-border, #e8eaed); border-radius: 8px; background: #fff; cursor: pointer; transition: all .15s;
+  border: 1px solid var(--jf-border, #e8eaed); border-radius: 8px; background: var(--jf-bg, #fff); cursor: pointer; transition: all .15s;
 }
 .demo-usercard:hover { border-color: var(--jf-primary, #1677ff); }
 .demo-usercard__meta { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.25; }
@@ -261,8 +295,8 @@ function onSelect(key) {
 .demo-usermenu {
   position: absolute; right: 0; top: calc(100% + 6px); z-index: 100;
   width: 240px; padding: 6px; border-radius: 10px;
-  background: #fff; border: 1px solid var(--jf-border, #e8eaed);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+  background: var(--jf-bg, #fff); border: 1px solid var(--jf-border, #e8eaed);
+  box-shadow: var(--jf-shadow-lg, 0 8px 24px rgba(0, 0, 0, .12));
 }
 .demo-usermenu__item {
   display: flex; align-items: center; gap: 10px; padding: 8px 10px;

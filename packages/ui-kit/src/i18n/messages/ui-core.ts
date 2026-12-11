@@ -42,4 +42,18 @@ registerJeeflowBuiltinMessages('zh-CN', {
   'jf.userPicker.noMatch': '无匹配用户',
   'jf.userPicker.noUserSource': '无用户源：请在 provider.adapters 注入 listUsers',
   'jf.userPicker.searchFail': '用户搜索失败',
+  // 树模式（listDepts）抽屉
+  'jf.userPicker.select': '选择人员',
+  'jf.userPicker.title': '选择人员',
+  'jf.userPicker.deptSearch': '搜索部门',
+  'jf.userPicker.allDepts': '全部部门',
+  'jf.userPicker.deptEmpty': '暂无部门',
+  'jf.userPicker.loading': '加载中...',
+  'jf.userPicker.selected': '已选 {n} 人',
+  'jf.userPicker.col.name': '姓名',
+  'jf.userPicker.col.dept': '部门',
+  'jf.userPicker.col.post': '岗位',
+  'jf.userPicker.prev': '上一页',
+  'jf.userPicker.next': '下一页',
+  'jf.userPicker.page': '第 {page}/{total} 页',
 })
