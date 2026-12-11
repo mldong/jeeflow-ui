@@ -74,8 +74,10 @@
           v-if="designing"
           ref="designerRef"
           v-model:value="designJson"
-          mode="dingtalk"
+          v-bind="designerProps"
           @on-save="handleDesignerSave"
+          @on-init="handleDesignerInit"
+          @on-render="handleDesignerRender"
         />
       </div>
     </div>
@@ -83,7 +85,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import FlowDesigner from 'mldong-flow-designer-dingtalk'
 import 'mldong-flow-designer-dingtalk/lib/style.css'
 import JfBadge from '../ui/JfBadge.vue'
@@ -98,8 +100,20 @@ defineOptions({ name: 'JfProcessDesignPage' })
 /** showHeader=false：宿主已有页头时隐藏组件自带的标题行，搜索/新建按钮保留 */
 withDefaults(defineProps<{ showHeader?: boolean }>(), { showHeader: true })
 
-const { api, can } = useJeeflowUi()
+const { api, can, config } = useJeeflowUi()
 const tr = useJfTranslate()
+
+/** 设计器二开：宿主通过 config.designer 注入 props / onInit / onRender（见 JeeflowDesignerExtension） */
+const designerProps = computed(() => ({
+  mode: 'dingtalk' as const,
+  ...(config.designer?.props || {}),
+}))
+function handleDesignerInit(api: any) {
+  config.designer?.onInit?.(api)
+}
+function handleDesignerRender() {
+  config.designer?.onRender?.()
+}
 
 const loading = ref(false)
 const errorMsg = ref('')

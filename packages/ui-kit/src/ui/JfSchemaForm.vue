@@ -12,10 +12,12 @@
     >
       <label class="jf-form-label">
         {{ col.remark || col.fieldName }}
-        <span v-if="isRequired(col) && !effectiveReadonly(col)" class="jf-req">*</span>
+        <span v-if="isRequired(col) && !effectiveReadonly(col) && !view" class="jf-req">*</span>
       </label>
+      <!-- 只读明细：纯文本展示（详情/已办），避免一排禁用输入框被误读成表单 -->
+      <div v-if="view" class="jf-detail-text" :data-testid="`jf-schemaform-view-${col.fieldName}`">{{ displayOf(col) }}</div>
       <textarea
-        v-if="isTextarea(col.component)"
+        v-else-if="isTextarea(col.component)"
         class="jf-input"
         rows="3"
         :disabled="effectiveReadonly(col)"
@@ -76,6 +78,8 @@ const props = withDefaults(defineProps<{
   fieldLabels?: Record<string, string>
   permissions?: Record<string, FieldPermValue>
   readonly?: boolean
+  /** 只读明细模式：所有字段以纯文本展示（详情/已办），编辑态传 false */
+  view?: boolean
   fieldPrefix?: string
   emptyHint?: string
 }>(), {
@@ -84,6 +88,7 @@ const props = withDefaults(defineProps<{
   fieldLabels: () => ({}),
   permissions: () => ({}),
   readonly: false,
+  view: false,
   fieldPrefix: 'f_',
 })
 
@@ -187,6 +192,17 @@ function spanStyle(col: SchemaColumn): Record<string, string> {
 function getVal(col: SchemaColumn): unknown {
   const k = modelKey(col.fieldName)
   return props.modelValue[k] ?? props.modelValue[col.fieldName] ?? ''
+}
+
+function displayOf(col: SchemaColumn): string {
+  const v = getVal(col)
+  if (v == null || v === '') return '-'
+  if (Array.isArray(v)) return v.length ? v.map(String).join(', ') : '-'
+  if (isSelect(col.component)) {
+    const hit = optionsOf(col).find((o) => String(o.value) === String(v))
+    return hit?.label ?? String(v)
+  }
+  return String(v)
 }
 
 function setVal(col: SchemaColumn, val: unknown) {

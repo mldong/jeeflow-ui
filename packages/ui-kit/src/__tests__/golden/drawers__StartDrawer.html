@@ -9,15 +9,15 @@
             <div>
               <div class="jf-schema-form">
                 <!--v-if-->
-                <div data-testid="jf-schemaform-field-reason" class="jf-form-item" style="max-width: 25%; flex-grow: 1; flex-shrink: 1; flex-basis: 25%;"><label class="jf-form-label">事由 <span class="jf-req">*</span></label><textarea class="jf-input" rows="3" placeholder="请输入事由" value=""></textarea>
+                <div data-testid="jf-schemaform-field-reason" class="jf-form-item" style="max-width: 25%; flex-grow: 1; flex-shrink: 1; flex-basis: 25%;"><label class="jf-form-label">事由 <span class="jf-req">*</span></label><!-- 只读明细：纯文本展示（详情/已办），避免一排禁用输入框被误读成表单 --><textarea class="jf-input" rows="3" placeholder="请输入事由" value=""></textarea>
                   <!--v-if-->
                 </div>
-                <div data-testid="jf-schemaform-field-days" class="jf-form-item" style="flex-grow: 1; flex-shrink: 1; flex-basis: 100%;"><label class="jf-form-label">天数 <span class="jf-req">*</span></label><input class="jf-input" type="number" placeholder="请输入天数" value="">
+                <div data-testid="jf-schemaform-field-days" class="jf-form-item" style="flex-grow: 1; flex-shrink: 1; flex-basis: 100%;"><label class="jf-form-label">天数 <span class="jf-req">*</span></label><!-- 只读明细：纯文本展示（详情/已办），避免一排禁用输入框被误读成表单 --><input class="jf-input" type="number" placeholder="请输入天数" value="">
                   <!--v-if-->
                 </div>
                 <div data-testid="jf-schemaform-field-kind" class="jf-form-item" style="flex-grow: 1; flex-shrink: 1; flex-basis: 100%;"><label class="jf-form-label">假别
                     <!--v-if-->
-                  </label><select data-testid="jf-schemaform-select-kind" class="jf-input" value="">
+                  </label><!-- 只读明细：纯文本展示（详情/已办），避免一排禁用输入框被误读成表单 --><select data-testid="jf-schemaform-select-kind" class="jf-input" value="">
                     <option value="">请输入假别</option>
                     <option value="annual">年假</option>
                     <option value="personal">事假</option>
@@ -26,7 +26,7 @@
                 </div>
                 <div data-testid="jf-schemaform-field-attach" class="jf-form-item" style="flex-grow: 1; flex-shrink: 1; flex-basis: 100%;"><label class="jf-form-label">附件
                     <!--v-if-->
-                  </label><input data-testid="jf-schemaform-upload-input-attach" class="jf-input" type="file">
+                  </label><!-- 只读明细：纯文本展示（详情/已办），避免一排禁用输入框被误读成表单 --><input data-testid="jf-schemaform-upload-input-attach" class="jf-input" type="file">
                   <!--v-if-->
                   <!--v-if-->
                 </div>

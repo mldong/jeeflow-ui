@@ -44,9 +44,30 @@ export type { JeeflowI18nConfig, JeeflowI18nParams, JeeflowT, JeeflowTranslateFn
 export type { JeeflowPermissionMode }
 
 /** Provider / createJeeflowUi 收的配置＝门面配置（含 permissionMode）；保留独立名字供宿主标注 */
+/**
+ * 流程设计器二开扩展（透传给 mldong-flow-designer-dingtalk）。
+ *
+ * 宿主不 fork 设计器即可换掉属性面板/字段渲染：
+ *  - `props.dndPanel`：节点面板；每一项可带 `form`（FDFormType，用 `FDFormItemType.render/slot`
+ *    渲染宿主自己的下拉/选择器）或 `nodeClick`（打开宿主完整属性抽屉，参考 mldong-vben5-wf 的 TaskDrawer）。
+ *  - `props.processForm` / `props.edgeForm`：流程级/连线级字段集，`formItems` 支持 render、slot、
+ *    componentProps、show/omit/validate/cast 等钩子；**传入即替换设计器内置字段集**，只想加字段的宿主
+ *    需把内置字段一并带上（内置 schema 见 flow-designer 源码 `plugins/schema.ts`）。
+ *  - `props.control` / `initControl` / `initDndPanel` / `locale` / `messages` / `dagreOptions` 原样透传。
+ */
+export interface JeeflowDesignerExtension {
+  props?: Record<string, any>
+  /** @on-init：拿设计器 API（与实例 ref.getDesignerApi() 同一对象），宿主的自定义面板据此读写节点/边 */
+  onInit?: (api: any) => void
+  /** @on-render：设计器每次渲染完成（自定义面板可在此回填当前选中节点） */
+  onRender?: () => void
+}
+
 export interface JeeflowUiProviderConfig extends JeeflowApiConfig {
   /** 译文注入面（见 src/i18n）：不给＝全链未命中、t 返回键本身，渲染面与 1.1.0 逐字节同 */
   i18n?: JeeflowI18nConfig
+  /** 流程设计器二开：自定义属性面板 / 自定义字段渲染 / 设计器事件钩子（见 JeeflowDesignerExtension） */
+  designer?: JeeflowDesignerExtension
 }
 
 export interface JeeflowUiContext {

@@ -52,7 +52,7 @@ const hooks: Hook[] = walkVue(SRC).flatMap((file) =>
 )
 
 // —— 清单上报数（见 scratch inventory.md）——
-const EXPECTED_TOTAL = 221
+const EXPECTED_TOTAL = 223
 const TIER1_STATIC = [
   'jf-approve-hint-biz',
   'jf-approve-hint-form-unregistered',
@@ -62,6 +62,7 @@ const TIER1_STATIC = [
   'jf-detail-btn-withdraw',
   'jf-detail-btn-cc',
   'jf-detail-hint-biz',
+  'jf-detail-reapply-banner',
   'jf-design-btn-new',
   'jf-design-btn-import',
   'jf-surrogate-btn-new',

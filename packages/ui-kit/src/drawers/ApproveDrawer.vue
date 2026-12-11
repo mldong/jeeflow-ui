@@ -35,6 +35,7 @@
               :field-labels="bizLabels"
               :permissions="permMap"
               :readonly="bizReadonly"
+              :view="bizReadonly"
               field-prefix="f_"
               :empty-hint="tr('jf.approve.schemaEmptyHint')"
             />

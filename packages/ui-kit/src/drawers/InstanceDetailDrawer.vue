@@ -1,5 +1,9 @@
 <template>
   <JfDrawer :visible="visible" :title="title" :width="width" fill @update:visible="emit('update:visible', $event)">
+    <template #header-extra>
+      <JfBadge v-if="reSubmitable" type="doing">{{ tr('jf.instance.reapply.badge') }}</JfBadge>
+      <JfBadge v-else-if="returnedToOther" type="info">{{ tr('jf.instance.reapply.badgeOther') }}</JfBadge>
+    </template>
     <div v-if="loading" class="jf-loading">{{ tr('jf.instance.loading') }}</div>
     <div v-else-if="data" class="jf-detail-body">
       <JfTabs v-model="activeKey" :tabs="tabs" data-testid="jf-detail-root">
@@ -48,6 +52,13 @@
             </div>
           </div>
 
+          <!-- 退回态说明：可修改 or 仅可查看，避免"表单怎么是能编辑的"疑问 -->
+          <div
+            v-if="applyTasks.length"
+            class="jf-reapply-hint"
+            :class="{ 'jf-reapply-hint--readonly': returnedToOther }"
+            data-testid="jf-detail-reapply-banner"
+          >{{ reSubmitable ? tr('jf.instance.reapply.editableHint') : tr('jf.instance.reapply.readonlyHint') }}</div>
           <h3 class="jf-section-title">{{ tr('jf.instance.section.apply') }}</h3>
           <component
             v-if="bizSource === 'registered' && !bizDataEmpty"
@@ -64,14 +75,15 @@
             :field-labels="bizLabels"
             :permissions="permMap"
             :readonly="!reSubmitable"
+            :view="!reSubmitable"
             field-prefix="f_"
             :empty-hint="tr('jf.instance.formEmpty')"
           />
           <div v-else class="jf-muted jf-form-hint" data-testid="jf-detail-hint-biz">{{ bizHint }}</div>
 
           <!-- 申请待办：并行分支可能退回出多条，每条各自一个返回目标、各自提交（提交选中的那条任务 id） -->
-          <div v-if="applyTasks.length" class="jf-reapply-panel" data-testid="jf-detail-reapply-panel">
-            <div v-for="t in applyTasks" :key="t.id" class="jf-reapply-row" :data-testid="`jf-detail-reapply-row-${t.id}`">
+          <div v-if="myApplyTasks.length" class="jf-reapply-panel" data-testid="jf-detail-reapply-panel">
+            <div v-for="t in myApplyTasks" :key="t.id" class="jf-reapply-row" :data-testid="`jf-detail-reapply-row-${t.id}`">
               <div class="jf-reapply-row-info">
                 <span class="jf-reapply-row-node">{{ t.displayName || t.taskName }}</span>
                 <span v-if="targetOf(t)" class="jf-reapply-row-target">
@@ -123,6 +135,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import JfDrawer from '../ui/JfDrawer.vue'
+import JfBadge from '../ui/JfBadge.vue'
 import JfTabs from '../ui/JfTabs.vue'
 import JfFlowViewer from '../ui/JfFlowViewer.vue'
 import JfUserPicker from '../ui/JfUserPicker.vue'
@@ -152,7 +165,7 @@ const emit = defineEmits<{
   changed: []
 }>()
 
-const { api, can, getForm } = useJeeflowUi()
+const { api, can, getForm, config } = useJeeflowUi()
 const tr = useJfTranslate()
 
 const loading = ref(false)
@@ -182,12 +195,21 @@ const title = computed(() => {
 
 const activeTaskList = computed(() => data.value?.activeTaskList ?? [])
 /**
- * 申请待办（可重新提交的那几条）：并行分支各自退回时会同时存在多条，**不能只认第一条**——
+ * 申请待办（退回发起人修改的那几条）：并行分支各自退回时会同时存在多条，**不能只认第一条**——
  * 每条提交都必须带自己那条任务的 id（服务端按任务上的 `_reapplyContext` 决定回哪）。
  */
 const applyTasks = computed<TaskRow[]>(() =>
   activeTaskList.value.filter((t) => Boolean(t.ext?.isFirstTaskNode)))
-const reSubmitable = computed(() => applyTasks.value.length > 0)
+/** 这些申请待办里真正派给当前操作人的：只有本人才能编辑/重新提交（审批人打开详情仍是只读） */
+const myApplyTasks = computed<TaskRow[]>(() => {
+  const me = config.getOperator?.()
+  if (!me) return []
+  return applyTasks.value.filter((t) =>
+    t.operator === me || Boolean(t.taskActorIdList?.includes(me)))
+})
+const reSubmitable = computed(() => myApplyTasks.value.length > 0)
+/** 已退回发起人修改、但不属于当前操作人：只读并给出原因 */
+const returnedToOther = computed(() => applyTasks.value.length > 0 && !reSubmitable.value)
 const graph = computed(() => data.value?.jsonObject || null)
 const parsedSchema = computed(() => parseSchema(graph.value))
 /**
@@ -236,8 +258,24 @@ function targetOf(t: TaskRow): ReapplyTarget | null {
   return pickReapplyTarget(t, graph.value)
 }
 
+/** 引擎文本数据给的是「节点:userId」，用进度成员里的姓名把 userId 换成人名 */
+const memberNames = computed<Record<string, string>>(() => {
+  const out: Record<string, string> = {}
+  for (const p of Object.values(highLight.value?.nodeProgress || {})) {
+    for (const m of p?.members || []) if (m.id && m.name) out[m.id] = m.name
+  }
+  return out
+})
 const assigneeText = computed(() =>
-  assigneeRows.value.map((r) => r.label || r.value).filter(Boolean).join(tr('jf.list.sep')))
+  assigneeRows.value.map((r) => {
+    const raw = r.label || r.value
+    const name = memberNames.value[r.value]
+    if (!name) return raw
+    // 引擎 label 形如「节点:userId」，只替换尾段 id；纯节点名则补一位处理人
+    const at = raw.lastIndexOf(':')
+    if (at >= 0 && raw.slice(at + 1) === r.value) return `${raw.slice(0, at + 1)}${name}`
+    return raw === name ? name : `${raw}:${name}`
+  }).filter(Boolean).join(tr('jf.list.sep')))
 
 const progressNodes = computed(() => {
   const np = highLight.value?.nodeProgress
@@ -355,6 +393,10 @@ async function doCc() {
 
 <style scoped>
 /* 头部元信息：轻量「标签 值」文本，不做灰底块（灰底会被误读成禁用输入框） */
+.jf-reapply-hint--readonly {
+  color: var(--jf-text-2, #4b5563); background: var(--jf-hover, #f5f7fa);
+  border-color: var(--jf-border, #e8eaed);
+}
 .jf-detail-meta { gap: 6px 18px; margin: 0 0 14px; font-size: 12px; color: var(--jf-muted, #98a2b3); }
 .jf-detail-meta > span { display: inline; background: none; border: 0; padding: 0; }
 .jf-detail-meta strong { font-weight: 500; color: var(--jf-text, #344054); margin-left: 4px; }

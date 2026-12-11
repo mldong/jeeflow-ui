@@ -109,6 +109,51 @@ ui-kit **不调用**宿主 REST（无 `/sys/user/select`）。选人 / 字典 / 
 
 顶层 `listUsers` 仍可用（已废弃），会自动并入 `adapters.listUsers`。
 
+### 流程设计器二开（自定义字段 / 属性面板）
+
+`JfProcessDesignPage` 内置的 `mldong-flow-designer-dingtalk` 默认用通用输入框编辑节点属性（`assignmentHandler` / `candidateHandler` / `preInterceptors` / `postInterceptors` 都只是 `Input`）。集成方要把它们换成**字典下拉或自家组件**（例如 `wf_assignment_handler`、`wf_candidate_handler`、`wf_flow_interceptor_*`），不用 fork 组件包，在 provider 配置里注入 `designer` 即可：
+
+```js
+import { h } from 'vue'
+import { createJeeflowUi } from '@mldong/jeeflow-ui'
+
+const jeeflowUi = createJeeflowUi({
+  // …baseUrl / getOperator / adapters 等
+  designer: {
+    props: {
+      // ① 任务节点表单：用 render/slot 换掉处理类字段（传入即替换设计器内置任务表单）
+      //    只加字段的宿主记得把内置字段（name/displayName/assignee/performType/countersignType…）一并带上，
+      //    内置字段清单见 flow-designer 源码 plugins/schema.ts
+      dndPanel: [
+        { type: 'snaker:task', form: { formItems: [
+          { name: 'name', label: '编码', component: 'Input' },
+          { name: 'displayName', label: '名称', component: 'Input' },
+          { name: 'assignmentHandler', label: '参与人处理类',
+            render: () => h(MyDictSelect, { dictType: 'wf_assignment_handler' }) },
+          { name: 'candidateHandler', label: '候选处理类',
+            render: () => h(MyDictSelect, { dictType: 'wf_candidate_handler' }) },
+          { name: 'preInterceptors', label: '前置拦截器',
+            render: () => h(MyDictMultiSelect, { dictType: 'wf_flow_interceptor_pre_process' }) },
+        ] } },
+        // 其余节点类型（start/end…）按需给出；dndPanel 是"整盘替换"，不传则用设计器默认面板
+      ],
+      // ② 流程级字段：processForm / edgeForm 同口径；或整块交给你自己的属性抽屉
+      processForm: { formItems: [/* … */] },
+    },
+    // ③ 自定义完整属性抽屉（对齐 mldong-vben5-wf：dndPanel 项的 nodeClick 打开自家 Drawer）
+    onInit(api) { myDesignerApi = api },   // 设计器 API：宿主抽屉据此读写节点/边
+    onRender() { /* 渲染完成，可回填当前选中节点 */ },
+  },
+})
+```
+
+契约要点：
+
+- `designer.props` **原样透传**设计器：`dndPanel` / `processForm` / `edgeForm` / `control` / `initControl` / `initDndPanel` / `locale` / `messages` / `dagreOptions`。设计器字段项支持 `component`（Input/Select）、`componentProps.options`、`render(ctx)`、`slot`、`show/omit/validate/cast/multiWrite`。
+- **替换语义**：`dndPanel`、`processForm`、`edgeForm` 传入即替换内置默认值，不是合并。只追加少量字段时，请把内置字段一起带上（参考 `mldong-vben5-wf` 的 `flow-designer.vue`、`process-drawer-schema.ts`、`prop-config/task-drawer.vue`）。
+- `onInit(api)` 拿到设计器 API（`getLfInstance()/getDesignerApi()` 同一对象），宿主抽屉据此读写节点/边；`onRender()` 可做回填。
+- 设计器文案可用 `props.locale/messages` 覆盖；字段 `label` 若写 `fd.*` 键会跟随设计器语种。
+
 ### 宿主主题变量（含深色）
 
 组件全量走 `--jf-*` CSS 变量换肤，**不再有裸色值**（`__tests__/theme-tokens.spec.ts` 静态守卫）。变量全集现读 `packages/ui-kit/src/style.css`；本文不逐条抄录，避免与源码脱节。

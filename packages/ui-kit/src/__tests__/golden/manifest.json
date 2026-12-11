@@ -1,9 +1,9 @@
 {
-  "sourceCommit": "255a2237e640c0863f329be3318e2e993dd6dfb3",
-  "sealedBy": "zz-record 2026-12-11 dark theme tokens + dept-tree picker",
+  "sourceCommit": "56944733b3dddd5f5ba33be9a72353624250b919",
+  "sealedBy": "zz-record 2026-12-11 detail view/reapply gate + designer extension",
   "harness": "src/__tests__/fixtures/render-fixtures.ts",
   "vueCount": 24,
-  "vueTree": "533fe1a6cfef9c914e2c8829d8f7b4cfa9178691ddf0ac6904d61a04f6547d6d",
+  "vueTree": "16364bc4b7f2119370405d32cd16ccb3d81b05c71ffb8b914bf01c67ded9d2a8",
   "files": {
     "pages__ApplyListPage": {
       "source": "src/pages/ApplyListPage.vue",
@@ -52,18 +52,18 @@
     },
     "drawers__ApproveDrawer": {
       "source": "src/drawers/ApproveDrawer.vue",
-      "sha256": "17a59393cf4562487f00211f323cf421ed7e20c87ba78b5b384e5ffacbd72979",
-      "bytes": 17479
+      "sha256": "c188bf2b707d7c7a5ad973248eb88706369c6419c8282c73c19a31cafab04918",
+      "bytes": 17903
     },
     "drawers__InstanceDetailDrawer": {
       "source": "src/drawers/InstanceDetailDrawer.vue",
-      "sha256": "47488626a671925dae9eb10276bf7c7c5146fd8f1cafe6600c0d98e949eeff8d",
-      "bytes": 17721
+      "sha256": "49bb2826930f06f98a356d14d6b696a5471519d4798503c4caf288dbb08c1aca",
+      "bytes": 18099
     },
     "drawers__StartDrawer": {
       "source": "src/drawers/StartDrawer.vue",
-      "sha256": "d7b48c16598b6616b8812e3ae8eb904a708e7ebdc4b415b1fee601348382ded2",
-      "bytes": 9565
+      "sha256": "608447c5c74e08dbf3f4189b53971f20bda101e511be5227b3ae77143bb699a2",
+      "bytes": 9989
     },
     "layout__JfLayout": {
       "source": "src/layout/JfLayout.vue",
@@ -112,8 +112,8 @@
     },
     "ui__JfSchemaForm": {
       "source": "src/ui/JfSchemaForm.vue",
-      "sha256": "9420fe0eecf53ac95df350151540be5a898298a142c431a6e764a505eec152c0",
-      "bytes": 1446
+      "sha256": "48c7d8783f8f3530d7004aa35ee4f374b1cebfa3539a3e5c9684e54310862c00",
+      "bytes": 1870
     },
     "ui__JfTabs": {
       "source": "src/ui/JfTabs.vue",
