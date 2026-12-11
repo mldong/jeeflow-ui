@@ -93,7 +93,7 @@ const backend = ref(
 if (langBackend && backends.some(b => b.value === langBackend && !b.disabled)) {
   localStorage.setItem('jeeflow_backend', langBackend)
 }
-const currentUser = ref(localStorage.getItem('jeeflow_user') || 'user1')
+const currentUser = ref(localStorage.getItem('jeeflow_user') || 'userA')
 const userOpen = ref(false)
 const refreshTick = ref(0)
 

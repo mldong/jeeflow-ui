@@ -46,7 +46,8 @@ const jeeflowUi = createJeeflowUi({
   // 懒求值：切换后端只改 localStorage，api 每次请求取最新（SPA 热切换，无需 reload）
   // 开发环境走 vite proxy（相对路径）；生产环境走 nginx proxy
   baseUrl: () => localStorage.getItem('jeeflow_backend') || import.meta.env.VITE_BACKEND_JAVA || '/java-api',
-  getOperator: () => localStorage.getItem('jeeflow_user') || 'user1',
+  // 缺省账号取 userA：user1 在八栈演示库的待办恒为 0，访客首屏点「我的待办」会以为引擎坏了。
+  getOperator: () => localStorage.getItem('jeeflow_user') || 'userA',
   getToken: () => null,
   hasPermission: () => true, // demo 无权限体系：全放行（宿主接入时按 wf:{action} 权限码判断）
   adapters: {
