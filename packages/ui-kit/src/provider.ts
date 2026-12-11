@@ -30,6 +30,7 @@ import { JeeflowUiKey, resolveAdapters } from './adapters'
 import type { JeeflowHostAdapters } from './adapters'
 import { createFormRegistry } from './form-registry'
 import type { FormRegistry } from './form-registry'
+import type { JfTranslate } from './helpers'
 import { resolveJeeflowMessage } from './i18n'
 import type { JeeflowI18nConfig, JeeflowI18nParams, JeeflowT, JeeflowTranslateFn } from './i18n'
 
@@ -230,6 +231,15 @@ export function useJeeflowUi(): JeeflowUiContext {
     throw new Error('useJeeflowUi 必须在 <JeeflowUiProvider> 内使用（或先调用 createJeeflowUi）')
   }
   return ctx
+}
+
+/**
+ * 组件里取译文函数的统一入口：有 Provider 用宿主 ctx.t，没有 Provider 时回落内建 zh-CN 表
+ * （纯展示组件可脱离 Provider 单用）。返回值与 ctx.t 同一引用、同样响应式。
+ */
+export function useJfTranslate(): JfTranslate {
+  const ctx = inject<JeeflowUiContext | null>(JeeflowUiKey, null)
+  return ctx?.t ?? ((key, params) => resolveJeeflowMessage(key, params, undefined))
 }
 
 export const JeeflowUiProvider = defineComponent({

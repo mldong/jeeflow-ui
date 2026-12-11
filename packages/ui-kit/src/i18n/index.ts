@@ -5,6 +5,14 @@
  */
 // 内建 zh-CN 表随模块加载登记：未注入 i18n 的宿主走 t 时靠它拿到与 1.1.0 相同的文案
 import './zh-cn'
+// Wave1 迁移分片（每个批次只改自己那一份，避免并行冲突）
+import './messages/pages-a1'
+import './messages/pages-a2'
+import './messages/pages-b1'
+import './messages/pages-b2'
+import './messages/drawers-d1'
+import './messages/drawers-d2'
+import './messages/ui-core'
 
 export * from './types'
 export { registerJeeflowBuiltinMessages, getJeeflowBuiltinMessages } from './builtin'
