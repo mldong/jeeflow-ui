@@ -1,56 +1,65 @@
-<div data-v-1a4789e3="" class="jf-page" data-testid="jf-mine-root">
-  <h2 data-v-1a4789e3="" class="jf-page-title">
-    <!-- 未知 name 降级为文本（兼容旧 emoji/字符图标） --><svg data-v-15d88cb8="" data-v-1a4789e3="" class="jf-icon" style="width: 18px; height: 18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<div class="jf-page" data-testid="jf-mine-root">
+  <h2 class="jf-page-title">
+    <!-- 未知 name 降级为文本（兼容旧 emoji/字符图标） --><svg data-v-15d88cb8="" class="jf-icon" style="width: 18px; height: 18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path data-v-15d88cb8="" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
       <path data-v-15d88cb8="" d="M14 2v6h6"></path>
       <path data-v-15d88cb8="" d="M9 13h6"></path>
       <path data-v-15d88cb8="" d="M9 17h6"></path>
-    </svg> 我发起的流程 <input data-v-1a4789e3="" data-testid="jf-mine-search" class="jf-input jf-page-search" placeholder="搜索流程名..."><input data-v-1a4789e3="" data-testid="jf-mine-search-code" class="jf-input jf-page-search" placeholder="搜索流程编码...">
+    </svg> 我发起的流程
   </h2>
-  <table data-v-1a4789e3="" class="jf-table" data-testid="jf-mine-table">
-    <thead data-v-1a4789e3="">
-      <tr data-v-1a4789e3="">
-        <th data-v-1a4789e3="">ID</th>
-        <th data-v-1a4789e3="">流程</th>
-        <th data-v-1a4789e3="">标题</th>
-        <th data-v-1a4789e3="">发起部门</th>
-        <th data-v-1a4789e3="">发起岗位</th>
-        <th data-v-1a4789e3="">状态</th>
-        <th data-v-1a4789e3="">时间</th>
-        <th data-v-1a4789e3="">操作</th>
+  <div class="jf-searchbar" data-testid="jf-mine-searchbar">
+    <div class="jf-field"><label>显示名称</label><input data-testid="jf-mine-search" class="jf-input" placeholder="请输入显示名称"></div>
+    <div class="jf-field"><label>唯一编码</label><input data-testid="jf-mine-search-code" class="jf-input" placeholder="请输入唯一编码"></div><button class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-mine-search-btn">搜索</button><button class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-mine-search-reset">重置</button>
+  </div>
+  <div class="jf-tablebar"><span>共 2 条</span><button class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-mine-refresh">刷新</button></div>
+  <table class="jf-table" data-testid="jf-mine-table">
+    <thead>
+      <tr>
+        <th>标题</th>
+        <th>摘要</th>
+        <th>流程</th>
+        <th>发起时间</th>
+        <th>发起部门</th>
+        <th>发起岗位</th>
+        <th>状态</th>
+        <th>操作</th>
       </tr>
     </thead>
-    <tbody data-v-1a4789e3="">
-      <tr data-v-1a4789e3="" data-testid="jf-mine-row-i1">
-        <td data-v-1a4789e3="" class="jf-muted">i1</td>
-        <td data-v-1a4789e3="">请假申请</td>
-        <td data-v-1a4789e3="">张三的请假申请</td>
-        <td data-v-1a4789e3="" class="jf-muted">研发部</td>
-        <td data-v-1a4789e3="" class="jf-muted">工程师</td>
-        <td data-v-1a4789e3=""><span data-v-832ac01f="" data-v-1a4789e3="" class="jf-badge jf-badge--doing">进行中</span></td>
-        <td data-v-1a4789e3="" class="jf-muted">12/09 09:30</td>
-        <td data-v-1a4789e3="">
-          <div data-v-1a4789e3="" class="jf-btn-row"><button data-v-1a4789e3="" class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-mine-row-detail-i1">详情 →</button><button data-v-1a4789e3="" class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-mine-row-withdraw-i1">撤回</button></div>
+    <tbody>
+      <tr data-testid="jf-mine-row-i1">
+        <td class="jf-cell-ellipsis" title="张三的请假申请">张三的请假申请</td>
+        <td class="jf-muted">家中有事，需请假三天</td>
+        <td>请假申请</td>
+        <td class="jf-muted">2026-12-09 09:30:00</td>
+        <td class="jf-muted">研发部</td>
+        <td class="jf-muted">工程师</td>
+        <td><span data-v-832ac01f="" class="jf-badge jf-badge--doing">进行中</span></td>
+        <td>
+          <div class="jf-link-row"><button class="jf-link-btn" data-testid="jf-mine-row-detail-i1">详情 →</button><button class="jf-link-btn jf-link-btn--danger" data-testid="jf-mine-row-withdraw-i1">撤回</button></div>
         </td>
       </tr>
-      <tr data-v-1a4789e3="" data-testid="jf-mine-row-i2">
-        <td data-v-1a4789e3="" class="jf-muted">i2</td>
-        <td data-v-1a4789e3="">出差申请</td>
-        <td data-v-1a4789e3="">出差申请</td>
-        <td data-v-1a4789e3="" class="jf-muted">-</td>
-        <td data-v-1a4789e3="" class="jf-muted">-</td>
-        <td data-v-1a4789e3=""><span data-v-832ac01f="" data-v-1a4789e3="" class="jf-badge jf-badge--done">已完成</span></td>
-        <td data-v-1a4789e3="" class="jf-muted">12/10 14:05</td>
-        <td data-v-1a4789e3="">
-          <div data-v-1a4789e3="" class="jf-btn-row"><button data-v-1a4789e3="" class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-mine-row-detail-i2">详情 →</button>
+      <tr data-testid="jf-mine-row-i2">
+        <td class="jf-cell-ellipsis" title="出差申请">出差申请</td>
+        <td class="jf-muted">-</td>
+        <td>出差申请</td>
+        <td class="jf-muted">2026-12-10 14:05:00</td>
+        <td class="jf-muted">-</td>
+        <td class="jf-muted">-</td>
+        <td><span data-v-832ac01f="" class="jf-badge jf-badge--done">已完成</span></td>
+        <td>
+          <div class="jf-link-row"><button class="jf-link-btn" data-testid="jf-mine-row-detail-i2">详情 →</button>
             <!--v-if-->
           </div>
         </td>
       </tr>
     </tbody>
   </table>
-  <!--v-if-->
-  <teleport-stub data-v-ed61a983="" data-v-fb25cd40="" data-v-1a4789e3="" to="body">
+  <div class="jf-pagination" data-testid="jf-mine-pagination"><button class="jf-btn jf-btn--ghost jf-btn--sm" disabled="" data-testid="jf-mine-page-prev">上一页</button><span class="jf-muted">1/1（共 2 条）</span><button class="jf-btn jf-btn--ghost jf-btn--sm" disabled="" data-testid="jf-mine-page-next">下一页</button><select class="jf-input jf-page-size" data-testid="jf-mine-page-size">
+      <option value="10">10 条/页</option>
+      <option value="20">20 条/页</option>
+      <option value="50">50 条/页</option>
+    </select></div>
+  <teleport-stub data-v-ed61a983="" data-v-fb25cd40="" to="body">
     <!--v-if-->
   </teleport-stub>
 </div>

@@ -7,8 +7,8 @@
  *
  * 计数口径（勿混用）：门面 `api` 现定义 48 个方法、对应 47 个不同 action URL
  * （`processDesign/listByTypeAsArray` 复用 `listByType` 的 action，不另发请求）；
- * 其中 40 个已被本包组件消费，余下 8 个是留给宿主的出口（deploy / redeploy /
- * getLastByName / processInstance.startAndExecute / bizData / task.surrogate /
+ * 其中 41 个已被本包组件消费，余下 7 个是留给宿主的出口（deploy / redeploy /
+ * getLastByName / processInstance.startAndExecute / bizData /
  * task.latest / listByTypeAsArray）。旧文档里的「40 个 action」是**已消费数**，不是门面数。
  */
 

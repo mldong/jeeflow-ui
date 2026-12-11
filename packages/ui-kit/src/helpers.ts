@@ -501,6 +501,15 @@ export function rowTitle(row: any): string {
   return String(row?.displayName || row?.processDefineDisplayName || '-')
 }
 
+/** 列表行摘要（vben5-wf 口径：f_applyReason → f_title → f_remark；只有回落 autoGenTitle 时给 '-'，避免与标题列重复） */
+export function rowSummary(row: any): string {
+  for (const src of rowVarSources(row)) {
+    const s = src.f_applyReason || src.f_title || src.f_remark
+    if (s) return String(s)
+  }
+  return '-'
+}
+
 /** 列表行发起人姓名（instanceExt.u_realName / ext.u_realName），取不到回落工号 */
 export function rowInitiator(row: any): string {
   for (const src of rowVarSources(row)) {

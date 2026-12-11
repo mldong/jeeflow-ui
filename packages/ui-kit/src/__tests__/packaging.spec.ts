@@ -89,7 +89,7 @@ describe('发布面 / 口径契约', () => {
     expect([...actions]).not.toContain('processDesign/listByTypeAsArray')
   })
 
-  it('门面消费口径与 api.ts 头注同代（静态源码，不跑网络）：48 方法 / 47 action / 40 已消费 + 8 枚未消费清单逐项相等', () => {
+  it('门面消费口径与 api.ts 头注同代（静态源码，不跑网络）：48 方法 / 47 action / 41 已消费 + 7 枚未消费清单逐项相等', () => {
     const apiText = readFileSync(`${SRC}api.ts`, 'utf8')
 
     // 定义面：走查 api 对象字面量——命名空间 4 空格 `ns: {`，方法 6 空格 `name: (` / `name: async ((`
@@ -121,14 +121,14 @@ describe('发布面 / 口径契约', () => {
 
     expect(defined, '门面方法总数').toHaveLength(48)
     expect(actions.size, '不同 action URL 数').toBe(47)
-    expect(consumed.size, '已消费方法数').toBe(40)
-    expect(unconsumed, '未消费方法数').toHaveLength(8)
+    expect(consumed.size, '已消费方法数').toBe(41)
+    expect(unconsumed, '未消费方法数').toHaveLength(7)
 
     // 头注＝事实：把 api.ts 注释登记的计数与清单跟实测逐项对齐。组件消费面一漂，注释即谎言——本用例当场红
     const prose = apiText.split(/\r?\n/).filter((l) => /^\s*\*/.test(l)).map((l) => l.replace(/^\s*\*+/, '')).join('').replace(/\s+/g, '')
     const nums = prose.match(/现定义(\d+)个方法、对应(\d+)个不同actionURL.*其中(\d+)个已被本包组件消费，余下(\d+)个/)
     expect(nums, 'api.ts 头注没解析到「现定义 N 个方法…其中 M 个已消费」计数口径').not.toBeNull()
-    expect(nums!.slice(1).map(Number), 'api.ts 头注计数与源码实测不符').toEqual([48, 47, 40, 8])
+    expect(nums!.slice(1).map(Number), 'api.ts 头注计数与源码实测不符').toEqual([48, 47, 41, 7])
     const listed = prose.match(/留给宿主的出口（([^）]+)）/)?.[1] ?? ''
     expect(listed, 'api.ts 头注没解析到未消费清单（出口（…）段）').not.toBe('')
     // 注释混用简写（task.xxx / 裸名 deploy）：归一到 ns.method 再逐项比。裸名须唯一映射到一个未消费方法，

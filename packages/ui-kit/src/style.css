@@ -38,8 +38,45 @@
 }
 /* showHeader=false：标题行只剩搜索/工具按钮，收掉标题的间距 */
 .jf-page-title--bare { margin-bottom: 12px; }
-.jf-group-title { font-size: 15px; font-weight: 600; color: #666; margin: 18px 0 10px; }
-.jf-card-group { margin-bottom: 8px; }
+
+/* 列表搜索栏（对齐 vben5-wf：标签 + 输入 + 搜索/重置） */
+.jf-searchbar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+  background: var(--jf-bg, #fff); border: 1px solid var(--jf-border, #f0f0f0);
+  border-radius: 8px; padding: 12px 16px; margin-bottom: 12px;
+}
+.jf-searchbar .jf-field { display: flex; align-items: center; gap: 8px; }
+.jf-searchbar .jf-field label { font-size: 13px; color: #666; white-space: nowrap; }
+.jf-searchbar .jf-input { width: 220px; }
+.jf-searchbar .jf-btn { margin-left: 0; }
+.jf-searchbar .jf-btn--primary { margin-left: 4px; }
+
+/* 表格工具条：共 N 条 + 刷新（右侧） */
+.jf-tablebar {
+  display: flex; align-items: center; gap: 12px;
+  margin: 0 0 8px; font-size: 12px; color: var(--jf-text-2, #888);
+}
+.jf-tablebar .jf-btn { margin-left: auto; }
+
+/* 行内链接式操作（办理/委托/转办/协办/详情） */
+.jf-link-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 2px; }
+.jf-link-btn {
+  background: none; border: none; padding: 0 6px; cursor: pointer;
+  color: var(--jf-primary, #1677ff); font-size: 13px; line-height: 20px;
+}
+.jf-link-btn:hover { opacity: .8; }
+.jf-link-btn:disabled { color: #bbb; cursor: not-allowed; }
+.jf-link-btn--danger { color: var(--jf-danger, #ff4d4f); }
+
+/* 分页条上的每页条数 */
+.jf-pagination .jf-page-size { width: 104px; padding: 4px 6px; }
+
+/* 复选框行（协办等待开关等） */
+.jf-check { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #555; margin: 4px 0 10px; }
+
+/* 标题列超长截断（vben5 同口径：单行省略，悬停看 title） */
+.jf-cell-ellipsis { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jf-group-title { font-size: 15px; font-weight: 600; color: #666; margin: 18px 0 10px; }.jf-card-group { margin-bottom: 8px; }
 .jf-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
 .jf-card {
   background: var(--jf-bg, #fff); border: 1px solid var(--jf-border, #f0f0f0);

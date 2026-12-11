@@ -67,7 +67,7 @@ await api.processTask.execute(taskId, SubmitType.AGREE, { tf_approvalComment: '�
 
 ### 权限码清单（选 `permissionMode: 'closed'` 前必读）
 
-包内查询的是 **三段码 `wf:{模块}:{方法}`**，**不是**门面的 action URL：同一个入口，action 写作 `processTask/execute`、码写作 `wf:processTask:execute`（`api.ts` 里 `JeeflowApiConfig.hasPermission` 的注释就是这条，别按 URL 拼码）。当前组件实际会问这 **12 枚**，现读口径＝组件源文件里 `can([...])` 的码集（`grep -rhoP --include=*.vue --include=*.ts --exclude-dir=__tests__ "wf:[a-zA-Z]+:[a-zA-Z]+" packages/ui-kit/src | sort -u`——限定 `.vue`/`.ts` 且排除 `__tests__`，否则测试里顺手写到的码也算进码集；本小节与源码同代由 `src/__tests__/packaging.spec.ts` 的门禁断言钉住，改组件的码集必须同步这张表）：
+包内查询的是 **三段码 `wf:{模块}:{方法}`**，**不是**门面的 action URL：同一个入口，action 写作 `processTask/execute`、码写作 `wf:processTask:execute`（`api.ts` 里 `JeeflowApiConfig.hasPermission` 的注释就是这条，别按 URL 拼码）。当前组件实际会问这 **13 枚**，现读口径＝组件源文件里 `can([...])` 的码集（`grep -rhoP --include=*.vue --include=*.ts --exclude-dir=__tests__ "wf:[a-zA-Z]+:[a-zA-Z]+" packages/ui-kit/src | sort -u`——限定 `.vue`/`.ts` 且排除 `__tests__`，否则测试里顺手写到的码也算进码集；本小节与源码同代由 `src/__tests__/packaging.spec.ts` 的门禁断言钉住，改组件的码集必须同步这张表）：
 
 | 权限码 | 控制的入口 |
 |--------|-----------|
@@ -81,8 +81,9 @@ await api.processTask.execute(taskId, SubmitType.AGREE, { tf_approvalComment: '�
 | `wf:processInstance:createCCInstance` | 抄送列表 / 实例详情「抄送」 |
 | `wf:processSurrogate:save` | 委托代理「新增委托」 |
 | `wf:processSurrogate:remove` | 委托代理「删除」 |
-| `wf:processTask:execute` | 待办「办理」、已办「撤回」、审批抽屉的同意/拒绝/退回/退回发起人/会签拒绝/跳转/加签/协办/撤回动态会签 |
-| `wf:processTask:transfer` | 审批抽屉「转办」 |
+| `wf:processTask:execute` | 待办「办理」「协办」、已办「撤回」、审批抽屉的同意/拒绝/退回/退回发起人/会签拒绝/跳转/加签/协办/撤回动态会签 |
+| `wf:processTask:transfer` | 待办「转办」、审批抽屉「转办」 |
+| `wf:processTask:surrogate` | 待办「委托」 |
 
 **已闭合的判定面**（C6）：待办办理入口、已办撤回、发起提交、委托删除、转办、全部 `processTask/execute` 办理动作都已走 `can()`；缺省 `permissionMode: 'open'` 时一律放行，所以 demo/embed 行为不变。`JfLayout` 侧边菜单的 `perms` 仍由宿主自定义（包内只负责 `can(m.perms)` 过滤，不约定格式）。
 
@@ -153,8 +154,10 @@ createJeeflowUi({
 
 ### 页面组件与页头开关（嵌入 vben5 宿主）
 
-- 9 个页面组件都接受 **`:show-header="false"`**：隐藏组件自带的标题行（图标＋标题），搜索框/工具按钮保留。宿主已有自己的 `Page` 页头（如 mldong-vben5）时用它，避免标题重复。
-- 列表列与搜索参数对齐 vben5-wf：待办/已办搜索走 `m_t_LIKE_displayName`（任务节点名，输入框占位「搜索任务名…」）；我发起/抄送走 `m_pd_LIKE_displayName`＋`m_pd_LIKE_name`（流程名/流程编码两个输入框）。部门、岗位、发起时间取行的 `instanceExt.u_deptName / u_postName` 与 `instanceCreateTime`。
+- 9 个页面组件都接受 **`:show-header="false"`**：隐藏组件自带的标题行（图标＋标题），搜索栏/工具按钮保留。宿主已有自己的 `Page` 页头（如 mldong-vben5）时用它，避免标题重复。
+- 列表页采用与 vben5-wf 同构的形态：搜索栏（字段标签＋输入＋搜索/重置）、工具条（共 N 条＋刷新）、分页条（上/下页＋每页条数 10/20/50）；标题列超长单行省略（悬停看 title），摘要在无独立值时给 `-`，不与标题重复。
+- 行操作改为链接式：待办 `办理 / 委托 / 转办 / 协办 / 详情`，已办 `我的办理 / 撤回 / 详情`，我发起 `详情 / 撤回`，抄送 `详情 / 抄送他人`。委托→`processTask/surrogate`，转办→`processTask/transfer`（`fromActor` 取宿主 `getOperator()`），协办→`processTask/aidant`（可选「等待协办完成」开关）。
+- 列与搜索参数对齐 vben5-wf：待办/已办搜索走 `m_t_LIKE_displayName`（节点名）；我发起/抄送走 `m_pd_LIKE_displayName`＋`m_pd_LIKE_name`（显示名称/唯一编码）。部门、岗位、发起时间取行的 `instanceExt.u_deptName / u_postName` 与 `instanceCreateTime`；待办表不再展示原始 `formKey` 列。
 - `m_` 前缀查询由引擎侧按白名单过滤：**不被识别的键会被静默丢弃（不报错、返回未过滤全集）**。旧版组件传的 `m_LIKE_processDefineDisplayName` 在任务/实例列表上均不生效，升级后改传上面两组键。
 
 ## 开发

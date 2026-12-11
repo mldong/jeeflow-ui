@@ -33,6 +33,14 @@ registerJeeflowBuiltinMessages('zh-CN', {
 
   // 列表分隔符（addSign / aidant 账本）
   'jf.list.sep': '、',
+  // 列表通用工具条/搜索栏
+  'jf.common.search': '搜索',
+  'jf.common.reset': '重置',
+  'jf.common.refresh': '刷新',
+  'jf.common.total': '共 {n} 条',
+  'jf.common.pageSize': '{n} 条/页',
+  'jf.common.cancel': '取消',
+  'jf.common.confirm': '确定',
 
   // 后加签账本
   'jf.history.addSign.round': '第{round}轮',

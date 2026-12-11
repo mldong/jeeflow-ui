@@ -148,7 +148,7 @@ const TASK_ROWS = [
     instanceCreateTime: '2026-12-09 09:10:00',
     processDefineDisplayName: '请假申请',
     instanceExt: {
-      f_reason: '家中有事', f_days: 3,
+      f_reason: '家中有事', f_days: 3, f_applyReason: '家中有事，需请假三天',
       u_realName: '张三', u_deptName: '研发部', u_postName: '工程师', autoGenTitle: '张三的请假申请',
     },
   },
@@ -175,7 +175,7 @@ const INSTANCE_ROWS: InstanceRow[] = [
     businessNo: 'BV-2026-0001',
     operator: 'u1',
     ext: {
-      f_reason: '家中有事',
+      f_reason: '家中有事', f_applyReason: '家中有事，需请假三天',
       u_realName: '张三', u_deptName: '研发部', u_postName: '工程师', autoGenTitle: '张三的请假申请',
     },
     displayName: '请假申请',

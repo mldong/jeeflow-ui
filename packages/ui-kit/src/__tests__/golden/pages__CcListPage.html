@@ -1,46 +1,54 @@
-<div data-v-2f02b53e="" class="jf-page" data-testid="jf-cc-root">
-  <h2 data-v-2f02b53e="" class="jf-page-title">
-    <!-- 未知 name 降级为文本（兼容旧 emoji/字符图标） --><svg data-v-15d88cb8="" data-v-2f02b53e="" class="jf-icon" style="width: 18px; height: 18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<div class="jf-page" data-testid="jf-cc-root">
+  <h2 class="jf-page-title">
+    <!-- 未知 name 降级为文本（兼容旧 emoji/字符图标） --><svg data-v-15d88cb8="" class="jf-icon" style="width: 18px; height: 18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path data-v-15d88cb8="" d="M22 2 11 13"></path>
       <path data-v-15d88cb8="" d="M22 2 15 22l-4-9-9-4z"></path>
     </svg> 我的抄送
-    <!-- 关键字搜索（m_pd_LIKE：流程显示名 / 流程编码，对齐 vben5-wf 抄送页两张搜索输入） --><input data-v-2f02b53e="" data-testid="jf-cc-search" class="jf-input jf-page-search" placeholder="搜索流程名..."><input data-v-2f02b53e="" data-testid="jf-cc-search-code" class="jf-input jf-page-search" placeholder="搜索流程编码...">
   </h2>
-  <table data-v-2f02b53e="" class="jf-table" data-testid="jf-cc-table">
-    <thead data-v-2f02b53e="">
-      <tr data-v-2f02b53e="">
-        <th data-v-2f02b53e="">流程</th>
-        <th data-v-2f02b53e="">标题</th>
-        <th data-v-2f02b53e="">实例状态</th>
-        <th data-v-2f02b53e="">阅读状态</th>
-        <th data-v-2f02b53e="">发起人</th>
-        <th data-v-2f02b53e="">发起部门</th>
-        <th data-v-2f02b53e="">发起岗位</th>
-        <th data-v-2f02b53e="">时间</th>
-        <th data-v-2f02b53e="">操作</th>
+  <div class="jf-searchbar" data-testid="jf-cc-searchbar">
+    <div class="jf-field"><label>显示名称</label><input data-testid="jf-cc-search" class="jf-input" placeholder="请输入显示名称"></div>
+    <div class="jf-field"><label>唯一编码</label><input data-testid="jf-cc-search-code" class="jf-input" placeholder="请输入唯一编码"></div><button class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-cc-search-btn">搜索</button><button class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-cc-search-reset">重置</button>
+  </div>
+  <div class="jf-tablebar"><span>共 1 条</span><button class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-cc-refresh">刷新</button></div>
+  <table class="jf-table" data-testid="jf-cc-table">
+    <thead>
+      <tr>
+        <th>标题</th>
+        <th>摘要</th>
+        <th>发起人</th>
+        <th>发起时间</th>
+        <th>发起部门</th>
+        <th>发起岗位</th>
+        <th>实例状态</th>
+        <th>阅读状态</th>
+        <th>操作</th>
       </tr>
     </thead>
-    <tbody data-v-2f02b53e="">
-      <tr data-v-2f02b53e="" data-testid="jf-cc-row-i1">
-        <td data-v-2f02b53e="">请假申请</td>
-        <td data-v-2f02b53e="">张三的请假申请</td>
-        <td data-v-2f02b53e=""><span data-v-832ac01f="" data-v-2f02b53e="" class="jf-badge jf-badge--info">已撤回</span></td>
-        <td data-v-2f02b53e=""><span data-v-832ac01f="" data-v-2f02b53e="" class="jf-badge jf-badge--doing">未读</span></td>
-        <td data-v-2f02b53e="">张三</td>
-        <td data-v-2f02b53e="" class="jf-muted">研发部</td>
-        <td data-v-2f02b53e="" class="jf-muted">工程师</td>
-        <td data-v-2f02b53e="" class="jf-muted">12/09 09:30</td>
-        <td data-v-2f02b53e="">
-          <div data-v-2f02b53e="" class="jf-btn-row"><button data-v-2f02b53e="" class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-cc-row-detail-i1">详情</button><button data-v-2f02b53e="" class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-cc-row-cc-i1">抄送他人</button></div>
+    <tbody>
+      <tr data-testid="jf-cc-row-i1">
+        <td class="jf-cell-ellipsis" title="张三的请假申请">张三的请假申请</td>
+        <td class="jf-muted">家中有事，需请假三天</td>
+        <td>张三</td>
+        <td class="jf-muted">2026-12-09 09:30:00</td>
+        <td class="jf-muted">研发部</td>
+        <td class="jf-muted">工程师</td>
+        <td><span data-v-832ac01f="" class="jf-badge jf-badge--info">已撤回</span></td>
+        <td><span data-v-832ac01f="" class="jf-badge jf-badge--doing">未读</span></td>
+        <td>
+          <div class="jf-link-row"><button class="jf-link-btn" data-testid="jf-cc-row-detail-i1">详情</button><button class="jf-link-btn" data-testid="jf-cc-row-cc-i1">抄送他人</button></div>
         </td>
       </tr>
     </tbody>
   </table>
-  <!--v-if-->
-  <teleport-stub data-v-ed61a983="" data-v-fb25cd40="" data-v-2f02b53e="" to="body">
+  <div class="jf-pagination" data-testid="jf-cc-pagination"><button class="jf-btn jf-btn--ghost jf-btn--sm" disabled="" data-testid="jf-cc-page-prev">上一页</button><span class="jf-muted">1/1（共 1 条）</span><button class="jf-btn jf-btn--ghost jf-btn--sm" disabled="" data-testid="jf-cc-page-next">下一页</button><select class="jf-input jf-page-size" data-testid="jf-cc-page-size">
+      <option value="10">10 条/页</option>
+      <option value="20">20 条/页</option>
+      <option value="50">50 条/页</option>
+    </select></div>
+  <teleport-stub data-v-ed61a983="" data-v-fb25cd40="" to="body">
     <!--v-if-->
   </teleport-stub><!-- 手动抄送（行级：针对具体实例） -->
-  <teleport-stub data-v-ed61a983="" data-v-2f02b53e="" to="body">
+  <teleport-stub data-v-ed61a983="" to="body">
     <!--v-if-->
   </teleport-stub>
 </div>

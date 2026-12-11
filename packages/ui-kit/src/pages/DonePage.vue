@@ -1,34 +1,45 @@
 <template>
   <div class="jf-page" data-testid="jf-done-root">
-    <h2 class="jf-page-title" :class="{ 'jf-page-title--bare': !showHeader }">
-      <JfIcon v-if="showHeader" name="done" :size="18" /> {{ showHeader ? tr('jf.done.title') : '' }}
-      <input
-        v-model="keyword"
-        data-testid="jf-done-search" class="jf-input jf-page-search"
-        :placeholder="tr('jf.done.searchPlaceholder')"
-        @keyup.enter="goSearch"
-      />
-    </h2>
+    <h2 v-if="showHeader" class="jf-page-title"><JfIcon name="done" :size="18" /> {{ tr('jf.done.title') }}</h2>
+    <div class="jf-searchbar" data-testid="jf-done-searchbar">
+      <div class="jf-field">
+        <label>{{ tr('jf.done.search.nodeLabel') }}</label>
+        <input
+          v-model="keyword"
+          data-testid="jf-done-search" class="jf-input"
+          :placeholder="tr('jf.done.searchPlaceholder')"
+          @keyup.enter="goSearch"
+        />
+      </div>
+      <button class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-done-search-btn" @click="goSearch">{{ tr('jf.common.search') }}</button>
+      <button class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-done-search-reset" @click="resetSearch">{{ tr('jf.common.reset') }}</button>
+    </div>
     <div v-if="loading" class="jf-loading">{{ tr('jf.done.loading') }}</div>
     <template v-else>
+      <div class="jf-tablebar">
+        <span>{{ tr('jf.common.total', { n: recordCount }) }}</span>
+        <button class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-done-refresh" @click="reload">{{ tr('jf.common.refresh') }}</button>
+      </div>
       <table v-if="rows.length" class="jf-table" data-testid="jf-done-table">
-        <thead><tr><th>{{ tr('jf.done.col.process') }}</th><th>{{ tr('jf.done.col.task') }}</th><th>{{ tr('jf.done.col.title') }}</th><th>{{ tr('jf.done.col.initiator') }}</th><th>{{ tr('jf.done.col.dept') }}</th><th>{{ tr('jf.done.col.post') }}</th><th>{{ tr('jf.done.col.state') }}</th><th>{{ tr('jf.done.col.initiateTime') }}</th><th>{{ tr('jf.done.col.finishTime') }}</th><th>{{ tr('jf.done.col.action') }}</th></tr></thead>
+        <thead>
+          <tr><th>{{ tr('jf.done.col.title') }}</th><th>{{ tr('jf.done.col.summary') }}</th><th>{{ tr('jf.done.col.task') }}</th><th>{{ tr('jf.done.col.initiator') }}</th><th>{{ tr('jf.done.col.initiateTime') }}</th><th>{{ tr('jf.done.col.finishTime') }}</th><th>{{ tr('jf.done.col.dept') }}</th><th>{{ tr('jf.done.col.post') }}</th><th>{{ tr('jf.done.col.state') }}</th><th>{{ tr('jf.done.col.action') }}</th></tr>
+        </thead>
         <tbody>
           <tr v-for="t in rows" :key="t.id" :data-testid="`jf-done-row-${t.id}`">
-            <td>{{ t.processDefineDisplayName || '-' }}</td>
+            <td class="jf-cell-ellipsis" :title="rowTitle(t)">{{ rowTitle(t) }}</td>
+            <td class="jf-muted">{{ rowSummary(t) }}</td>
             <td><strong>{{ t.displayName }}</strong></td>
-            <td>{{ rowTitle(t) }}</td>
             <td class="jf-muted">{{ rowInitiator(t) }}</td>
+            <td class="jf-muted">{{ fmtTime(rowInstanceTime(t)) }}</td>
+            <td class="jf-muted">{{ fmtTime(t.finishTime || t.createTime) }}</td>
             <td class="jf-muted">{{ rowDept(t) }}</td>
             <td class="jf-muted">{{ rowPost(t) }}</td>
             <td><JfBadge :type="taskStateBadgeType(t.taskState)">{{ taskStateLabel(t.taskState, tr) }}</JfBadge></td>
-            <td class="jf-muted">{{ fmtTime(rowInstanceTime(t), true) }}</td>
-            <td class="jf-muted">{{ fmtTime(t.finishTime || t.createTime, true) }}</td>
             <td>
-              <div class="jf-btn-row">
-                <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-done-row-task-${t.id}`" @click="openTask(t.id)">{{ tr('jf.done.myTask') }}</button>
-                <button v-if="can(['wf:processTask:execute'])" class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="recalling === t.id" :data-testid="`jf-done-row-recall-${t.id}`" @click="doRecall(t.id)">{{ tr('jf.done.recall') }}</button>
-                <button class="jf-btn jf-btn--ghost jf-btn--sm" :data-testid="`jf-done-row-detail-${t.id}`" @click="openDetail(t.processInstanceId)">{{ tr('jf.done.detail') }}</button>
+              <div class="jf-link-row">
+                <button class="jf-link-btn" :data-testid="`jf-done-row-task-${t.id}`" @click="openTask(t.id)">{{ tr('jf.done.myTask') }}</button>
+                <button v-if="can(['wf:processTask:execute'])" class="jf-link-btn jf-link-btn--danger" :disabled="recalling === t.id" :data-testid="`jf-done-row-recall-${t.id}`" @click="doRecall(t.id)">{{ tr('jf.done.recall') }}</button>
+                <button class="jf-link-btn" :data-testid="`jf-done-row-detail-${t.id}`" @click="openDetail(t.processInstanceId)">{{ tr('jf.done.detail') }}</button>
               </div>
             </td>
           </tr>
@@ -36,10 +47,13 @@
       </table>
       <div v-else class="jf-empty" data-testid="jf-done-empty">{{ tr('jf.done.empty') }}</div>
 
-      <div v-if="recordCount > pageSize" class="jf-pagination" data-testid="jf-done-pagination">
+      <div v-if="recordCount > 0" class="jf-pagination" data-testid="jf-done-pagination">
         <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-done-page-prev" @click="go(pageNum - 1)">{{ tr('jf.done.page.prev') }}</button>
         <span class="jf-muted">{{ pageNum }}/{{ totalPage }}{{ tr('jf.done.page.count', { n: recordCount }) }}</span>
         <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-done-page-next" @click="go(pageNum + 1)">{{ tr('jf.done.page.next') }}</button>
+        <select v-model.number="pageSize" class="jf-input jf-page-size" data-testid="jf-done-page-size" @change="go(1)">
+          <option v-for="n in PAGE_SIZES" :key="n" :value="n">{{ tr('jf.common.pageSize', { n }) }}</option>
+        </select>
       </div>
     </template>
 
@@ -57,14 +71,16 @@ import JfIcon from '../ui/JfIcon.vue'
 import InstanceDetailDrawer from '../drawers/InstanceDetailDrawer.vue'
 import ApproveDrawer from '../drawers/ApproveDrawer.vue'
 import { useJeeflowUi, useJfTranslate } from '../provider'
-import { fmtTime, taskStateLabel, taskStateBadgeType, rowTitle, rowInitiator, rowDept, rowPost, rowInstanceTime } from '../helpers'
+import { fmtTime, taskStateLabel, taskStateBadgeType, rowTitle, rowSummary, rowInitiator, rowDept, rowPost, rowInstanceTime } from '../helpers'
 import { toast } from '../toast'
 import type { TaskRow } from '../types'
 
 defineOptions({ name: 'JfDonePage' })
 
-/** showHeader=false：宿主已有页头时隐藏组件自带的标题行，搜索框保留 */
+/** showHeader=false：宿主已有页头时隐藏组件自带的标题行，搜索栏保留 */
 withDefaults(defineProps<{ showHeader?: boolean }>(), { showHeader: true })
+
+const PAGE_SIZES = [10, 20, 50]
 
 const { api, can } = useJeeflowUi()
 const tr = useJfTranslate()
@@ -72,7 +88,7 @@ const tr = useJfTranslate()
 const loading = ref(false)
 const rows = ref<TaskRow[]>([])
 const pageNum = ref(1)
-const pageSize = 10
+const pageSize = ref(10)
 const recordCount = ref(0)
 const totalPage = ref(0)
 const keyword = ref('')
@@ -110,7 +126,7 @@ async function reload() {
   loading.value = true
   try {
     const r = await api.processTask.doneList({
-      pageNum: pageNum.value, pageSize,
+      pageNum: pageNum.value, pageSize: pageSize.value,
       ...(keyword.value.trim()
         ? { m_t_LIKE_displayName: keyword.value.trim() } : {}),
     })
@@ -134,6 +150,11 @@ function goSearch() {
   reload()
 }
 
+function resetSearch() {
+  keyword.value = ''
+  goSearch()
+}
+
 function openDetail(instanceId: string) {
   detailInstanceId.value = instanceId
   detailVisible.value = true
@@ -144,7 +165,3 @@ onMounted(reload)
 // C9：宿主可经 ref.refresh() 就地刷新，不再靠 :key 重挂载
 defineExpose({ refresh: reload })
 </script>
-
-<style scoped>
-.jf-page-search { width: 220px; margin-left: auto; font-weight: normal; }
-</style>

@@ -33,11 +33,11 @@ describe('showHeader 页头开关', () => {
     expect(await render(TodoPage)).toContain('我的待办')
   })
 
-  it('TodoPage：showHeader=false 隐藏标题、保留搜索框', async () => {
+  it('TodoPage：showHeader=false 隐藏标题、保留搜索栏', async () => {
     const html = await render(TodoPage, { showHeader: false })
     expect(html).not.toContain('我的待办')
     expect(html).toContain('data-testid="jf-todo-search"')
-    expect(html).toContain('jf-page-title--bare')
+    expect(html).toContain('jf-searchbar')
   })
 
   it('MyInstancePage：showHeader=false 隐藏标题、两个搜索框都在', async () => {
