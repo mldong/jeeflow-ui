@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "5d820c3d2ced40a94471415bb2bb14b3104a07c2",
+  "sourceCommit": "255a2237e640c0863f329be3318e2e993dd6dfb3",
   "sealedBy": "zz-record 2026-12-11 dark theme tokens + dept-tree picker",
   "harness": "src/__tests__/fixtures/render-fixtures.ts",
   "vueCount": 24,
