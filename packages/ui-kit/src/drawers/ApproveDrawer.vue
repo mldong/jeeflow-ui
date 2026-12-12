@@ -27,17 +27,12 @@
               v-model="bizFormData"
               :view="bizReadonly"
             />
-            <SchemaForm
+            <component
               v-else-if="bizSource === 'schema' || bizSource === 'data'"
+              :is="schemaRenderer.component"
               ref="bizFormRef"
               v-model="bizFormData"
-              :schema="effectiveSchema"
-              :field-labels="bizLabels"
-              :permissions="permMap"
-              :readonly="bizReadonly"
-              :view="bizReadonly"
-              field-prefix="f_"
-              :empty-hint="tr('jf.approve.schemaEmptyHint')"
+              v-bind="applySchemaAttrs"
             />
             <div v-else class="jf-muted jf-form-hint" data-testid="jf-approve-hint-biz">{{ bizHint }}</div>
           </template>
@@ -250,6 +245,7 @@ import JfApprovalRecord from '../ui/JfApprovalRecord.vue'
 import JfInitiateExtras from '../ui/JfInitiateExtras.vue'
 import { SchemaForm } from '../form-registry'
 import { useJeeflowUi, useJfTranslate } from '../provider'
+import { resolveSchemaForm, schemaFormAttrs } from '../schema-form-renderer'
 import { useRemoteSchema } from '../use-remote-schema'
 import { SubmitType } from '../types'
 import type { TaskDetail, JumpableTaskRow, HighLightData, ApprovalRecordRow, AssigneeTextRow } from '../types'
@@ -429,6 +425,7 @@ const effectiveSchema = computed(() => parsedSchema.value || remoteSchema.value)
 const permMap = computed(() =>
   buildPermissionMap(graph.value, currentTaskNode.value, effectiveSchema.value?.columns))
 const bizLabels = computed(() => schemaFieldLabels(graph.value))
+const schemaRenderer = computed(() => resolveSchemaForm(config))
 const actionBtns = computed(() =>
   resolveActionBtns(currentTaskNode.value, task.value?.performType))
 const bizReadonly = computed(() => {
@@ -437,6 +434,20 @@ const bizReadonly = computed(() => {
   // 启用字段权限时审批节点也可按 PERMISSION_* 编辑
   return !graph.value?.enableFieldPerm
 })
+const applySchemaAttrs = computed(() =>
+  schemaFormAttrs(schemaRenderer.value, {
+    scene: 'approve',
+    schema: effectiveSchema.value,
+    fieldLabels: bizLabels.value,
+    permissions: permMap.value,
+    readonly: bizReadonly.value,
+    view: bizReadonly.value,
+    fieldPrefix: 'f_',
+    tableName: (task.value as any)?.name || graph.value?.name,
+    modelValue: bizFormData.value,
+    emptyHint: tr('jf.approve.schemaEmptyHint'),
+  }),
+)
 
 function hasBtn(k: ActionBtnKey): boolean {
   return actionBtns.value.includes(k)
@@ -621,7 +632,7 @@ async function doExecute(
 }
 
 async function doReApply() {
-  const err = bizFormRef.value?.validate?.()
+  const err = await bizFormRef.value?.validate?.()
   if (err) {
     toast.error(err)
     return

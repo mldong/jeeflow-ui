@@ -44,8 +44,8 @@ import JfDrawer from '../ui/JfDrawer.vue'
 import JfTabs from '../ui/JfTabs.vue'
 import JfFlowViewer from '../ui/JfFlowViewer.vue'
 import JfInitiateExtras from '../ui/JfInitiateExtras.vue'
-import { SchemaForm } from '../form-registry'
 import { useJeeflowUi, useJfTranslate } from '../provider'
+import { resolveSchemaForm, schemaFormAttrs } from '../schema-form-renderer'
 import { useRemoteSchema } from '../use-remote-schema'
 import {
   firstTaskFormKey, firstTaskNode, parseSchema, buildPermissionMap,
@@ -67,7 +67,7 @@ const emit = defineEmits<{
   started: [instanceId: string]
 }>()
 
-const { api, getForm, can } = useJeeflowUi()
+const { api, getForm, can, config } = useJeeflowUi()
 const tr = useJfTranslate()
 const { remoteSchema, loadRemoteSchema } = useRemoteSchema()
 
@@ -96,23 +96,30 @@ const parsedSchema = computed(() => parseSchema(graph.value))
 const effectiveSchema = computed(() => parsedSchema.value || remoteSchema.value)
 const permMap = computed(() => buildPermissionMap(graph.value, firstTaskNode(graph.value), effectiveSchema.value?.columns))
 
-const formComponent = computed<Component | null>(() => {
+const schemaRenderer = computed(() => resolveSchemaForm(config))
+const registeredForm = computed<Component | null>(() => {
   if (formKey.value && !isBuiltinSchemaFormKey(formKey.value)) {
-    const registered = getForm(formKey.value, 'start')
-    if (registered) return registered
+    return getForm(formKey.value, 'start')
   }
-  return SchemaForm
+  return null
 })
+const formComponent = computed<Component>(() =>
+  registeredForm.value ?? schemaRenderer.value.component,
+)
 
 const formExtraAttrs = computed(() => {
-  if (formComponent.value !== SchemaForm) return {}
-  return {
+  if (registeredForm.value) return {}
+  return schemaFormAttrs(schemaRenderer.value, {
+    scene: 'start',
     schema: effectiveSchema.value,
     fieldLabels: schemaFieldLabels(graph.value),
     permissions: permMap.value,
     readonly: false,
+    view: false,
     fieldPrefix: 'f_',
-  }
+    tableName: props.define?.name || graph.value?.name,
+    modelValue: formData.value,
+  })
 })
 
 watch(() => props.visible, async (v) => {
@@ -150,7 +157,7 @@ async function doStart() {
     toast.error(tr('jf.start.error.noDefine'))
     return
   }
-  const err = formRef.value?.validate?.()
+  const err = await formRef.value?.validate?.()
   if (err) {
     toast.error(err)
     return

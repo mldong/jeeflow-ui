@@ -3,7 +3,7 @@
   "sealedBy": "zz-record 2026-12-12 hostDesignerPanels default built-ins",
   "harness": "src/__tests__/fixtures/render-fixtures.ts",
   "vueCount": 24,
-  "vueTree": "5b6ca4bb98594b2922d37620d0fd3b6e05d5ba0e4f895352ed94c394836529d6",
+  "vueTree": "f80296a129738f7c3abe831cf75f7451d8d26baafff30a89cd33afe12d11dbd6",
   "files": {
     "pages__ApplyListPage": {
       "source": "src/pages/ApplyListPage.vue",

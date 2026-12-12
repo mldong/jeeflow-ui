@@ -23,14 +23,14 @@
  */
 
 import { defineComponent, inject, provide, shallowRef, watch } from 'vue'
-import type { PropType } from 'vue'
+import type { Component, PropType } from 'vue'
 import { createJeeflowApi, resolvePermission } from './api'
 import type { JeeflowApiConfig, JeeflowApi, JeeflowCan, JeeflowPermissionMode } from './api'
 import { JeeflowUiKey, resolveAdapters } from './adapters'
 import type { JeeflowHostAdapters } from './adapters'
 import { createFormRegistry } from './form-registry'
 import type { FormRegistry } from './form-registry'
-import type { JfTranslate } from './helpers'
+import type { FieldPermValue, JfTranslate, SchemaColumn } from './helpers'
 import { resolveJeeflowMessage } from './i18n'
 import type { JeeflowI18nConfig, JeeflowI18nParams, JeeflowT, JeeflowTranslateFn } from './i18n'
 
@@ -63,11 +63,54 @@ export interface JeeflowDesignerExtension {
   onRender?: () => void
 }
 
+/**
+ * 内置 SchemaForm 的替换上下文。
+ *
+ * ui-kit 只负责给出流程里的原始字段定义、字段权限、字段前缀和场景；
+ * 具体控件、布局、字典/上传取数全部由宿主渲染器决定。
+ */
+export interface JeeflowSchemaFormContext {
+  /** start=发起 / approve=办理抽屉（含退回重提）/ detail=详情抽屉 */
+  scene: 'start' | 'approve' | 'detail'
+  /** 流程内嵌 __schema__，或 adapters.getSchema 按表名补回的元数据；无则为 null */
+  schema: { layout?: string; columns: SchemaColumn[] } | null
+  fieldLabels: Record<string, string>
+  /** 1=只读 / 2=可编辑 / 3=隐藏（同时带裸字段名与 f_ 前缀键） */
+  permissions: Record<string, FieldPermValue>
+  readonly: boolean
+  /** 只读明细模式：宿主可切成 descriptions/纯文本，而不是一排禁用输入框 */
+  view: boolean
+  /** f_（申请级）或 tf_（任务级） */
+  fieldPrefix: string
+  /** 流程名/任务表名，供宿主按表名二次取 schema；可能为空 */
+  tableName?: string
+  modelValue: Record<string, any>
+  /** 抽屉自己的“表单为空”文案，宿主可选用 */
+  emptyHint?: string
+}
+
+/**
+ * 宿主 SchemaForm 渲染器。
+ *
+ * 组件契约与内置 SchemaForm 相同：`v-model`（modelValue / update:modelValue）、
+ * `validate()`（可返回 string|null 或 Promise<string|null>）。
+ * `mapProps` 返回的 props 将整体替换默认透传（modelValue 仍由 v-model 注入）。
+ */
+export interface JeeflowSchemaFormRenderer {
+  component: Component
+  mapProps?: (ctx: JeeflowSchemaFormContext) => Record<string, any>
+}
+
 export interface JeeflowUiProviderConfig extends JeeflowApiConfig {
   /** 译文注入面（见 src/i18n）：不给＝全链未命中、t 返回键本身，渲染面与 1.1.0 逐字节同 */
   i18n?: JeeflowI18nConfig
   /** 流程设计器二开：自定义属性面板 / 自定义字段渲染 / 设计器事件钩子（见 JeeflowDesignerExtension） */
   designer?: JeeflowDesignerExtension
+  /**
+   * SchemaForm 渲染器二开：不传＝内置 JfSchemaForm；传入后发起/办理/详情的
+   * schema 驱动表单改走宿主表单体系（如 vben5 的 useVbenForm）。
+   */
+  schemaForm?: JeeflowSchemaFormRenderer
 }
 
 export interface JeeflowUiContext {

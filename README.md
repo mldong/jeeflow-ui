@@ -165,6 +165,32 @@ const jeeflowUi = createJeeflowUi({
   ```
   `mldong-vben5-jeeflow` 的 `views/wf-jeeflow/design.vue` 就是这条接法的样板（Task/Process 两个属性抽屉）。
 
+### 宿主 SchemaForm 渲染器（复用宿主表单体系）
+
+内置 `JfSchemaForm` 只提供最小控件集。宿主若已有自己的表单体系（如 vben5 的 `useVbenForm`），在 provider 配置里注入 `schemaForm` 即可让**发起 / 办理 / 详情**里的 schema 驱动表单全部改走宿主控件：
+
+```ts
+import VbenSchemaForm from './VbenSchemaForm.vue'
+
+createJeeflowUi({
+  // …baseUrl / getOperator / adapters 等
+  schemaForm: {
+    component: VbenSchemaForm,
+    // 可选：把统一上下文映射成宿主 props；返回即整体替换默认透传
+    // mapProps: (ctx) => ({ schema: ctx.schema, data: ctx.modelValue, readonly: ctx.readonly }),
+  },
+})
+```
+
+渲染器组件契约：
+
+- `v-model`：`modelValue` / `update:modelValue`，键名与传入的 `fieldPrefix` 一致（`f_*` 或 `tf_*`）。
+- props：`schema`（原始列定义，含 `component` / `ext.dictCode|options|span|required|addHide|editHide|viewHide`）、`fieldLabels`、`permissions`（1 只读 / 2 可编辑 / 3 隐藏）、`readonly`、`view`、`fieldPrefix`、`scene`（`start|approve|detail`）、`tableName`、`emptyHint`。
+- `validate()`：返回 `string | null` 或 `Promise<string | null>`；宿主表单的 Promise 校验会被 ui-kit `await`。
+- 不传 `schemaForm` 时回落内置 `JfSchemaForm`，默认渲染面不变；`registerForm(formKey)` 仍然优先级更高，用于整表单完全自定义。
+
+可参考 `mldong-vben5-jeeflow` 的 `apps/web-antd/src/jeeflow/VbenSchemaForm.vue`：它把列定义映射成宿主组件（`Input/InputNumber/DatePicker/Textarea/Select/RadioGroup/ApiSelect/Upload`），并按字段权限控制禁用/隐藏。
+
 ### 宿主主题变量（含深色）
 
 组件全量走 `--jf-*` CSS 变量换肤，**不再有裸色值**（`__tests__/theme-tokens.spec.ts` 静态守卫）。变量全集现读 `packages/ui-kit/src/style.css`；本文不逐条抄录，避免与源码脱节。

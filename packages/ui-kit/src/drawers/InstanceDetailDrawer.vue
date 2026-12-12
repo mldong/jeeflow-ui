@@ -67,17 +67,12 @@
             v-model="bizFormData"
             :view="!reSubmitable"
           />
-          <SchemaForm
+          <component
             v-else-if="bizSource === 'schema' || bizSource === 'data'"
+            :is="schemaRenderer.component"
             ref="bizFormRef"
             v-model="bizFormData"
-            :schema="effectiveSchema"
-            :field-labels="bizLabels"
-            :permissions="permMap"
-            :readonly="!reSubmitable"
-            :view="!reSubmitable"
-            field-prefix="f_"
-            :empty-hint="tr('jf.instance.formEmpty')"
+            v-bind="detailSchemaAttrs"
           />
           <div v-else class="jf-muted jf-form-hint" data-testid="jf-detail-hint-biz">{{ bizHint }}</div>
 
@@ -140,8 +135,8 @@ import JfTabs from '../ui/JfTabs.vue'
 import JfFlowViewer from '../ui/JfFlowViewer.vue'
 import JfUserPicker from '../ui/JfUserPicker.vue'
 import JfApprovalRecord from '../ui/JfApprovalRecord.vue'
-import { SchemaForm } from '../form-registry'
 import { useJeeflowUi, useJfTranslate } from '../provider'
+import { resolveSchemaForm, schemaFormAttrs } from '../schema-form-renderer'
 import {
   fmtTime, stateLabel, stripTimeSuffix, parseSchema, buildPermissionMap, firstTaskNode,
   formatAssigneeRows, schemaFieldLabels, extractBizFormData, firstTaskFormKey, isBuiltinSchemaFormKey,
@@ -256,6 +251,21 @@ const bizHint = computed(() => {
 const permMap = computed(() =>
   buildPermissionMap(graph.value, firstTaskNode(graph.value), effectiveSchema.value?.columns))
 const bizLabels = computed(() => schemaFieldLabels(graph.value))
+const schemaRenderer = computed(() => resolveSchemaForm(config))
+const detailSchemaAttrs = computed(() =>
+  schemaFormAttrs(schemaRenderer.value, {
+    scene: 'detail',
+    schema: effectiveSchema.value,
+    fieldLabels: bizLabels.value,
+    permissions: permMap.value,
+    readonly: !reSubmitable.value,
+    view: !reSubmitable.value,
+    fieldPrefix: 'f_',
+    tableName: (data.value as any)?.name || graph.value?.name,
+    modelValue: bizFormData.value,
+    emptyHint: tr('jf.instance.formEmpty'),
+  }),
+)
 
 /** 某条申请待办的重提返回目标（直返才有；普通重提回落申请节点出边 ⇒ null） */
 function targetOf(t: TaskRow): ReapplyTarget | null {
@@ -355,7 +365,7 @@ async function withdraw() {
  */
 async function reSubmit(task: TaskRow) {
   if (!task?.id) return
-  const err = bizFormRef.value?.validate?.()
+  const err = await bizFormRef.value?.validate?.()
   if (err) {
     toast.error(err)
     return

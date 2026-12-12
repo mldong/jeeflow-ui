@@ -30,6 +30,7 @@ export type {
 export { resolveAdapters } from './adapters'
 export * from './provider'
 export * from './form-registry'
+export * from './schema-form-renderer'
 export * from './helpers'
 // 内部组件用的同款 toast；导出后宿主可与组件共用一条消息通道（不想用可忽略，见 toast.ts 头注）
 export { toast } from './toast'
