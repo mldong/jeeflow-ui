@@ -1,9 +1,9 @@
 {
   "sourceCommit": "adb9ad5daf1e0af1c1acf4b02fd55b5838be85c9",
-  "sealedBy": "zz-record 2026-12-12 hostDesignerPanels default built-ins",
+  "sealedBy": "zz-regen 2026-12-12 approve drawer fill wrapper + re-indent",
   "harness": "src/__tests__/fixtures/render-fixtures.ts",
   "vueCount": 24,
-  "vueTree": "f80296a129738f7c3abe831cf75f7451d8d26baafff30a89cd33afe12d11dbd6",
+  "vueTree": "5885b1970939609d49e0fdf808246c52bc8c36e22cf8ada2fb9590ca118f6f5f",
   "files": {
     "pages__ApplyListPage": {
       "source": "src/pages/ApplyListPage.vue",
@@ -52,8 +52,8 @@
     },
     "drawers__ApproveDrawer": {
       "source": "src/drawers/ApproveDrawer.vue",
-      "sha256": "c188bf2b707d7c7a5ad973248eb88706369c6419c8282c73c19a31cafab04918",
-      "bytes": 17903
+      "sha256": "419a1bb275bb8428e995ca4da2ba9b23810a46e25d73a1b7cafd67f346e67605",
+      "bytes": 18382
     },
     "drawers__InstanceDetailDrawer": {
       "source": "src/drawers/InstanceDetailDrawer.vue",
