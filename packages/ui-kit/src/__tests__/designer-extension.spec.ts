@@ -53,14 +53,18 @@ describe('流程设计器二开扩展', () => {
     })
     await flush()
 
-    const editBtn = document.querySelector('[data-testid="jf-design-row-edit-d1"]') as HTMLElement
-    expect(editBtn).toBeTruthy()
-    editBtn.click()
+    const designBtn = document.querySelector('[data-testid="jf-design-row-design-d1"]') as HTMLElement
+    expect(designBtn).toBeTruthy()
+    designBtn.click()
     await flush(30)
 
     const designer = w.findComponent(FlowDesigner as never)
-    expect(designer.exists(), '编辑态没有挂上 FlowDesigner').toBe(true)
+    expect(designer.exists(), '设计态没有挂上 FlowDesigner').toBe(true)
     expect(designer.props('mode')).toBe('dingtalk')
+    expect(designer.props('dndPanel')).toEqual([
+      { type: 'snaker:task', nodeClick: expect.any(Function) },
+    ])
+    expect(typeof designer.props('blankContextmenu')).toBe('function')
     expect(designer.props('processForm')).toEqual(processForm)
     expect(designer.props('dagreOptions')).toEqual({ rankdir: 'LR' })
     expect(onInit).toHaveBeenCalled()

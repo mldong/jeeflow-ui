@@ -121,6 +121,26 @@ export function createJeeflowApi(cfg: JeeflowApiConfig) {
     return resolvePermission(cfg, codes)
   }
 
+  type ListByTypeGroup = { type: string; title: string; items: ListByTypeItem[] }
+  async function fetchListByTypeGroups(): Promise<ListByTypeGroup[]> {
+    const raw = await flow<
+      Record<string, ListByTypeItem[]>
+      | Array<{ type?: string; title?: string; items?: ListByTypeItem[] }>
+    >('processDesign/listByType')
+    if (Array.isArray(raw)) {
+      return raw.map((g) => ({
+        type: String(g.type ?? ''),
+        title: String(g.title ?? ''),
+        items: Array.isArray(g.items) ? g.items : [],
+      }))
+    }
+    return Object.entries(raw || {}).map(([type, items]) => ({
+      type,
+      title: '',
+      items: Array.isArray(items) ? items : [],
+    }))
+  }
+
   const api = {
     /** 底层调用（自定义 action 扩展用） */
     flow,
@@ -253,14 +273,13 @@ export function createJeeflowApi(cfg: JeeflowApiConfig) {
         flow<{ processDefineId: string }>('processDesign/deploy', { id }),
       redeploy: (id: string) =>
         flow<{ processDefineId: string }>('processDesign/redeploy', { id }),
-      /** 按类型分组（返回 Map<type, items>；boot3 前端转换见 guide） */
-      listByType: () =>
-        flow<Record<string, ListByTypeItem[]>>('processDesign/listByType'),
-      /** listByType 的 boot3 形态（[{type,title,items}]），与参考实现转发层一致 */
-      listByTypeAsArray: async () => {
-        const groups = await api.processDesign.listByType()
-        return Object.entries(groups).map(([type, items]) => ({ type, title: '', items }))
-      },
+      /** 按类型分组（统一为 Map<type, items>，兼容对象与 [{type,title,items}] 两种出口） */
+      listByType: async () =>
+        Object.fromEntries(
+          (await fetchListByTypeGroups()).map((g) => [g.type, g.items]),
+        ) as Record<string, ListByTypeItem[]>,
+      /** 分组数组形态（保留后端 title；对象出口按 type 补空 title） */
+      listByTypeAsArray: async () => fetchListByTypeGroups(),
     },
 
     // ═══ 委托代理（3 action）═══

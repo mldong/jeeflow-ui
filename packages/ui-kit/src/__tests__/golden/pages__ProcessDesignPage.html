@@ -1,43 +1,62 @@
-<div data-v-c1e01d02="" class="jf-page jf-page--full" data-testid="jf-design-root">
+<div data-v-c1e01d02="" class="jf-page jf-page--full jf-page--list" data-testid="jf-design-root">
   <h2 data-v-c1e01d02="" class="jf-page-title">
     <!-- 未知 name 降级为文本（兼容旧 emoji/字符图标） --><svg data-v-15d88cb8="" data-v-c1e01d02="" class="jf-icon" style="width: 18px; height: 18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path data-v-15d88cb8="" d="M12 20h9"></path>
       <path data-v-15d88cb8="" d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path>
-    </svg> 流程设计 <input data-v-c1e01d02="" data-testid="jf-design-search" class="jf-input jf-page-search" placeholder="搜索编码/显示名..."><button data-v-c1e01d02="" class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-design-btn-new">＋ 新建流程</button><button data-v-c1e01d02="" class="jf-btn jf-btn--ghost jf-btn--sm" title="导入 LogicFlow JSON（演示稿：/showcase-leave.json）" data-testid="jf-design-btn-import">导入 JSON</button><input data-v-c1e01d02="" type="file" accept="application/json" style="display: none;">
-  </h2><!-- 设计列表 -->
-  <table data-v-c1e01d02="" class="jf-table" data-testid="jf-design-table">
-    <thead data-v-c1e01d02="">
-      <tr data-v-c1e01d02="">
-        <th data-v-c1e01d02="">编码</th>
-        <th data-v-c1e01d02="">显示名</th>
-        <th data-v-c1e01d02="">类型</th>
-        <th data-v-c1e01d02="">部署</th>
-        <th data-v-c1e01d02="">更新时间</th>
-        <th data-v-c1e01d02="">操作</th>
-      </tr>
-    </thead>
-    <tbody data-v-c1e01d02="">
-      <tr data-v-c1e01d02="" data-testid="jf-design-row-g1">
-        <td data-v-c1e01d02="" class="jf-muted">leave</td>
-        <td data-v-c1e01d02=""><strong data-v-c1e01d02="">请假申请</strong></td>
-        <td data-v-c1e01d02="" class="jf-muted">business</td>
-        <td data-v-c1e01d02=""><span data-v-832ac01f="" data-v-c1e01d02="" class="jf-badge jf-badge--done"><i data-v-832ac01f="" class="jf-badge__dot" aria-hidden="true"></i>已部署</span></td>
-        <td data-v-c1e01d02="" class="jf-muted">12/10 14:05</td>
-        <td data-v-c1e01d02="">
-          <div data-v-c1e01d02="" class="jf-btn-row"><button data-v-c1e01d02="" class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-design-row-edit-g1">编辑</button><!-- 已部署 → 重新发布（redeploy，对齐 E2E S8）；未部署 → 首发 --><button data-v-c1e01d02="" class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-design-row-deploy-g1">重新发布</button><button data-v-c1e01d02="" class="jf-btn jf-btn--danger jf-btn--sm" data-testid="jf-design-row-remove-g1">删除</button></div>
-        </td>
-      </tr>
-      <tr data-v-c1e01d02="" data-testid="jf-design-row-g2">
-        <td data-v-c1e01d02="" class="jf-muted">trip</td>
-        <td data-v-c1e01d02=""><strong data-v-c1e01d02="">出差申请</strong></td>
-        <td data-v-c1e01d02="" class="jf-muted">other</td>
-        <td data-v-c1e01d02=""><span data-v-832ac01f="" data-v-c1e01d02="" class="jf-badge jf-badge--info"><i data-v-832ac01f="" class="jf-badge__dot" aria-hidden="true"></i>未部署</span></td>
-        <td data-v-c1e01d02="" class="jf-muted">12/09 09:30</td>
-        <td data-v-c1e01d02="">
-          <div data-v-c1e01d02="" class="jf-btn-row"><button data-v-c1e01d02="" class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-design-row-edit-g2">编辑</button><!-- 已部署 → 重新发布（redeploy，对齐 E2E S8）；未部署 → 首发 --><button data-v-c1e01d02="" class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-design-row-deploy-g2">发布</button><button data-v-c1e01d02="" class="jf-btn jf-btn--danger jf-btn--sm" data-testid="jf-design-row-remove-g2">删除</button></div>
-        </td>
-      </tr>
-    </tbody>
-  </table>
+    </svg> 流程设计 <input data-v-c1e01d02="" data-testid="jf-design-search" class="jf-input jf-page-search" placeholder="搜索显示名..."><input data-v-c1e01d02="" data-testid="jf-design-search-name" class="jf-input jf-page-search" placeholder="搜索编码..."><button data-v-c1e01d02="" class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-design-btn-new">＋ 新建流程</button><button data-v-c1e01d02="" class="jf-btn jf-btn--ghost jf-btn--sm" title="导入 LogicFlow JSON（演示稿：/showcase-leave.json）" data-testid="jf-design-btn-import">导入 JSON</button>
+    <!--v-if--><input data-v-c1e01d02="" type="file" accept="application/json" style="display: none;">
+  </h2>
+  <div data-v-c1e01d02="" class="jf-list-body">
+    <table data-v-c1e01d02="" class="jf-table" data-testid="jf-design-table">
+      <thead data-v-c1e01d02="">
+        <tr data-v-c1e01d02="">
+          <th data-v-c1e01d02="" class="jf-checkbox-cell"><input data-v-c1e01d02="" type="checkbox" class="jf-design-check" data-testid="jf-design-check-all"></th>
+          <th data-v-c1e01d02="">显示名</th>
+          <th data-v-c1e01d02="">编码</th>
+          <th data-v-c1e01d02="">类型</th>
+          <th data-v-c1e01d02="">部署</th>
+          <th data-v-c1e01d02="">备注</th>
+          <th data-v-c1e01d02="">更新时间</th>
+          <th data-v-c1e01d02="">操作</th>
+        </tr>
+      </thead>
+      <tbody data-v-c1e01d02="">
+        <tr data-v-c1e01d02="" data-testid="jf-design-row-g1">
+          <td data-v-c1e01d02="" class="jf-checkbox-cell"><input data-v-c1e01d02="" type="checkbox" class="jf-design-check" data-testid="jf-design-check-g1"></td>
+          <td data-v-c1e01d02=""><strong data-v-c1e01d02="">请假申请</strong></td>
+          <td data-v-c1e01d02="" class="jf-muted">leave</td>
+          <td data-v-c1e01d02="" class="jf-muted">business</td>
+          <td data-v-c1e01d02=""><span data-v-832ac01f="" data-v-c1e01d02="" class="jf-badge jf-badge--done"><i data-v-832ac01f="" class="jf-badge__dot" aria-hidden="true"></i>已部署</span></td>
+          <td data-v-c1e01d02="" class="jf-muted">v3</td>
+          <td data-v-c1e01d02="" class="jf-muted">12/10 14:05</td>
+          <td data-v-c1e01d02="">
+            <div data-v-c1e01d02="" class="jf-btn-row"><button data-v-c1e01d02="" class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-design-row-detail-g1">详情</button><button data-v-c1e01d02="" class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-design-row-design-g1">设计</button><button data-v-c1e01d02="" class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-design-row-edit-g1">编辑</button><button data-v-c1e01d02="" class="jf-btn jf-btn--primary jf-btn--sm" disabled="" title="已部署：先进入设计保存修改，再发布" data-testid="jf-design-row-deploy-g1">发布</button><button data-v-c1e01d02="" class="jf-btn jf-btn--ghost jf-btn--sm" disabled="" title="已部署：先进入设计保存修改，再发布" data-testid="jf-design-row-redeploy-g1">重新发布</button><button data-v-c1e01d02="" class="jf-btn jf-btn--danger jf-btn--sm" data-testid="jf-design-row-remove-g1">删除</button></div>
+          </td>
+        </tr>
+        <tr data-v-c1e01d02="" data-testid="jf-design-row-g2">
+          <td data-v-c1e01d02="" class="jf-checkbox-cell"><input data-v-c1e01d02="" type="checkbox" class="jf-design-check" data-testid="jf-design-check-g2"></td>
+          <td data-v-c1e01d02=""><strong data-v-c1e01d02="">出差申请</strong></td>
+          <td data-v-c1e01d02="" class="jf-muted">trip</td>
+          <td data-v-c1e01d02="" class="jf-muted">other</td>
+          <td data-v-c1e01d02=""><span data-v-832ac01f="" data-v-c1e01d02="" class="jf-badge jf-badge--info"><i data-v-832ac01f="" class="jf-badge__dot" aria-hidden="true"></i>未部署</span></td>
+          <td data-v-c1e01d02="" class="jf-muted">-</td>
+          <td data-v-c1e01d02="" class="jf-muted">12/09 09:30</td>
+          <td data-v-c1e01d02="">
+            <div data-v-c1e01d02="" class="jf-btn-row"><button data-v-c1e01d02="" class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-design-row-detail-g2">详情</button><button data-v-c1e01d02="" class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-design-row-design-g2">设计</button><button data-v-c1e01d02="" class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-design-row-edit-g2">编辑</button><button data-v-c1e01d02="" class="jf-btn jf-btn--primary jf-btn--sm" title="生成新版本（版本号 +1，旧版本保留）" data-testid="jf-design-row-deploy-g2">发布</button><button data-v-c1e01d02="" class="jf-btn jf-btn--ghost jf-btn--sm" title="覆盖最新流程定义（版本号不变）" data-testid="jf-design-row-redeploy-g2">重新发布</button><button data-v-c1e01d02="" class="jf-btn jf-btn--danger jf-btn--sm" data-testid="jf-design-row-remove-g2">删除</button></div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
   <!--v-if-->
+  <!-- 基本信息：新建 / 编辑 -->
+  <teleport-stub data-v-ed61a983="" data-v-c1e01d02="" to="body">
+    <!--v-if-->
+  </teleport-stub><!-- 详情：基本信息 + 流程图 -->
+  <teleport-stub data-v-ed61a983="" data-v-c1e01d02="" to="body">
+    <!--v-if-->
+  </teleport-stub><!-- 设计器：只存内容，发布/重新发布在列表执行 -->
+  <teleport-stub data-v-ed61a983="" data-v-c1e01d02="" to="body">
+    <!--v-if-->
+  </teleport-stub>
 </div>

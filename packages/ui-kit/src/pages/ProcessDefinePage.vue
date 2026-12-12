@@ -1,5 +1,5 @@
 <template>
-  <div class="jf-page" data-testid="jf-define-root">
+  <div class="jf-page jf-page--list" data-testid="jf-define-root">
     <h2 class="jf-page-title" :class="{ 'jf-page-title--bare': !showHeader }">
       <JfIcon v-if="showHeader" name="define" :size="18" /> {{ showHeader ? tr('jf.define.title') : '' }}
       <input
@@ -9,15 +9,16 @@
         @keyup.enter="goSearch"
       />
     </h2>
-    <div v-if="loading" class="jf-loading">{{ tr('jf.define.loading') }}</div>
-    <template v-else>
+    <div class="jf-list-body">
+      <div v-if="loading" class="jf-loading">{{ tr('jf.define.loading') }}</div>
+      <template v-else>
       <table v-if="rows.length" class="jf-table" data-testid="jf-define-table">
         <thead><tr><th>{{ tr('jf.define.colName') }}</th><th>{{ tr('jf.define.colDisplayName') }}</th><th>{{ tr('jf.define.colType') }}</th><th>{{ tr('jf.define.colVersion') }}</th><th>{{ tr('jf.define.colState') }}</th><th>{{ tr('jf.define.colUpdateTime') }}</th><th>{{ tr('jf.define.colActions') }}</th></tr></thead>
         <tbody>
           <tr v-for="d in rows" :key="d.id" :data-testid="`jf-define-row-${d.id}`">
             <td class="jf-muted">{{ d.name }}</td>
             <td><strong>{{ d.displayName }}</strong></td>
-            <td class="jf-muted">{{ d.type }}</td>
+            <td class="jf-muted">{{ processTypeLabel(d.type) }}</td>
             <td class="jf-muted">v{{ d.version }}</td>
             <td><JfBadge :type="d.state === 1 ? 'done' : 'info'">{{ d.state === 1 ? tr('jf.define.stateEnabled') : tr('jf.define.stateDisabled') }}</JfBadge></td>
             <td class="jf-muted">{{ fmtTime(d.updateTime || d.createTime, true) }}</td>
@@ -43,12 +44,14 @@
       </table>
       <div v-else class="jf-empty" data-testid="jf-define-empty">{{ tr('jf.define.empty') }}</div>
 
-      <div v-if="recordCount > pageSize" class="jf-pagination" data-testid="jf-define-pagination">
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-define-page-prev" @click="go(pageNum - 1)">{{ tr('jf.define.pagePrev') }}</button>
-        <span class="jf-muted">{{ tr('jf.define.pageInfo', { pageNum, totalPage, recordCount }) }}</span>
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-define-page-next" @click="go(pageNum + 1)">{{ tr('jf.define.pageNext') }}</button>
-      </div>
-    </template>
+      </template>
+    </div>
+
+    <div v-if="!loading && recordCount > pageSize" class="jf-pagination" data-testid="jf-define-pagination">
+      <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-define-page-prev" @click="go(pageNum - 1)">{{ tr('jf.define.pagePrev') }}</button>
+      <span class="jf-muted">{{ tr('jf.define.pageInfo', { pageNum, totalPage, recordCount }) }}</span>
+      <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-define-page-next" @click="go(pageNum + 1)">{{ tr('jf.define.pageNext') }}</button>
+    </div>
 
     <!-- 定义详情：基本信息 + 流程图弹性铺满 -->
     <JfDrawer v-model:visible="detailVisible" :title="detail?.displayName || tr('jf.define.detailTitle')" width="820px" fill>
@@ -56,7 +59,7 @@
         <div class="jf-define-meta">
           <div class="jf-define-meta-item"><span class="jf-muted">{{ tr('jf.define.colName') }}</span><strong>{{ detail.name }}</strong></div>
           <div class="jf-define-meta-item"><span class="jf-muted">{{ tr('jf.define.colDisplayName') }}</span><strong>{{ detail.displayName }}</strong></div>
-          <div class="jf-define-meta-item"><span class="jf-muted">{{ tr('jf.define.colType') }}</span><span>{{ detail.type || '-' }}</span></div>
+          <div class="jf-define-meta-item"><span class="jf-muted">{{ tr('jf.define.colType') }}</span><span>{{ processTypeLabel(detail.type) || '-' }}</span></div>
           <div class="jf-define-meta-item"><span class="jf-muted">{{ tr('jf.define.colVersion') }}</span><span>v{{ detail.version }}</span></div>
           <div class="jf-define-meta-item">
             <span class="jf-muted">{{ tr('jf.define.colState') }}</span>
@@ -83,6 +86,8 @@ import JfIcon from '../ui/JfIcon.vue'
 import { useJeeflowUi, useJfTranslate } from '../provider'
 import { fmtTime } from '../helpers'
 import { toast } from '../toast'
+import { confirmDialog } from '../confirm'
+import { useProcessTypeLabels } from '../use-process-type'
 import type { DefineRow, DefineDetail } from '../types'
 
 defineOptions({ name: 'JfProcessDefinePage' })
@@ -92,6 +97,7 @@ withDefaults(defineProps<{ showHeader?: boolean }>(), { showHeader: true })
 
 const { api, can } = useJeeflowUi()
 const tr = useJfTranslate()
+const { loadProcessTypeLabels, processTypeLabel } = useProcessTypeLabels()
 
 const loading = ref(false)
 const rows = ref<DefineRow[]>([])
@@ -151,7 +157,14 @@ async function toggle(d: DefineRow) {
 }
 
 async function remove(d: DefineRow) {
-  if (!window.confirm(tr('jf.define.confirmRemove', { name: d.displayName }))) return
+  const confirmed = await confirmDialog({
+    title: tr('jf.define.btnRemove'),
+    message: tr('jf.define.confirmRemove', { name: d.displayName }),
+    okText: tr('jf.common.confirm'),
+    cancelText: tr('jf.common.cancel'),
+    danger: true,
+  })
+  if (!confirmed) return
   try {
     await api.processDefine.remove(d.id)
     toast.success(tr('jf.define.toastRemoved'))
@@ -161,7 +174,10 @@ async function remove(d: DefineRow) {
   }
 }
 
-onMounted(reload)
+onMounted(() => {
+  loadProcessTypeLabels()
+  reload()
+})
 
 // C9：宿主可经 ref.refresh() 就地刷新，不再靠 :key 重挂载
 defineExpose({ refresh: reload })

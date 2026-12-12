@@ -67,7 +67,7 @@ await api.processTask.execute(taskId, SubmitType.AGREE, { tf_approvalComment: '�
 
 ### 权限码清单（选 `permissionMode: 'closed'` 前必读）
 
-包内查询的是 **三段码 `wf:{模块}:{方法}`**，**不是**门面的 action URL：同一个入口，action 写作 `processTask/execute`、码写作 `wf:processTask:execute`（`api.ts` 里 `JeeflowApiConfig.hasPermission` 的注释就是这条，别按 URL 拼码）。当前组件实际会问这 **13 枚**，现读口径＝组件源文件里 `can([...])` 的码集（`grep -rhoP --include=*.vue --include=*.ts --exclude-dir=__tests__ "wf:[a-zA-Z]+:[a-zA-Z]+" packages/ui-kit/src | sort -u`——限定 `.vue`/`.ts` 且排除 `__tests__`，否则测试里顺手写到的码也算进码集；本小节与源码同代由 `src/__tests__/packaging.spec.ts` 的门禁断言钉住，改组件的码集必须同步这张表）：
+包内查询的是 **三段码 `wf:{模块}:{方法}`**，**不是**门面的 action URL：同一个入口，action 写作 `processTask/execute`、码写作 `wf:processTask:execute`（`api.ts` 里 `JeeflowApiConfig.hasPermission` 的注释就是这条，别按 URL 拼码）。当前组件实际会问这 **14 枚**，现读口径＝组件源文件里 `can([...])` 的码集（`grep -rhoP --include=*.vue --include=*.ts --exclude-dir=__tests__ "wf:[a-zA-Z]+:[a-zA-Z]+" packages/ui-kit/src | sort -u`——限定 `.vue`/`.ts` 且排除 `__tests__`，否则测试里顺手写到的码也算进码集；本小节与源码同代由 `src/__tests__/packaging.spec.ts` 的门禁断言钉住，改组件的码集必须同步这张表）：
 
 | 权限码 | 控制的入口 |
 |--------|-----------|
@@ -75,7 +75,8 @@ await api.processTask.execute(taskId, SubmitType.AGREE, { tf_approvalComment: '�
 | `wf:processDefine:upAndDown` | 流程定义「启用/停用」 |
 | `wf:processDefine:startAndExecute` | 发起抽屉「发起」 |
 | `wf:processDesign:save` | 设计稿「新建流程」「导入 JSON」 |
-| `wf:processDesign:deploy` | 设计稿「发布」 |
+| `wf:processDesign:deploy` | 设计稿「发布」（生成新版本定义） |
+| `wf:processDesign:redeploy` | 设计稿「重新发布」（覆盖最新定义，版本号不变） |
 | `wf:processDesign:remove` | 设计稿「删除」 |
 | `wf:processInstance:withdraw` | 我的申请 / 实例详情「撤回」 |
 | `wf:processInstance:createCCInstance` | 抄送列表 / 实例详情「抄送」 |
@@ -153,6 +154,15 @@ const jeeflowUi = createJeeflowUi({
 - **替换语义**：`dndPanel`、`processForm`、`edgeForm` 传入即替换内置默认值，不是合并。只追加少量字段时，请把内置字段一起带上（参考 `mldong-vben5-wf` 的 `flow-designer.vue`、`process-drawer-schema.ts`、`prop-config/task-drawer.vue`）。
 - `onInit(api)` 拿到设计器 API（`getLfInstance()/getDesignerApi()` 同一对象），宿主抽屉据此读写节点/边；`onRender()` 可做回填。
 - 设计器文案可用 `props.locale/messages` 覆盖；字段 `label` 若写 `fd.*` 键会跟随设计器语种。
+- **页面级扩展事件**：`JfProcessDesignPage` 默认把任务节点点击与画布右键抛给宿主（宿主未在 `designer.props` 里覆盖 `dndPanel / blankContextmenu` 时生效），宿主可直接挂自家属性抽屉，不必改包：
+  ```vue
+  <JfProcessDesignPage
+    @designer-task-click="({ event, lf }) => taskDrawer.open(event.data, lf)"
+    @designer-blank-contextmenu="({ event, lf }) => { event.e?.preventDefault?.(); processDrawer.open(lf) }"
+    @designer-init="api => (designerApi = api)"
+  />
+  ```
+  `mldong-vben5-jeeflow` 的 `views/wf-jeeflow/design.vue` 就是这条接法的样板（Task/Process 两个属性抽屉）。
 
 ### 宿主主题变量（含深色）
 

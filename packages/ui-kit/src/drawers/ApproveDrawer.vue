@@ -31,7 +31,7 @@
               v-else-if="bizSource === 'schema' || bizSource === 'data'"
               ref="bizFormRef"
               v-model="bizFormData"
-              :schema="parsedSchema"
+              :schema="effectiveSchema"
               :field-labels="bizLabels"
               :permissions="permMap"
               :readonly="bizReadonly"
@@ -250,6 +250,7 @@ import JfApprovalRecord from '../ui/JfApprovalRecord.vue'
 import JfInitiateExtras from '../ui/JfInitiateExtras.vue'
 import { SchemaForm } from '../form-registry'
 import { useJeeflowUi, useJfTranslate } from '../provider'
+import { useRemoteSchema } from '../use-remote-schema'
 import { SubmitType } from '../types'
 import type { TaskDetail, JumpableTaskRow, HighLightData, ApprovalRecordRow, AssigneeTextRow } from '../types'
 import {
@@ -261,6 +262,7 @@ import {
   type ActionBtnKey, type FormSource,
 } from '../helpers'
 import { toast } from '../toast'
+import { confirmDialog } from '../confirm'
 
 defineOptions({ name: 'JfApproveDrawer' })
 
@@ -278,6 +280,7 @@ const emit = defineEmits<{
 
 const { api, getForm, config, can } = useJeeflowUi()
 const tr = useJfTranslate()
+const { remoteSchema, loadRemoteSchema } = useRemoteSchema()
 
 const loading = ref(false)
 const task = ref<TaskDetail | null>(null)
@@ -422,8 +425,9 @@ watch(nextOperators, (list) => {
   }
 })
 const parsedSchema = computed(() => parseSchema(graph.value))
+const effectiveSchema = computed(() => parsedSchema.value || remoteSchema.value)
 const permMap = computed(() =>
-  buildPermissionMap(graph.value, currentTaskNode.value, parsedSchema.value?.columns))
+  buildPermissionMap(graph.value, currentTaskNode.value, effectiveSchema.value?.columns))
 const bizLabels = computed(() => schemaFieldLabels(graph.value))
 const actionBtns = computed(() =>
   resolveActionBtns(currentTaskNode.value, task.value?.performType))
@@ -450,7 +454,7 @@ const taskFormComponent = computed<Component | null>(() => {
 const taskFormAttrs = computed(() =>
   taskFormComponent.value === SchemaForm
     ? {
-        schema: parsedSchema.value,
+        schema: effectiveSchema.value,
         fieldLabels: bizLabels.value,
         permissions: permMap.value,
         readonly: props.readonly,
@@ -470,7 +474,7 @@ const bizSource = computed<FormSource>(() =>
   resolveFormSource({
     formKey: applyFormKey.value,
     registered: applyFormComponent.value,
-    schema: parsedSchema.value,
+    schema: effectiveSchema.value,
     dataCount: Object.keys(bizFormData.value).length,
   }))
 /** 办理节点复用的就是申请表单本身（如"含驳回流程"task1 的 formKey=apply-form）且无申请数据可展示：
@@ -536,6 +540,9 @@ watch(() => [props.visible, props.taskId] as const, async ([v, id]) => {
       }).catch(() => { instCtx.value = null }),
     ]
     await Promise.all(jobs)
+    if (!parsedSchema.value) {
+      await loadRemoteSchema((task.value as any)?.name || graph.value?.name)
+    }
   } finally {
     loading.value = false
   }
@@ -630,7 +637,14 @@ function doCountersignDisagree() {
 /** 撤回动态会签（issues/247）：清掉未交意见的成员行，闸门恢复。任务没办结 ⇒ 只重读投影，不关抽屉 */
 async function doRevokeCountersign() {
   if (!props.taskId) return
-  if (!window.confirm(tr('jf.approve.confirm.revoke'))) return
+  const confirmed = await confirmDialog({
+    title: tr('jf.approve.btn.revokeCountersign'),
+    message: tr('jf.approve.confirm.revoke'),
+    okText: tr('jf.common.confirm'),
+    cancelText: tr('jf.common.cancel'),
+    danger: true,
+  })
+  if (!confirmed) return
   submitting.value = true
   try {
     await api.processTask.revokeDynamicCountersign(props.taskId, tr('jf.approve.revoke.reason'))

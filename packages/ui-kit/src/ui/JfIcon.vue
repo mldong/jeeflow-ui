@@ -69,7 +69,21 @@ const ICONS: Record<string, string[]> = {
   user: ['M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2', 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],
 }
 
-const paths = computed(() => ICONS[props.name] ?? null)
+const ALIASES: Record<string, string> = {
+  'ant-design:file-text-outlined': 'doc',
+  'ant-design:swap-outlined': 'surrogate',
+  'ant-design:team-outlined': 'user',
+  'ant-design:undo-outlined': 'refresh',
+  'ant-design:schedule-outlined': 'todo',
+  'ant-design:safety-certificate-outlined': 'check',
+}
+
+const paths = computed(() => {
+  const name = ALIASES[props.name] ?? props.name
+  if (ICONS[name]) return ICONS[name]
+  // 图标库名（host:icon）不降级成裸文本，统一回落到文档图标
+  return props.name.includes(':') ? ICONS.doc : null
+})
 </script>
 
 <style scoped>

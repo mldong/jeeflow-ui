@@ -1,5 +1,5 @@
 <template>
-  <div class="jf-page" data-testid="jf-apply-root">
+  <div class="jf-page jf-page--list" data-testid="jf-apply-root">
     <div v-if="showHeader" class="jf-page-head">
       <div class="jf-page-head__titles">
         <span class="jf-page-head__icon"><JfIcon name="apply" :size="18" /></span>
@@ -7,15 +7,16 @@
       </div>
     </div>
     <!-- listByType 分组卡片 -->
-    <div v-if="loading" class="jf-skeleton-list">
-      <div v-for="n in 3" :key="n" class="jf-skeleton"></div>
-    </div>
-    <template v-else>
-      <div v-for="(items, type) in groups" :key="type" class="jf-card-group">
-        <h3 class="jf-group-title">{{ typeTitle(type) }} <span class="jf-group-count">{{ items.length }}</span></h3>
+    <div class="jf-list-body">
+      <div v-if="loading" class="jf-skeleton-list">
+        <div v-for="n in 3" :key="n" class="jf-skeleton"></div>
+      </div>
+      <template v-else>
+      <div v-for="(group, index) in groups" :key="group.type || index" class="jf-card-group">
+        <h3 class="jf-group-title">{{ groupTitle(group) }} <span class="jf-group-count">{{ group.items.length }}</span></h3>
         <div class="jf-acard-grid">
           <button
-            v-for="it in items" :key="it.processDesignId" type="button"
+            v-for="it in group.items" :key="it.processDesignId" type="button"
             :data-testid="`jf-apply-card-${it.processDesignId}`" class="jf-acard" @click="openStart(it)"
           >
             <span class="jf-acard__icon"><JfIcon :name="it.icon || 'doc'" :size="22" /></span>
@@ -29,13 +30,14 @@
             </span>
           </button>
         </div>
-        <div v-if="!items.length" class="jf-empty" data-testid="jf-apply-group-empty">{{ tr('jf.apply.groupEmpty') }}</div>
+        <div v-if="!group.items.length" class="jf-empty" data-testid="jf-apply-group-empty">{{ tr('jf.apply.groupEmpty') }}</div>
       </div>
-      <div v-if="!Object.keys(groups).length" class="jf-empty-box" data-testid="jf-apply-empty">
+      <div v-if="!groups.length" class="jf-empty-box" data-testid="jf-apply-empty">
         <span class="jf-empty-box__icon"><JfIcon name="apply" :size="22" /></span>
         <span>{{ tr('jf.apply.empty') }}</span>
       </div>
-    </template>
+      </template>
+    </div>
 
     <!-- 发起抽屉 -->
     <StartDrawer v-model:visible="startVisible" :define="startDefine" @started="onStarted" />
@@ -47,8 +49,16 @@ import { ref, onMounted } from 'vue'
 import StartDrawer from '../drawers/StartDrawer.vue'
 import JfIcon from '../ui/JfIcon.vue'
 import { useJeeflowUi, useJfTranslate } from '../provider'
+import { formatAssigneeRows } from '../helpers'
 import { toast } from '../toast'
+import { useProcessTypeLabels } from '../use-process-type'
 import type { ListByTypeItem } from '../types'
+
+interface ListByTypeGroup {
+  type: string
+  title: string
+  items: ListByTypeItem[]
+}
 
 defineOptions({ name: 'JfApplyListPage' })
 
@@ -60,11 +70,12 @@ const emit = defineEmits<{
   goto: [key: string]
 }>()
 
-const { api } = useJeeflowUi()
+const { api, adapters } = useJeeflowUi()
 const tr = useJfTranslate()
+const { loadProcessTypeLabels, processTypeLabel } = useProcessTypeLabels()
 
 const loading = ref(false)
-const groups = ref<Record<string, ListByTypeItem[]>>({})
+const groups = ref<ListByTypeGroup[]>([])
 /** processDefineId → 在办徽标（进行中实例数 + 当前处理人文本） */
 const badges = ref<Record<string, { count: number; assignee: string }>>({})
 
@@ -80,10 +91,17 @@ const TYPE_TITLES: Record<string, string> = {
   all: 'jf.apply.type.all',
 }
 
-function typeTitle(type: string): string {
+function typeTitle(type: string, backendTitle = ''): string {
+  if (backendTitle) return backendTitle
   const key = TYPE_TITLES[type]
   if (key) return tr(key)
+  const dictLabel = processTypeLabel(type)
+  if (dictLabel && dictLabel !== type) return dictLabel
   return type || tr('jf.apply.type.uncategorized')
+}
+
+function groupTitle(group: ListByTypeGroup): string {
+  return typeTitle(group.type, group.title)
 }
 
 /** 卡片副标题：remark 是真业务说明才显示；回退分支塞的 `v3` 这类版本号不占位 */
@@ -97,30 +115,35 @@ async function load() {
   try {
     try {
       // 优先：按类型分组（需后端注册扩展仓储）
-      groups.value = await api.processDesign.listByType()
+      const grouped = await api.processDesign.listByType()
+      groups.value = Object.entries(grouped).map(([type, items]) => ({
+        type,
+        title: '',
+        items,
+      }))
     } catch {
-      groups.value = {}
+      groups.value = []
     }
     // 过滤停用定义（processDefineState===0，对齐 E2E S10：停用流程不可发起）
-    for (const type of Object.keys(groups.value)) {
-      groups.value[type] = groups.value[type].filter((it) => it.processDefineState !== 0)
+    for (const group of groups.value) {
+      group.items = group.items.filter((it) => it.processDefineState !== 0)
     }
+    groups.value = groups.value.filter((group) => group.items.length > 0)
     // 回退：无扩展仓储或 design 表无种子（纯引擎 demo 等）→ 流程定义平铺为"全部流程"一组
-    const empty = Object.keys(groups.value).every((t) => !groups.value[t].length)
+    const empty = groups.value.length === 0
     if (empty) {
       const page = await api.processDefine.page({ pageNum: 1, pageSize: 100 })
-      groups.value = {
-        all: page.rows.filter((d) => d.state !== 0).map((d) => ({
-          processDesignId: d.id,
-          processDefineId: d.id,
-          name: d.name,
-          displayName: d.displayName,
-          icon: 'doc',
-          remark: `v${d.version}`,
-          processDefineState: d.state,
-          jsonObject: null,
-        })),
-      }
+      const items = page.rows.filter((d) => d.state !== 0).map((d) => ({
+        processDesignId: d.id,
+        processDefineId: d.id,
+        name: d.name,
+        displayName: d.displayName,
+        icon: 'doc',
+        remark: `v${d.version}`,
+        processDefineState: d.state,
+        jsonObject: null,
+      }))
+      groups.value = items.length ? [{ type: 'all', title: '', items }] : []
     }
     loadBadges()
   } finally {
@@ -147,7 +170,12 @@ async function loadBadges() {
       let assignee = ''
       try {
         const rows = await api.processInstance.getAssigneeTextData(instIds[0])
-        assignee = (rows || []).map((r) => r.label || r.value).filter(Boolean).slice(0, 3).join(tr('jf.list.sep'))
+        const ids = [...new Set((rows || []).map((r) => r.value).filter(Boolean))] as string[]
+        const users = ids.length && adapters.getUsersByIds
+          ? await adapters.getUsersByIds(ids).catch(() => [])
+          : []
+        const names = Object.fromEntries(users.map((u) => [u.userId, u.realName]))
+        assignee = formatAssigneeRows((rows || []).slice(0, 3), names, tr('jf.list.sep'))
       } catch { /* 单实例取人失败不影响徽标计数 */ }
       result[defId] = { count: instIds.length, assignee }
     }))
@@ -174,7 +202,10 @@ function onStarted() {
   emit('goto', 'mine')
 }
 
-onMounted(load)
+onMounted(() => {
+  loadProcessTypeLabels()
+  load()
+})
 
 // C9：宿主可经 ref.refresh() 就地刷新，不再靠 :key 重挂载
 defineExpose({ refresh: load })

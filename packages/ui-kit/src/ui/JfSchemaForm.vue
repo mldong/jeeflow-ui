@@ -178,8 +178,16 @@ const columns = computed<SchemaColumn[]>(() => {
   return fallbackColumns.value
 })
 
+function hiddenInMode(col: SchemaColumn): boolean {
+  return props.view ? col.ext?.viewHide === 1 : col.ext?.editHide === 1
+}
+
 const visibleColumns = computed(() =>
-  columns.value.filter((c) => permOf(c) !== FieldPerm.HIDDEN),
+  columns.value.filter((c) =>
+    permOf(c) !== FieldPerm.HIDDEN
+    && !hiddenInMode(c)
+    && !(props.view && (getVal(c) == null || getVal(c) === '')),
+  ),
 )
 
 function spanStyle(col: SchemaColumn): Record<string, string> {

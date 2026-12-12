@@ -11,6 +11,36 @@ export type JfTranslate = (key: string, params?: JeeflowI18nParams) => string
 const builtinT: JfTranslate = (key, params) => resolveJeeflowMessage(key, params, undefined)
 
 /** 实例状态 → 展示标签 */
+/** 「节点:userId」处理人文本 → 姓名，并按节点合并同名项（同节点多人只出现一次节点名） */
+export function formatAssigneeRows(
+  rows: Array<{ value?: string; label?: string }>,
+  names: Record<string, string>,
+  sep: string,
+): string {
+  const grouped = new Map<string, string[]>()
+  for (const row of rows) {
+    const raw = row.label || row.value
+    if (!raw) continue
+    const name = row.value ? names[row.value] : ''
+    let text = raw
+    if (name) {
+      const at = raw.lastIndexOf(':')
+      if (at >= 0 && raw.slice(at + 1) === row.value) text = `${raw.slice(0, at + 1)}${name}`
+      else if (raw === row.value) text = name
+    }
+    const at = text.lastIndexOf(':')
+    const node = at >= 0 ? text.slice(0, at) : ''
+    const person = at >= 0 ? text.slice(at + 1) : text
+    const people = grouped.get(node) ?? []
+    if (!people.includes(person)) people.push(person)
+    grouped.set(node, people)
+  }
+  return [...grouped.entries()]
+    .map(([node, people]) => node ? `${node}:${people.join(sep)}` : people.join(sep))
+    .filter(Boolean)
+    .join(sep)
+}
+
 export function stateLabel(s: number | string | null | undefined, tr: JfTranslate = builtinT): string {
   const v = String(s)
   if (v === '10' || v === 'DOING') return tr('jf.state.instance.doing')

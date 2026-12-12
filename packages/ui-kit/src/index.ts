@@ -24,6 +24,8 @@ export type {
   JeeflowDeptRow,
   JeeflowPageUsersQuery,
   JeeflowUserPage,
+  JeeflowSchema,
+  JeeflowSchemaColumn,
 } from './adapters'
 export { resolveAdapters } from './adapters'
 export * from './provider'
@@ -31,6 +33,9 @@ export * from './form-registry'
 export * from './helpers'
 // 内部组件用的同款 toast；导出后宿主可与组件共用一条消息通道（不想用可忽略，见 toast.ts 头注）
 export { toast } from './toast'
+// 轻量确认框：替代 window.confirm，样式走 dist/style.css 的 .jf-confirm-*
+export { confirmDialog } from './confirm'
+export type { ConfirmDialogOptions } from './confirm'
 
 // UI 基件
 export { default as JfDrawer } from './ui/JfDrawer.vue'

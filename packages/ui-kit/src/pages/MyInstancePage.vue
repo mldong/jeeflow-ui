@@ -1,5 +1,5 @@
 <template>
-  <div class="jf-page" data-testid="jf-mine-root">
+  <div class="jf-page jf-page--list" data-testid="jf-mine-root">
     <div class="jf-page-head">
       <div v-if="showHeader" class="jf-page-head__titles">
         <span class="jf-page-head__icon"><JfIcon name="mine" :size="18" /></span>
@@ -31,10 +31,11 @@
       </div>
     </div>
 
-    <div v-if="loading" class="jf-skeleton-list">
-      <div v-for="n in 3" :key="n" class="jf-skeleton"></div>
-    </div>
-    <template v-else>
+    <div class="jf-list-body">
+      <div v-if="loading" class="jf-skeleton-list">
+        <div v-for="n in 3" :key="n" class="jf-skeleton"></div>
+      </div>
+      <template v-else>
       <div v-if="rows.length" class="jf-rows" data-testid="jf-mine-table">
         <JfApprovalRow
           v-for="i in rows" :key="i.id" :data-testid="`jf-mine-row-${i.id}`"
@@ -51,22 +52,23 @@
           </template>
         </JfApprovalRow>
       </div>
-      <div v-else class="jf-empty-box" data-testid="jf-mine-empty">
-        <span class="jf-empty-box__icon"><JfIcon name="mine" :size="22" /></span>
-        <span>{{ tr('jf.mine.empty') }}</span>
-      </div>
-
-      <div v-if="recordCount > 0" class="jf-pagination" data-testid="jf-mine-pagination">
-        <span class="jf-pager__info">{{ tr('jf.mine.page.summary', { page: pageNum, total: totalPage, n: recordCount }) }}</span>
-        <div class="jf-pager__nav">
-          <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-mine-page-prev" @click="go(pageNum - 1)">{{ tr('jf.mine.page.prev') }}</button>
-          <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-mine-page-next" @click="go(pageNum + 1)">{{ tr('jf.mine.page.next') }}</button>
-          <select v-model.number="pageSize" class="jf-input jf-page-size" data-testid="jf-mine-page-size" @change="go(1)">
-            <option v-for="n in PAGE_SIZES" :key="n" :value="n">{{ tr('jf.common.pageSize', { n }) }}</option>
-          </select>
+        <div v-else class="jf-empty-box" data-testid="jf-mine-empty">
+          <span class="jf-empty-box__icon"><JfIcon name="mine" :size="22" /></span>
+          <span>{{ tr('jf.mine.empty') }}</span>
         </div>
+      </template>
+    </div>
+
+    <div v-if="!loading && recordCount > 0" class="jf-pagination" data-testid="jf-mine-pagination">
+      <span class="jf-pager__info">{{ tr('jf.mine.page.summary', { page: pageNum, total: totalPage, n: recordCount }) }}</span>
+      <div class="jf-pager__nav">
+        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-mine-page-prev" @click="go(pageNum - 1)">{{ tr('jf.mine.page.prev') }}</button>
+        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-mine-page-next" @click="go(pageNum + 1)">{{ tr('jf.mine.page.next') }}</button>
+        <select v-model.number="pageSize" class="jf-input jf-page-size" data-testid="jf-mine-page-size" @change="go(1)">
+          <option v-for="n in PAGE_SIZES" :key="n" :value="n">{{ tr('jf.common.pageSize', { n }) }}</option>
+        </select>
       </div>
-    </template>
+    </div>
 
     <InstanceDetailDrawer v-model:visible="detailVisible" :instance-id="detailInstanceId" @changed="reload" />
   </div>
@@ -80,6 +82,7 @@ import InstanceDetailDrawer from '../drawers/InstanceDetailDrawer.vue'
 import { useJeeflowUi, useJfTranslate } from '../provider'
 import { fmtTime, stateLabel, stateBadgeType, rowTitle, rowSummary, rowInitiator, rowDept, relTime } from '../helpers'
 import { toast } from '../toast'
+import { confirmDialog } from '../confirm'
 import type { InstanceRow } from '../types'
 
 defineOptions({ name: 'JfMyInstancePage' })
@@ -146,7 +149,14 @@ function openDetail(id: string) {
 }
 
 async function withdraw(row: InstanceRow) {
-  if (!window.confirm(tr('jf.mine.confirm.withdraw'))) return
+  const confirmed = await confirmDialog({
+    title: tr('jf.mine.row.withdraw'),
+    message: tr('jf.mine.confirm.withdraw'),
+    okText: tr('jf.common.confirm'),
+    cancelText: tr('jf.common.cancel'),
+    danger: true,
+  })
+  if (!confirmed) return
   try {
     await api.processInstance.withdraw(row.id)
     toast.success(tr('jf.mine.toast.withdrawn'))

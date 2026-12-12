@@ -71,7 +71,7 @@
             v-else-if="bizSource === 'schema' || bizSource === 'data'"
             ref="bizFormRef"
             v-model="bizFormData"
-            :schema="parsedSchema"
+            :schema="effectiveSchema"
             :field-labels="bizLabels"
             :permissions="permMap"
             :readonly="!reSubmitable"
@@ -144,11 +144,13 @@ import { SchemaForm } from '../form-registry'
 import { useJeeflowUi, useJfTranslate } from '../provider'
 import {
   fmtTime, stateLabel, stripTimeSuffix, parseSchema, buildPermissionMap, firstTaskNode,
-  schemaFieldLabels, extractBizFormData, firstTaskFormKey, isBuiltinSchemaFormKey,
+  formatAssigneeRows, schemaFieldLabels, extractBizFormData, firstTaskFormKey, isBuiltinSchemaFormKey,
   resolveFormSource, pickExt, pickInstanceExt, pickReapplyTarget, stripNextOperatorKeys,
   type FormSource,
 } from '../helpers'
 import { toast } from '../toast'
+import { confirmDialog } from '../confirm'
+import { useRemoteSchema } from '../use-remote-schema'
 import { SubmitType } from '../types'
 import type { InstanceDetail, HighLightData, ApprovalRecordRow, AssigneeTextRow, NodeProgress, TaskRow, ReapplyTarget } from '../types'
 
@@ -167,6 +169,7 @@ const emit = defineEmits<{
 
 const { api, can, getForm, config } = useJeeflowUi()
 const tr = useJfTranslate()
+const { remoteSchema, loadRemoteSchema } = useRemoteSchema()
 
 const loading = ref(false)
 const acting = ref(false)
@@ -212,6 +215,7 @@ const reSubmitable = computed(() => myApplyTasks.value.length > 0)
 const returnedToOther = computed(() => applyTasks.value.length > 0 && !reSubmitable.value)
 const graph = computed(() => data.value?.jsonObject || null)
 const parsedSchema = computed(() => parseSchema(graph.value))
+const effectiveSchema = computed(() => parsedSchema.value || remoteSchema.value)
 /**
  * 实例变量：ext 优先（引擎按 issues/124 §7 给 detail 补上后即以此为准），variables 只是过渡兜底——
  * 现网八栈 detail 都还没有 ext，而 formData 只切 f_*，标题 autoGenTitle 与发起人 u_realName 只在
@@ -239,7 +243,7 @@ const bizSource = computed<FormSource>(() =>
   resolveFormSource({
     formKey: applyFormKey.value,
     registered: registeredForm.value,
-    schema: parsedSchema.value,
+    schema: effectiveSchema.value,
     dataCount: Object.keys(bizFormData.value).length,
   }))
 /** 命中注册组件但实例压根没有 f_* 数据（且不是重填态）：铺一串 "-" 仍会被读成"没回显"，改给一行说明 */
@@ -250,7 +254,7 @@ const bizHint = computed(() => {
   return tr('jf.instance.bizHint.noForm')
 })
 const permMap = computed(() =>
-  buildPermissionMap(graph.value, firstTaskNode(graph.value), parsedSchema.value?.columns))
+  buildPermissionMap(graph.value, firstTaskNode(graph.value), effectiveSchema.value?.columns))
 const bizLabels = computed(() => schemaFieldLabels(graph.value))
 
 /** 某条申请待办的重提返回目标（直返才有；普通重提回落申请节点出边 ⇒ null） */
@@ -267,15 +271,7 @@ const memberNames = computed<Record<string, string>>(() => {
   return out
 })
 const assigneeText = computed(() =>
-  assigneeRows.value.map((r) => {
-    const raw = r.label || r.value
-    const name = memberNames.value[r.value]
-    if (!name) return raw
-    // 引擎 label 形如「节点:userId」，只替换尾段 id；纯节点名则补一位处理人
-    const at = raw.lastIndexOf(':')
-    if (at >= 0 && raw.slice(at + 1) === r.value) return `${raw.slice(0, at + 1)}${name}`
-    return raw === name ? name : `${raw}:${name}`
-  }).filter(Boolean).join(tr('jf.list.sep')))
+  formatAssigneeRows(assigneeRows.value, memberNames.value, tr('jf.list.sep')))
 
 const progressNodes = computed(() => {
   const np = highLight.value?.nodeProgress
@@ -322,6 +318,7 @@ async function reload() {
   records.value = rec
   highLight.value = hl
   bizFormData.value = extractBizFormData(d)
+  if (!parsedSchema.value) await loadRemoteSchema(d.name || graph.value?.name)
   try {
     assigneeRows.value = await api.processInstance.getAssigneeTextData(props.instanceId)
   } catch {
@@ -331,7 +328,14 @@ async function reload() {
 
 async function withdraw() {
   if (!props.instanceId) return
-  if (!window.confirm(tr('jf.instance.confirm.withdraw'))) return
+  const confirmed = await confirmDialog({
+    title: tr('jf.instance.btn.withdraw'),
+    message: tr('jf.instance.confirm.withdraw'),
+    okText: tr('jf.common.confirm'),
+    cancelText: tr('jf.common.cancel'),
+    danger: true,
+  })
+  if (!confirmed) return
   acting.value = true
   try {
     await api.processInstance.withdraw(props.instanceId)

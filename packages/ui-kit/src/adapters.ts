@@ -85,6 +85,20 @@ export interface JeeflowUserPage {
   totalPage?: number
 }
 
+/** 宿主数据模型元数据（流程未内嵌 __schema__ 时，按流程名回查字段标签/组件/字典） */
+export interface JeeflowSchemaColumn {
+  fieldName: string
+  remark?: string
+  component?: string
+  ext?: Record<string, any>
+  [key: string]: unknown
+}
+
+export interface JeeflowSchema {
+  layout?: string
+  columns: JeeflowSchemaColumn[]
+}
+
 export interface JeeflowHostAdapters {
   /** 无任务候选池时的选人（抄送/转办/委托/指定下一处理人/设计器指派） */
   listUsers?: (keyword: string, ctx: JeeflowListUsersContext) => Promise<JeeflowUserRow[]>
@@ -98,6 +112,8 @@ export interface JeeflowHostAdapters {
   listRoles?: (keyword: string) => Promise<JeeflowRoleRow[]>
   /** SchemaForm ApiDict / 设计器字典；不传则 ApiDict 退化为空下拉 */
   getDict?: (code: string) => Promise<JeeflowDictItem[]>
+  /** 按流程/表名取字段元数据；流程 JSON 没有 __schema__ 时用它补标签、组件与字典 */
+  getSchema?: (tableName: string) => Promise<JeeflowSchema | null>
   /** 附件上传，返回可持久化 url/path；不传则只存文件名 */
   upload?: (file: File) => Promise<string>
 }

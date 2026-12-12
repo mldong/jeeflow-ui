@@ -46,6 +46,7 @@ import JfFlowViewer from '../ui/JfFlowViewer.vue'
 import JfInitiateExtras from '../ui/JfInitiateExtras.vue'
 import { SchemaForm } from '../form-registry'
 import { useJeeflowUi, useJfTranslate } from '../provider'
+import { useRemoteSchema } from '../use-remote-schema'
 import {
   firstTaskFormKey, firstTaskNode, parseSchema, buildPermissionMap,
   isBuiltinSchemaFormKey, schemaFieldLabels,
@@ -68,6 +69,7 @@ const emit = defineEmits<{
 
 const { api, getForm, can } = useJeeflowUi()
 const tr = useJfTranslate()
+const { remoteSchema, loadRemoteSchema } = useRemoteSchema()
 
 const loading = ref(false)
 const starting = ref(false)
@@ -91,7 +93,8 @@ const drawerTitle = computed(() =>
     : (props.title ?? tr('jf.start.drawerTitle')))
 
 const parsedSchema = computed(() => parseSchema(graph.value))
-const permMap = computed(() => buildPermissionMap(graph.value, firstTaskNode(graph.value), parsedSchema.value?.columns))
+const effectiveSchema = computed(() => parsedSchema.value || remoteSchema.value)
+const permMap = computed(() => buildPermissionMap(graph.value, firstTaskNode(graph.value), effectiveSchema.value?.columns))
 
 const formComponent = computed<Component | null>(() => {
   if (formKey.value && !isBuiltinSchemaFormKey(formKey.value)) {
@@ -104,7 +107,7 @@ const formComponent = computed<Component | null>(() => {
 const formExtraAttrs = computed(() => {
   if (formComponent.value !== SchemaForm) return {}
   return {
-    schema: parsedSchema.value,
+    schema: effectiveSchema.value,
     fieldLabels: schemaFieldLabels(graph.value),
     permissions: permMap.value,
     readonly: false,
@@ -133,6 +136,9 @@ watch(() => props.visible, async (v) => {
     }
     graph.value = g || null
     formKey.value = firstTaskFormKey(g)
+    if (!parsedSchema.value) {
+      await loadRemoteSchema(props.define.name || graph.value?.name)
+    }
   } finally {
     loading.value = false
   }

@@ -1,4 +1,4 @@
-<div class="jf-page" data-testid="jf-todo-root">
+<div class="jf-page jf-page--list" data-testid="jf-todo-root">
   <div class="jf-page-head">
     <div class="jf-page-head__titles"><span class="jf-page-head__icon"><!-- 未知 name 降级为文本（兼容旧 emoji/字符图标） --><svg data-v-15d88cb8="" class="jf-icon" style="width: 18px; height: 18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-v-15d88cb8="" d="M8 2h8v4H8z"></path><path data-v-15d88cb8="" d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path data-v-15d88cb8="" d="M9 12h6"></path><path data-v-15d88cb8="" d="M9 16h6"></path></svg></span>
       <h2 class="jf-page-head__title">我的待办</h2><span class="jf-page-head__count">2</span>
@@ -17,28 +17,30 @@
       </button>
     </div>
   </div>
-  <div class="jf-rows" data-testid="jf-todo-table">
-    <div data-v-3fc10c3b="" class="jf-arow jf-arow--clickable" data-testid="jf-todo-row-t1"><span data-v-70d4aa6d="" data-v-3fc10c3b="" class="jf-avatar jf-arow__avatar" style="width: 40px; height: 40px; font-size: 15px; background: var(--jf-avatar-2-bg); color: var(--jf-avatar-2-fg);" title="张三">张</span>
-      <div data-v-3fc10c3b="" class="jf-arow__main">
-        <div data-v-3fc10c3b="" class="jf-arow__head">
-          <!--v-if--><span data-v-3fc10c3b="" class="jf-arow__title">张三的请假申请</span><span data-v-832ac01f="" data-v-3fc10c3b="" class="jf-badge jf-badge--info"><i data-v-832ac01f="" class="jf-badge__dot" aria-hidden="true"></i>部门审批</span>
-        </div>
-        <div data-v-3fc10c3b="" class="jf-arow__summary">家中有事，需请假三天</div>
-        <div data-v-3fc10c3b="" class="jf-arow__meta">
-          <!--v-if--><span data-v-3fc10c3b="" class="jf-arow__meta-item">张三</span><span data-v-3fc10c3b="" class="jf-arow__sep">·</span><span data-v-3fc10c3b="" class="jf-arow__meta-item">研发部</span><span data-v-3fc10c3b="" class="jf-arow__time" title="2026-12-09 09:10:00">1 天前</span><span data-v-3fc10c3b="" class="jf-arow__spacer"></span>
-          <div data-v-3fc10c3b="" class="jf-arow__actions"><button class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-todo-row-execute-t1">办理</button><button class="jf-link-btn" data-testid="jf-todo-row-surrogate-t1">委托</button><button class="jf-link-btn" data-testid="jf-todo-row-transfer-t1">转办</button><button class="jf-link-btn" data-testid="jf-todo-row-aidant-t1">协办</button><button class="jf-link-btn" data-testid="jf-todo-row-detail-t1">详情</button></div>
+  <div class="jf-list-body">
+    <div class="jf-rows" data-testid="jf-todo-table">
+      <div data-v-3fc10c3b="" class="jf-arow jf-arow--clickable" data-testid="jf-todo-row-t1"><span data-v-70d4aa6d="" data-v-3fc10c3b="" class="jf-avatar jf-arow__avatar" style="width: 40px; height: 40px; font-size: 15px; background: var(--jf-avatar-2-bg); color: var(--jf-avatar-2-fg);" title="张三">张</span>
+        <div data-v-3fc10c3b="" class="jf-arow__main">
+          <div data-v-3fc10c3b="" class="jf-arow__head">
+            <!--v-if--><span data-v-3fc10c3b="" class="jf-arow__title">张三的请假申请</span><span data-v-832ac01f="" data-v-3fc10c3b="" class="jf-badge jf-badge--info"><i data-v-832ac01f="" class="jf-badge__dot" aria-hidden="true"></i>部门审批</span>
+          </div>
+          <div data-v-3fc10c3b="" class="jf-arow__summary">家中有事，需请假三天</div>
+          <div data-v-3fc10c3b="" class="jf-arow__meta">
+            <!--v-if--><span data-v-3fc10c3b="" class="jf-arow__meta-item">张三</span><span data-v-3fc10c3b="" class="jf-arow__sep">·</span><span data-v-3fc10c3b="" class="jf-arow__meta-item">研发部</span><span data-v-3fc10c3b="" class="jf-arow__time" title="2026-12-09 09:10:00">1 天前</span><span data-v-3fc10c3b="" class="jf-arow__spacer"></span>
+            <div data-v-3fc10c3b="" class="jf-arow__actions"><button class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-todo-row-execute-t1">办理</button><button class="jf-link-btn" data-testid="jf-todo-row-surrogate-t1">委托</button><button class="jf-link-btn" data-testid="jf-todo-row-transfer-t1">转办</button><button class="jf-link-btn" data-testid="jf-todo-row-aidant-t1">协办</button><button class="jf-link-btn" data-testid="jf-todo-row-detail-t1">详情</button></div>
+          </div>
         </div>
       </div>
-    </div>
-    <div data-v-3fc10c3b="" class="jf-arow jf-arow--clickable" data-testid="jf-todo-row-t2"><span data-v-70d4aa6d="" data-v-3fc10c3b="" class="jf-avatar jf-arow__avatar" style="width: 40px; height: 40px; font-size: 15px; background: var(--jf-avatar-1-bg); color: var(--jf-avatar-1-fg);" title="u3">U</span>
-      <div data-v-3fc10c3b="" class="jf-arow__main">
-        <div data-v-3fc10c3b="" class="jf-arow__head">
-          <!--v-if--><span data-v-3fc10c3b="" class="jf-arow__title">人事备案</span><span data-v-832ac01f="" data-v-3fc10c3b="" class="jf-badge jf-badge--info"><i data-v-832ac01f="" class="jf-badge__dot" aria-hidden="true"></i>人事备案</span>
-        </div>
-        <!--v-if-->
-        <div data-v-3fc10c3b="" class="jf-arow__meta">
-          <!--v-if--><span data-v-3fc10c3b="" class="jf-arow__meta-item">u3</span><span data-v-3fc10c3b="" class="jf-arow__time" title="2026-12-10 13:40:00">10 小时前</span><span data-v-3fc10c3b="" class="jf-arow__spacer"></span>
-          <div data-v-3fc10c3b="" class="jf-arow__actions"><button class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-todo-row-execute-t2">办理</button><button class="jf-link-btn" data-testid="jf-todo-row-surrogate-t2">委托</button><button class="jf-link-btn" data-testid="jf-todo-row-transfer-t2">转办</button><button class="jf-link-btn" data-testid="jf-todo-row-aidant-t2">协办</button><button class="jf-link-btn" data-testid="jf-todo-row-detail-t2">详情</button></div>
+      <div data-v-3fc10c3b="" class="jf-arow jf-arow--clickable" data-testid="jf-todo-row-t2"><span data-v-70d4aa6d="" data-v-3fc10c3b="" class="jf-avatar jf-arow__avatar" style="width: 40px; height: 40px; font-size: 15px; background: var(--jf-avatar-1-bg); color: var(--jf-avatar-1-fg);" title="u3">U</span>
+        <div data-v-3fc10c3b="" class="jf-arow__main">
+          <div data-v-3fc10c3b="" class="jf-arow__head">
+            <!--v-if--><span data-v-3fc10c3b="" class="jf-arow__title">人事备案</span><span data-v-832ac01f="" data-v-3fc10c3b="" class="jf-badge jf-badge--info"><i data-v-832ac01f="" class="jf-badge__dot" aria-hidden="true"></i>人事备案</span>
+          </div>
+          <!--v-if-->
+          <div data-v-3fc10c3b="" class="jf-arow__meta">
+            <!--v-if--><span data-v-3fc10c3b="" class="jf-arow__meta-item">u3</span><span data-v-3fc10c3b="" class="jf-arow__time" title="2026-12-10 13:40:00">10 小时前</span><span data-v-3fc10c3b="" class="jf-arow__spacer"></span>
+            <div data-v-3fc10c3b="" class="jf-arow__actions"><button class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-todo-row-execute-t2">办理</button><button class="jf-link-btn" data-testid="jf-todo-row-surrogate-t2">委托</button><button class="jf-link-btn" data-testid="jf-todo-row-transfer-t2">转办</button><button class="jf-link-btn" data-testid="jf-todo-row-aidant-t2">协办</button><button class="jf-link-btn" data-testid="jf-todo-row-detail-t2">详情</button></div>
+          </div>
         </div>
       </div>
     </div>

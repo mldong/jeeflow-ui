@@ -1,4 +1,4 @@
-<div class="jf-page" data-testid="jf-surrogate-root">
+<div class="jf-page jf-page--list" data-testid="jf-surrogate-root">
   <h2 class="jf-page-title">
     <!-- 未知 name 降级为文本（兼容旧 emoji/字符图标） --><svg data-v-15d88cb8="" class="jf-icon" style="width: 18px; height: 18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path data-v-15d88cb8="" d="M17 2l4 4-4 4"></path>
@@ -7,28 +7,30 @@
       <path data-v-15d88cb8="" d="M21 13v1a4 4 0 0 1-4 4H3"></path>
     </svg> 我的委托 <button class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-surrogate-btn-new">＋ 新增委托</button>
   </h2>
-  <table class="jf-table" data-testid="jf-surrogate-table">
-    <thead>
-      <tr>
-        <th>流程</th>
-        <th>被委托人</th>
-        <th>生效时间</th>
-        <th>状态</th>
-        <th>操作</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr data-testid="jf-surrogate-row-s1">
-        <td>请假申请</td>
-        <td><strong>u2</strong></td>
-        <td class="jf-muted">12/08 08:00 ~ 12/31 18:00</td>
-        <td><span data-v-832ac01f="" class="jf-badge jf-badge--done"><i data-v-832ac01f="" class="jf-badge__dot" aria-hidden="true"></i>启用</span></td>
-        <td>
-          <div class="jf-btn-row"><button class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-surrogate-row-toggle-s1">停用</button><button class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-surrogate-row-edit-s1">编辑</button><button class="jf-btn jf-btn--danger jf-btn--sm" data-testid="jf-surrogate-row-remove-s1">删除</button></div>
-        </td>
-      </tr>
-    </tbody>
-  </table>
+  <div class="jf-list-body">
+    <table class="jf-table" data-testid="jf-surrogate-table">
+      <thead>
+        <tr>
+          <th>流程</th>
+          <th>被委托人</th>
+          <th>生效时间</th>
+          <th>状态</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-testid="jf-surrogate-row-s1">
+          <td>请假申请</td>
+          <td><strong>李四</strong></td>
+          <td class="jf-muted">12/08 08:00 ~ 12/31 18:00</td>
+          <td><span data-v-832ac01f="" class="jf-badge jf-badge--done"><i data-v-832ac01f="" class="jf-badge__dot" aria-hidden="true"></i>启用</span></td>
+          <td>
+            <div class="jf-btn-row"><button class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-surrogate-row-toggle-s1">停用</button><button class="jf-btn jf-btn--ghost jf-btn--sm" data-testid="jf-surrogate-row-edit-s1">编辑</button><button class="jf-btn jf-btn--danger jf-btn--sm" data-testid="jf-surrogate-row-remove-s1">删除</button></div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
   <!--v-if-->
   <!-- 新增/编辑委托 -->
   <teleport-stub data-v-ed61a983="" to="body">

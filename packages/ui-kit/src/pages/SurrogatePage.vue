@@ -1,18 +1,19 @@
 <template>
-  <div class="jf-page" data-testid="jf-surrogate-root">
+  <div class="jf-page jf-page--list" data-testid="jf-surrogate-root">
     <h2 class="jf-page-title" :class="{ 'jf-page-title--bare': !showHeader }">
       <JfIcon v-if="showHeader" name="surrogate" :size="18" /> {{ showHeader ? tr('jf.surrogate.title') : '' }}
       <button v-if="can(['wf:processSurrogate:save'])" class="jf-btn jf-btn--primary jf-btn--sm" data-testid="jf-surrogate-btn-new" @click="openForm()">{{ tr('jf.surrogate.btn.new') }}</button>
     </h2>
-    <div v-if="loading" class="jf-loading">{{ tr('jf.surrogate.loading') }}</div>
-    <div v-else-if="errorMsg" class="jf-empty" data-testid="jf-surrogate-error">{{ errorMsg }}</div>
-    <template v-else>
+    <div class="jf-list-body">
+      <div v-if="loading" class="jf-loading">{{ tr('jf.surrogate.loading') }}</div>
+      <div v-else-if="errorMsg" class="jf-empty" data-testid="jf-surrogate-error">{{ errorMsg }}</div>
+      <template v-else>
       <table v-if="rows.length" class="jf-table" data-testid="jf-surrogate-table">
         <thead><tr><th>{{ tr('jf.surrogate.col.process') }}</th><th>{{ tr('jf.surrogate.col.target') }}</th><th>{{ tr('jf.surrogate.col.start') }}</th><th>{{ tr('jf.surrogate.col.state') }}</th><th>{{ tr('jf.surrogate.col.actions') }}</th></tr></thead>
         <tbody>
           <tr v-for="s in rows" :key="s.id" :data-testid="`jf-surrogate-row-${s.id}`">
-            <td>{{ s.processName || tr('jf.surrogate.allProcesses') }}</td>
-            <td><strong>{{ s.surrogate }}</strong></td>
+            <td>{{ processLabel(s.processName) }}</td>
+            <td><strong>{{ surrogateLabel(s.surrogate) }}</strong></td>
             <td class="jf-muted">{{ fmtTime(s.startTime, true) }} ~ {{ fmtTime(s.endTime, true) }}</td>
             <td><JfBadge :type="s.enabled === 1 ? 'done' : 'info'">{{ s.enabled === 1 ? tr('jf.surrogate.opt.enabled') : tr('jf.surrogate.opt.disabled') }}</JfBadge></td>
             <td>
@@ -27,18 +28,23 @@
       </table>
       <div v-else class="jf-empty" data-testid="jf-surrogate-empty">{{ tr('jf.surrogate.empty') }}</div>
 
-      <div v-if="recordCount > pageSize" class="jf-pagination" data-testid="jf-surrogate-pagination">
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-surrogate-page-prev" @click="go(pageNum - 1)">{{ tr('jf.surrogate.page.prev') }}</button>
-        <span class="jf-muted">{{ tr('jf.surrogate.page.summary', { page: pageNum, total: totalPage, n: recordCount }) }}</span>
-        <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-surrogate-page-next" @click="go(pageNum + 1)">{{ tr('jf.surrogate.page.next') }}</button>
-      </div>
-    </template>
+      </template>
+    </div>
+
+    <div v-if="!loading && !errorMsg && recordCount > pageSize" class="jf-pagination" data-testid="jf-surrogate-pagination">
+      <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum <= 1" data-testid="jf-surrogate-page-prev" @click="go(pageNum - 1)">{{ tr('jf.surrogate.page.prev') }}</button>
+      <span class="jf-muted">{{ tr('jf.surrogate.page.summary', { page: pageNum, total: totalPage, n: recordCount }) }}</span>
+      <button class="jf-btn jf-btn--ghost jf-btn--sm" :disabled="pageNum >= totalPage" data-testid="jf-surrogate-page-next" @click="go(pageNum + 1)">{{ tr('jf.surrogate.page.next') }}</button>
+    </div>
 
     <!-- 新增/编辑委托 -->
     <JfDrawer v-model:visible="formVisible" :title="formId ? tr('jf.surrogate.form.title.edit') : tr('jf.surrogate.form.title.add')" width="520px">
       <div class="jf-form-item">
         <label class="jf-form-label">{{ tr('jf.surrogate.form.processName') }}</label>
-        <input v-model="form.processName" class="jf-input" placeholder="leave" />
+        <select v-model="form.processName" class="jf-input">
+          <option value="">{{ tr('jf.surrogate.allProcesses') }}</option>
+          <option v-for="p in processOptions" :key="p.value" :value="p.value">{{ p.label }}</option>
+        </select>
       </div>
       <div class="jf-form-item">
         <label class="jf-form-label">{{ tr('jf.surrogate.form.target') }}</label>
@@ -78,6 +84,7 @@ import JfIcon from '../ui/JfIcon.vue'
 import { useJeeflowUi, useJfTranslate } from '../provider'
 import { fmtTime } from '../helpers'
 import { toast } from '../toast'
+import { confirmDialog } from '../confirm'
 import type { SurrogateRow } from '../types'
 
 defineOptions({ name: 'JfSurrogatePage' })
@@ -85,7 +92,7 @@ defineOptions({ name: 'JfSurrogatePage' })
 /** showHeader=false：宿主已有页头时隐藏组件自带的标题行，新建按钮保留 */
 withDefaults(defineProps<{ showHeader?: boolean }>(), { showHeader: true })
 
-const { api, can } = useJeeflowUi()
+const { api, can, adapters } = useJeeflowUi()
 const tr = useJfTranslate()
 
 const loading = ref(false)
@@ -100,6 +107,41 @@ const formVisible = ref(false)
 const formId = ref<string | null>(null)
 const form = ref<Record<string, any>>({})
 const saving = ref(false)
+const processLabels = ref<Record<string, string>>({})
+const userNames = ref<Record<string, string>>({})
+const processOptions = computed(() =>
+  Object.entries(processLabels.value).map(([value, label]) => ({ value, label })),
+)
+
+function processLabel(name: string | null | undefined): string {
+  if (!name) return tr('jf.surrogate.allProcesses')
+  return processLabels.value[name] || name
+}
+
+function surrogateLabel(id: string | null | undefined): string {
+  if (!id) return '-'
+  return userNames.value[id] || id
+}
+
+async function loadLookups() {
+  const names = [...new Set(rows.value.map((r) => r.processName).filter(Boolean))] as string[]
+  const userIds = [...new Set(rows.value.map((r) => r.surrogate).filter(Boolean))] as string[]
+  const [defs, users] = await Promise.all([
+    api.processDefine.page({ pageNum: 1, pageSize: 200 }).catch(() => null),
+    userIds.length && adapters.getUsersByIds
+      ? adapters.getUsersByIds(userIds).catch(() => [])
+      : Promise.resolve([]),
+  ])
+  if (defs) {
+    const labels: Record<string, string> = {}
+    for (const d of defs.rows) labels[d.name] = d.displayName || d.name
+    for (const name of names) if (!labels[name]) labels[name] = name
+    processLabels.value = labels
+  }
+  if (users?.length) {
+    userNames.value = Object.fromEntries(users.map((u) => [u.userId, u.realName]))
+  }
+}
 
 // 单选语义：JfUserPicker 是数组模型，取首元素写入 form.surrogate
 const surrogatePicked = computed<string[]>({
@@ -115,6 +157,7 @@ async function reload() {
     rows.value = r.rows
     recordCount.value = r.recordCount
     totalPage.value = r.totalPage
+    await loadLookups()
   } catch (e) {
     // 后端未注册扩展仓储时 processSurrogate/* 不可用
     errorMsg.value = tr('jf.surrogate.error.unavailable', { msg: (e as Error).message })
@@ -183,7 +226,14 @@ async function toggleEnabled(s: SurrogateRow) {
 }
 
 async function remove(s: SurrogateRow) {
-  if (!window.confirm(tr('jf.surrogate.confirm.remove'))) return
+  const confirmed = await confirmDialog({
+    title: tr('jf.surrogate.row.remove'),
+    message: tr('jf.surrogate.confirm.remove'),
+    okText: tr('jf.common.confirm'),
+    cancelText: tr('jf.common.cancel'),
+    danger: true,
+  })
+  if (!confirmed) return
   try {
     await api.processSurrogate.remove(s.id)
     toast.success(tr('jf.surrogate.toast.removed'))
