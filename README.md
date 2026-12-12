@@ -154,9 +154,10 @@ const jeeflowUi = createJeeflowUi({
 - **替换语义**：`dndPanel`、`processForm`、`edgeForm` 传入即替换内置默认值，不是合并。只追加少量字段时，请把内置字段一起带上（参考 `mldong-vben5-wf` 的 `flow-designer.vue`、`process-drawer-schema.ts`、`prop-config/task-drawer.vue`）。
 - `onInit(api)` 拿到设计器 API（`getLfInstance()/getDesignerApi()` 同一对象），宿主抽屉据此读写节点/边；`onRender()` 可做回填。
 - 设计器文案可用 `props.locale/messages` 覆盖；字段 `label` 若写 `fd.*` 键会跟随设计器语种。
-- **页面级扩展事件**：`JfProcessDesignPage` 默认把任务节点点击与画布右键抛给宿主（宿主未在 `designer.props` 里覆盖 `dndPanel / blankContextmenu` 时生效），宿主可直接挂自家属性抽屉，不必改包：
+- **页面级扩展事件**：默认沿用设计器内置属性面板，单独接入即可用；宿主要自绘属性抽屉时显式传 `:host-designer-panels="true"`，节点点击与画布右键会改走 `designer-task-click` / `designer-blank-contextmenu`：
   ```vue
   <JfProcessDesignPage
+    host-designer-panels
     @designer-task-click="({ event, lf }) => taskDrawer.open(event.data, lf)"
     @designer-blank-contextmenu="({ event, lf }) => { event.e?.preventDefault?.(); processDrawer.open(lf) }"
     @designer-init="api => (designerApi = api)"

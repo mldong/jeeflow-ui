@@ -1,9 +1,9 @@
 {
-  "sourceCommit": "a244ed55bf7eda941616cbb183c404d883150710",
-  "sealedBy": "zz-record 2026-12-12 icon-picker slot + designer drawer stacking",
+  "sourceCommit": "adb9ad5daf1e0af1c1acf4b02fd55b5838be85c9",
+  "sealedBy": "zz-record 2026-12-12 hostDesignerPanels default built-ins",
   "harness": "src/__tests__/fixtures/render-fixtures.ts",
   "vueCount": 24,
-  "vueTree": "e7bf3a2a6def0f455bc02a0dc0f18f9c0407c10f515ea598b3acde513821079b",
+  "vueTree": "5b6ca4bb98594b2922d37620d0fd3b6e05d5ba0e4f895352ed94c394836529d6",
   "files": {
     "pages__ApplyListPage": {
       "source": "src/pages/ApplyListPage.vue",

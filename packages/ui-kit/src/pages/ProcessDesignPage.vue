@@ -193,8 +193,15 @@ import type { DesignRow } from '../types'
 
 defineOptions({ name: 'JfProcessDesignPage' })
 
-/** showHeader=false：宿主已有页头时隐藏组件自带的标题行，搜索/新建按钮保留 */
-withDefaults(defineProps<{ showHeader?: boolean }>(), { showHeader: true })
+/**
+ * showHeader=false：宿主已有页头时隐藏组件自带的标题行，搜索/新建按钮保留。
+ * hostDesignerPanels=true：宿主接管节点/流程属性面板（监听 designer-task-click /
+ * designer-blank-contextmenu）；默认 false，沿用设计器内置属性面板，保证单独接入即可用。
+ */
+const props = withDefaults(
+  defineProps<{ showHeader?: boolean; hostDesignerPanels?: boolean }>(),
+  { showHeader: true, hostDesignerPanels: false },
+)
 
 const emit = defineEmits<{
   'designer-task-click': [payload: { event: any; lf: any }]
@@ -264,8 +271,9 @@ function handleBlankContextmenu(event: any) {
 const defaultDndPanel = [{ type: 'snaker:task', nodeClick: handleTaskNodeClick }]
 const designerProps = computed(() => ({
   mode: 'dingtalk' as const,
-  dndPanel: defaultDndPanel,
-  blankContextmenu: handleBlankContextmenu,
+  ...(props.hostDesignerPanels
+    ? { dndPanel: defaultDndPanel, blankContextmenu: handleBlankContextmenu }
+    : {}),
   ...(config.designer?.props || {}),
 }))
 

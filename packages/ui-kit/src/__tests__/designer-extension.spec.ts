@@ -39,7 +39,7 @@ describe('流程设计器二开扩展', () => {
     }
     const onInit = vi.fn()
     const Host = defineComponent({
-      setup: () => () => h(DesignPage),
+      setup: () => () => h(DesignPage, { hostDesignerPanels: true }),
     })
     const w = mount(JeeflowUiProvider, {
       props: {
@@ -68,6 +68,30 @@ describe('流程设计器二开扩展', () => {
     expect(designer.props('processForm')).toEqual(processForm)
     expect(designer.props('dagreOptions')).toEqual({ rankdir: 'LR' })
     expect(onInit).toHaveBeenCalled()
+    w.unmount()
+  })
+
+  it('未声明 hostDesignerPanels 时沿用设计器内置属性面板', async () => {
+    const Host = defineComponent({
+      setup: () => () => h(DesignPage),
+    })
+    const w = mount(JeeflowUiProvider, {
+      props: {
+        config: makeConfig({ fetchImpl: stubFetch }),
+      },
+      slots: { default: () => h(Host) },
+      attachTo: document.body,
+    })
+    await flush()
+
+    const designBtn = document.querySelector('[data-testid="jf-design-row-design-d1"]') as HTMLElement
+    designBtn.click()
+    await flush(30)
+
+    const designer = w.findComponent(FlowDesigner as never)
+    expect(designer.exists(), '设计态没有挂上 FlowDesigner').toBe(true)
+    expect(designer.props('dndPanel')).toBeUndefined()
+    expect(designer.props('blankContextmenu')).toBeUndefined()
     w.unmount()
   })
 })
