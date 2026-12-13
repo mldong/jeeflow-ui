@@ -9,7 +9,6 @@ registerJeeflowBuiltinMessages('zh-CN', {
   // pages/ApplyListPage.vue
   'jf.apply.title': '发起申请',
   'jf.apply.loading': '加载中...',
-  'jf.apply.badge.doing': '{n} 条在办',
   'jf.apply.groupEmpty': '该类型暂无流程',
   'jf.apply.empty': '暂无可用流程',
   'jf.apply.type.approval': '审批类',

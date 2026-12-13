@@ -1,14 +1,14 @@
 {
-  "sourceCommit": "adb9ad5daf1e0af1c1acf4b02fd55b5838be85c9",
-  "sealedBy": "zz-regen 2026-12-12 approve drawer fill wrapper + re-indent",
+  "sourceCommit": "90907db01915328c6d602a91067183bfa33e355a",
+  "sealedBy": "zz-regen 2026-12-13 移除发起页在办徽标",
   "harness": "src/__tests__/fixtures/render-fixtures.ts",
   "vueCount": 24,
-  "vueTree": "5885b1970939609d49e0fdf808246c52bc8c36e22cf8ada2fb9590ca118f6f5f",
+  "vueTree": "460e7b3e39849349f2368d982d05e1bbe6fde473d739336d76f37de94e23fa45",
   "files": {
     "pages__ApplyListPage": {
       "source": "src/pages/ApplyListPage.vue",
-      "sha256": "e9b124708a504c2c0b1472729550a556f5a4d9ad11c1fe32594e4d6c7fe0face",
-      "bytes": 3059
+      "sha256": "22538deea368a02584978d1f36e109001be235aeeb045dc116fb679d251029da",
+      "bytes": 2649
     },
     "pages__CcListPage": {
       "source": "src/pages/CcListPage.vue",

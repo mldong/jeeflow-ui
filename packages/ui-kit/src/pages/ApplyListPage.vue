@@ -23,10 +23,6 @@
             <span class="jf-acard__body">
               <span class="jf-acard__name">{{ it.displayName || it.name }}</span>
               <span v-if="cardDesc(it)" class="jf-acard__desc">{{ cardDesc(it) }}</span>
-              <!-- 在办徽标：我发起的进行中实例数 + 当前处理人（getAssigneeTextData） -->
-              <span v-if="badges[it.processDefineId ?? '']" class="jf-acard__badge">
-                {{ tr('jf.apply.badge.doing', { n: badges[it.processDefineId ?? ''].count }) }}<template v-if="badges[it.processDefineId ?? ''].assignee"> · {{ badges[it.processDefineId ?? ''].assignee }}</template>
-              </span>
             </span>
           </button>
         </div>
@@ -49,7 +45,6 @@ import { ref, onMounted } from 'vue'
 import StartDrawer from '../drawers/StartDrawer.vue'
 import JfIcon from '../ui/JfIcon.vue'
 import { useJeeflowUi, useJfTranslate } from '../provider'
-import { formatAssigneeRows } from '../helpers'
 import { toast } from '../toast'
 import { useProcessTypeLabels } from '../use-process-type'
 import type { ListByTypeItem } from '../types'
@@ -70,14 +65,12 @@ const emit = defineEmits<{
   goto: [key: string]
 }>()
 
-const { api, adapters } = useJeeflowUi()
+const { api } = useJeeflowUi()
 const tr = useJfTranslate()
 const { loadProcessTypeLabels, processTypeLabel } = useProcessTypeLabels()
 
 const loading = ref(false)
 const groups = ref<ListByTypeGroup[]>([])
-/** processDefineId → 在办徽标（进行中实例数 + 当前处理人文本） */
-const badges = ref<Record<string, { count: number; assignee: string }>>({})
 
 const startVisible = ref(false)
 const startDefine = ref<Record<string, any> | null>(null)
@@ -145,42 +138,9 @@ async function load() {
       }))
       groups.value = items.length ? [{ type: 'all', title: '', items }] : []
     }
-    loadBadges()
   } finally {
     loading.value = false
   }
-}
-
-/** 在办徽标：我发起的进行中实例按定义聚合 + 首实例当前处理人 */
-async function loadBadges() {
-  try {
-    const page = await api.processInstance.page({
-      pageNum: 1, pageSize: 100, m_EQ_state: 10,
-    })
-    const byDefine = new Map<string, string[]>()
-    for (const i of page.rows) {
-      const key = String(i.processDefineId ?? '')
-      if (!key) continue
-      const arr = byDefine.get(key) ?? []
-      arr.push(i.id)
-      byDefine.set(key, arr)
-    }
-    const result: Record<string, { count: number; assignee: string }> = {}
-    await Promise.all([...byDefine.entries()].map(async ([defId, instIds]) => {
-      let assignee = ''
-      try {
-        const rows = await api.processInstance.getAssigneeTextData(instIds[0])
-        const ids = [...new Set((rows || []).map((r) => r.value).filter(Boolean))] as string[]
-        const users = ids.length && adapters.getUsersByIds
-          ? await adapters.getUsersByIds(ids).catch(() => [])
-          : []
-        const names = Object.fromEntries(users.map((u) => [u.userId, u.realName]))
-        assignee = formatAssigneeRows((rows || []).slice(0, 3), names, tr('jf.list.sep'))
-      } catch { /* 单实例取人失败不影响徽标计数 */ }
-      result[defId] = { count: instIds.length, assignee }
-    }))
-    badges.value = result
-  } catch { /* 徽标为增值信息，失败静默 */ }
 }
 
 function openStart(item: ListByTypeItem) {
