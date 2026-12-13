@@ -5,6 +5,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
+import type { VueWrapper } from '@vue/test-utils'
 import UserPickerRaw from '../ui/JfUserPicker.vue'
 import { JeeflowUiProvider } from '../provider'
 import { makeConfig } from './harness'
@@ -101,7 +102,7 @@ describe('JfUserPicker 树模式', () => {
     q('[data-testid="jf-userpicker-confirm"]').click()
     await flush()
 
-    const picker = w.findComponent(UserPickerRaw as never)
+    const picker = w.findComponent(UserPickerRaw as never) as unknown as VueWrapper<any>
     expect(picker.emitted('update:modelValue')?.at(-1)).toEqual([['u1']])
     expect(picker.emitted('change')?.at(-1)).toEqual([['u1']])
     // 确认后抽屉关闭（JfDrawer 的关闭动画是 260ms 定时器，需等它落地再断言）

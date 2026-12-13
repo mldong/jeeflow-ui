@@ -5,6 +5,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
+import type { VueWrapper } from '@vue/test-utils'
 import FlowDesigner from 'mldong-flow-designer-dingtalk'
 import DesignPageRaw from '../pages/ProcessDesignPage.vue'
 import { JeeflowUiProvider } from '../provider'
@@ -58,7 +59,7 @@ describe('流程设计器二开扩展', () => {
     designBtn.click()
     await flush(30)
 
-    const designer = w.findComponent(FlowDesigner as never)
+    const designer = w.findComponent(FlowDesigner as never) as unknown as VueWrapper<any>
     expect(designer.exists(), '设计态没有挂上 FlowDesigner').toBe(true)
     expect(designer.props('mode')).toBe('dingtalk')
     expect(designer.props('dndPanel')).toEqual([
@@ -88,7 +89,7 @@ describe('流程设计器二开扩展', () => {
     designBtn.click()
     await flush(30)
 
-    const designer = w.findComponent(FlowDesigner as never)
+    const designer = w.findComponent(FlowDesigner as never) as unknown as VueWrapper<any>
     expect(designer.exists(), '设计态没有挂上 FlowDesigner').toBe(true)
     expect(designer.props('dndPanel')).toBeUndefined()
     expect(designer.props('blankContextmenu')).toBeUndefined()
