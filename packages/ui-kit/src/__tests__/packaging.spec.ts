@@ -36,7 +36,7 @@ describe('发布面 / 口径契约', () => {
     expect(Object.keys(pkg.dependencies ?? {})).toHaveLength(0)
     expect(pkg.peerDependencies).toEqual({
       vue: '^3.4.0',
-      'mldong-flow-designer-dingtalk': '^3.2.8',
+      'mldong-flow-designer-dingtalk': '^3.2.10',
     })
     // 合规三件套必须随包发（Apache-2.0 再分发要带许可证正文与 NOTICE），仍严禁夹带测试产物
     expect(pkg.files).toEqual(['dist', 'README.md', 'LICENSE', 'NOTICE'])
