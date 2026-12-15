@@ -7,7 +7,7 @@
  * 设计器侧角色指派归后续轮，别把它当可用能力。
  *
  * 选人优先级（JfUserPicker）：
- *  1. scene=candidate 且有 taskId → 门面 processTask/candidatePage（平铺，不走部门树）
+ *  1. scene=candidate/nextOperator 且有 taskId → 门面 processTask/candidatePage（平铺，不走部门树）
  *  2. 注入了 adapters.listDepts → 树模式抽屉：左部门树 + 右用户表；
  *     用户数据优先 adapters.pageUsers（带 deptIds/keyword/分页），否则回落 listUsers
  *  3. adapters.listUsers(keyword, ctx) 平铺联想
@@ -23,6 +23,7 @@ export const JeeflowUiKey = Symbol('jeeflow-ui')
 export type JeeflowUserPickerScene =
   | 'candidate'
   | 'nextOperator'
+  | 'addSign'
   | 'cc'
   | 'surrogate'
   | 'assignee'

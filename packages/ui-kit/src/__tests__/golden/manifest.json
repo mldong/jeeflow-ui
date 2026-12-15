@@ -1,9 +1,9 @@
 {
-  "sourceCommit": "90907db01915328c6d602a91067183bfa33e355a",
-  "sealedBy": "zz-regen 2026-12-13 移除发起页在办徽标",
+  "sourceCommit": "b1cb790039d78ec45d5a3a77c21d23a852cf0e78",
+  "sealedBy": "zz-regen 2026-12-15 候选分页与加签选人数据源调整（渲染产物未变）",
   "harness": "src/__tests__/fixtures/render-fixtures.ts",
   "vueCount": 24,
-  "vueTree": "460e7b3e39849349f2368d982d05e1bbe6fde473d739336d76f37de94e23fa45",
+  "vueTree": "84bb22622d41e566b6bda59f14de52f026b68a23237987544c4da2085bb37ed5",
   "files": {
     "pages__ApplyListPage": {
       "source": "src/pages/ApplyListPage.vue",

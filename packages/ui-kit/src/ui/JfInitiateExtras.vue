@@ -25,8 +25,7 @@
       <JfUserPicker
         v-if="addSignChecked"
         :model-value="addSignOperators"
-        :task-id="taskId"
-        scene="nextOperator"
+        scene="addSign"
         :disabled="disabled"
         :placeholder="tr('jf.initiateExtras.addSignPlaceholder')"
         @update:model-value="emit('update:addSignOperators', $event)"

@@ -8,7 +8,7 @@ import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import UserPickerRaw from '../ui/JfUserPicker.vue'
 import { JeeflowUiProvider } from '../provider'
-import { makeConfig } from './harness'
+import { makeConfig, recordingFetch } from './harness'
 import type { JeeflowDeptRow, JeeflowHostAdapters, JeeflowPageUsersQuery, JeeflowUserRow } from '../adapters'
 
 const UserPicker = UserPickerRaw as unknown as Parameters<typeof h>[0]
@@ -144,6 +144,61 @@ describe('JfUserPicker 树模式', () => {
     expect(document.body.querySelector('[data-testid="jf-userpicker-input"]')).not.toBeNull()
     expect(document.body.querySelector('[data-testid="jf-userpicker-trigger"]')).toBeNull()
     expect(log.dept).toBe(0)
+    w.unmount()
+  })
+
+  it('办理时 scene=nextOperator + taskId 走 candidatePage：发 keywords、真分页可翻页', async () => {
+    const calls: Parameters<typeof recordingFetch>[0] = []
+    const rows = Array.from({ length: 10 }, (_, i) => ({
+      id: `u${i + 1}`, userId: `u${i + 1}`, realName: `用户${i + 1}`,
+    }))
+    const w = mountPicker(
+      makeConfig({
+        adapters: treeAdapters({ dept: 0, pages: [] }),
+        fetchImpl: recordingFetch(calls, { pageNum: 1, pageSize: 10, recordCount: 13, totalPage: 2, rows }),
+      }),
+      { modelValue: [], taskId: 't1', scene: 'nextOperator' },
+    )
+    await flush()
+    expect(document.body.querySelector('[data-testid="jf-userpicker-trigger"]')).toBeNull()
+    const input = q<HTMLInputElement>('[data-testid="jf-userpicker-input"]')
+    input.dispatchEvent(new Event('focus'))
+    await flush()
+    expect(calls[0].url).toContain('/wf/processTask/candidatePage')
+    expect(calls[0].body).toMatchObject({ processTaskId: 't1', pageNum: 1, pageSize: 10 })
+    expect(calls[0].body).not.toHaveProperty('m_LIKE_realName')
+
+    input.value = '张'
+    input.dispatchEvent(new Event('input'))
+    await new Promise((r) => setTimeout(r, 350))
+    await flush()
+    expect(calls.at(-1)!.body).toMatchObject({ keywords: '张', pageNum: 1, pageSize: 10 })
+    expect(calls.at(-1)!.body).not.toHaveProperty('m_LIKE_realName')
+
+    q('[data-testid="jf-userpicker-flat-next"]').click()
+    await flush()
+    expect(calls.at(-1)!.body).toMatchObject({ keywords: '张', pageNum: 2, pageSize: 10 })
+    w.unmount()
+  })
+
+  it('加签/后加签 scene=addSign 即便带 taskId 也走宿主全量搜索，不打 candidatePage', async () => {
+    const calls: Parameters<typeof recordingFetch>[0] = []
+    const scenes: string[] = []
+    const w = mountPicker(
+      makeConfig({
+        adapters: {
+          listUsers: async (_kw, ctx) => { scenes.push(ctx.scene); return USERS },
+        },
+        fetchImpl: recordingFetch(calls),
+      }),
+      { modelValue: [], taskId: 't1', scene: 'addSign' },
+    )
+    await flush()
+    const input = q<HTMLInputElement>('[data-testid="jf-userpicker-input"]')
+    input.dispatchEvent(new Event('focus'))
+    await flush()
+    expect(calls).toHaveLength(0)
+    expect(scenes).toEqual(['addSign'])
     w.unmount()
   })
 

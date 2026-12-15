@@ -169,6 +169,21 @@
             </span>
           </div>
         </template>
+        <div v-if="!searching && !errorMsg && useEngine && flatTotal > FLAT_PAGE_SIZE" class="jup-pager">
+          <button
+            class="jf-btn jf-btn--ghost jf-btn--sm"
+            data-testid="jf-userpicker-flat-prev"
+            :disabled="flatPageNum <= 1"
+            @click="goFlatPage(flatPageNum - 1)"
+          >{{ tr('jf.userPicker.prev') }}</button>
+          <span class="jup-muted">{{ tr('jf.userPicker.page', { page: flatPageNum, total: flatTotalPage }) }}</span>
+          <button
+            class="jf-btn jf-btn--ghost jf-btn--sm"
+            data-testid="jf-userpicker-flat-next"
+            :disabled="flatPageNum >= flatTotalPage"
+            @click="goFlatPage(flatPageNum + 1)"
+          >{{ tr('jf.userPicker.next') }}</button>
+        </div>
       </div>
     </template>
   </div>
@@ -185,7 +200,7 @@ defineOptions({ name: 'JfUserPicker' })
 const props = withDefaults(defineProps<{
   /** 已选 userId 列表（v-model） */
   modelValue?: string[]
-  /** 任务上下文：scene=candidate 时走 candidatePage */
+  /** 任务上下文：scene=candidate/nextOperator 时走 candidatePage */
   taskId?: string | null
   /** 选人场景；有 taskId 时默认 candidate，否则 cc */
   scene?: JeeflowUserPickerScene
@@ -231,7 +246,13 @@ const scene = computed<JeeflowUserPickerScene>(() =>
   props.scene || (props.taskId ? 'candidate' : 'cc'),
 )
 /** 引擎候选池的 m_ 白名单不认识部门过滤参数 ⇒ 该场景强制平铺，避免"树点了没反应" */
-const useEngine = computed(() => !!props.taskId && scene.value === 'candidate')
+const useEngine = computed(() =>
+  !!props.taskId && (scene.value === 'candidate' || scene.value === 'nextOperator'),
+)
+const FLAT_PAGE_SIZE = 10
+const flatPageNum = ref(1)
+const flatTotal = ref(0)
+const flatTotalPage = computed(() => Math.max(1, Math.ceil(flatTotal.value / FLAT_PAGE_SIZE)))
 const treeMode = computed(() => props.showDeptTree && !!adapters.listDepts && !useEngine.value)
 
 // ── 树模式状态 ──
@@ -289,7 +310,7 @@ function focusInput() {
 
 function onFocus() {
   focused.value = true
-  search()
+  search(1)
 }
 
 function onBlur() {
@@ -299,7 +320,7 @@ function onBlur() {
 
 function onInput() {
   clearTimer()
-  timer = setTimeout(search, 300)
+  timer = setTimeout(() => search(1), 300)
 }
 
 watch(() => props.modelValue.slice(), async (ids) => {
@@ -311,8 +332,8 @@ watch(() => props.modelValue.slice(), async (ids) => {
   } catch { /* 回显失败仍显示 userId */ }
 }, { immediate: true })
 
-/** 平铺检索：candidate+taskId → candidatePage；否则宿主 adapters.listUsers */
-async function search() {
+/** 平铺检索：candidate/nextOperator+taskId → candidatePage；否则宿主 adapters.listUsers */
+async function search(p = 1) {
   searching.value = true
   errorMsg.value = ''
   try {
@@ -320,16 +341,20 @@ async function search() {
     let rows: JeeflowUserRow[] = []
     if (useEngine.value) {
       const r = await api.processTask.candidatePage(props.taskId!, {
-        ...(kw ? { m_LIKE_realName: kw } : {}),
-        pageNum: 1, pageSize: 10,
+        ...(kw ? { keywords: kw } : {}),
+        pageNum: p, pageSize: FLAT_PAGE_SIZE,
       })
       rows = r.rows as JeeflowUserRow[]
+      flatPageNum.value = p
+      flatTotal.value = Number(r.recordCount ?? rows.length)
     } else if (adapters.listUsers) {
       rows = await adapters.listUsers(kw, {
         scene: scene.value,
         taskId: props.taskId,
         apiHint: props.apiHint || undefined,
       })
+      flatPageNum.value = 1
+      flatTotal.value = rows.length
     } else {
       errorMsg.value = tr('jf.userPicker.noUserSource')
     }
@@ -341,6 +366,11 @@ async function search() {
   } finally {
     searching.value = false
   }
+}
+
+function goFlatPage(p: number) {
+  if (p < 1 || p > flatTotalPage.value) return
+  search(p)
 }
 
 function pick(u: Record<string, any>) {

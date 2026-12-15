@@ -155,8 +155,7 @@
         <label class="jf-form-label">{{ tr('jf.approve.userLabel') }}</label>
         <JfUserPicker
           v-model="actorIds"
-          :task-id="taskId"
-          scene="candidate"
+          scene="addSign"
           :placeholder="tr('jf.approve.userPlaceholder')"
         />
       </div>
